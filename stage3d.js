@@ -63,12 +63,12 @@ window.PA_STAGE = async (host, themes) => {
   /* ---------- โมเดล ---------- */
   const make = {
     async teacher() {                                            // รูปถ่ายเรียบ ๆ สีตรงตามรูป ยืนกลางหนังสือ
-      const im = await picture('img/teacher-front.webp'), H = 3.08, t = new T.Texture(im);
+      const im = await picture('img/teacher-front.webp'), H = 2.98, t = new T.Texture(im);
       t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
       const man = mesh(new T.PlaneGeometry(H * im.width / im.height, H), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, toneMapped: false }), 0, -1.72 + H / 2, -0.12);
       man.receiveShadow = false;
-      const ring = [['globe', 0.27], ['cap', 0.26], ['books', 0.18], ['trophy', 0.22], ['target', 0.21]].map(([n, k]) => { const o = group(make[n]()); o.userData.k = k; return o; });
-      const pc = group(pencil()); pc.userData.k = 0.55; pc.children[0].rotation.z = -0.5; ring.splice(3, 0, pc);
+      const ring = [['globe', 0.23], ['cap', 0.2], ['books', 0.18], ['trophy', 0.19], ['target', 0.19]].map(([n, k]) => { const o = group(make[n]()); o.userData.k = k; return o; });
+      const pc = group(pencil()); pc.userData.k = 0.45; pc.children[0].rotation.z = -0.5; ring.splice(3, 0, pc);
       const g = group(man, openBook()); g.userData = { ry: 0, sway: 0, ring, ready: ring[0].children[0].userData.ready }; return g;
     },
     globe() {
