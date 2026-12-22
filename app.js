@@ -184,7 +184,7 @@
     const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
     return [
       ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
-      ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
+      ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li><figure class="then">${x.photo ? `<img src="${esc(x.photo)}" width="560" height="700" loading="lazy" alt="ครูธนพล สมัยเรียน${esc(x.title.split(' ')[0])}">` : ''}${logo(x.image)}</figure><div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
       t && ['me-time', 'ตารางสอน', `เทอม ${t.term} สอน ${t.sum} ${t.unit}ต่อสัปดาห์`, `<div id="tt">${timetable()}</div>`],
       duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, duties(lead, rest, order)],
     ].filter(Boolean);
