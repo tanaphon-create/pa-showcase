@@ -117,7 +117,7 @@
   window.PA_SHELF = (works) => {
     const docs = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'doc'));
     const box = $('#shelves'); box.innerHTML = '';
-    $('#docs').hidden = $('#nav-docs').hidden = !docs.length; if (!docs.length) return;
+    $('#docs').hidden = !docs.length; if (!docs.length) return;
     $('#docs-n').textContent = `ปีการศึกษา ${docs[0].w.year} มี ${docs.length} ฉบับ กดที่ปกเพื่ออ่าน`;
     // เปิดจากชั้นนี้ เลื่อนซ้ายขวาจะไปเอกสารฉบับถัดไป ไม่ปนกับรูป
     const only = works.map((w) => ({ ...w, files: w.files.filter((f) => f.kind === 'doc') })).filter((w) => w.files.length);

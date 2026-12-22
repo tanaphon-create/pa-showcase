@@ -8,16 +8,16 @@
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
   const THEMES = {
-    about:     { bg: '#b9d9f5', bg2: '#e6f3fe', ink: '#0a2653', acc: '#1a4fc4', on: '#ffffff', word: '#ffffff', ghost: 'ครูธนพล', obj: 'teacher' },
-    d1:        { bg: '#7d120f', bg2: '#c02b1f', ink: '#fff1df', acc: '#ffb52e', on: '#3a0705', word: '#d9412b', ghost: 'เรียนรู้', obj: 'books' },
-    d2:        { bg: '#0b3a29', bg2: '#1d7350', ink: '#ecfbe6', acc: '#b7ee4a', on: '#0b2a1e', word: '#23885e', ghost: 'ห้องเรียน', obj: 'desk' },
-    d3:        { bg: '#f3b3c5', bg2: '#ffe3eb', ink: '#560f2b', acc: '#b81a50', on: '#ffffff', word: '#fff4f7', ghost: 'เติบโต', obj: 'cap' },
-    challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', ghost: 'ท้าทาย', obj: 'target' },
-    gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', ghost: 'ผลงาน', obj: 'trophy' },
+    about:     { bg: '#1d6ad0', bg2: '#62acff', ink: '#ffffff', acc: '#ffd23f', on: '#0a2653', word: '#9fcfff', paper: '#e8f2ff', deep: '#0a2653', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
+    d1:        { bg: '#7d120f', bg2: '#c02b1f', ink: '#fff1df', acc: '#ffb52e', on: '#3a0705', word: '#d9412b', paper: '#fdebe4', deep: '#5c0d0a', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
+    d2:        { bg: '#0b3a29', bg2: '#1d7350', ink: '#ecfbe6', acc: '#b7ee4a', on: '#0b2a1e', word: '#23885e', paper: '#e5f5e6', deep: '#0b3a29', nav: 'ชั้นเรียน', ghost: 'ห้องเรียน', obj: 'desk' },
+    d3:        { bg: '#c9b3fa', bg2: '#f1e9ff', ink: '#2b0e66', acc: '#6225cf', on: '#ffffff', word: '#ffffff', paper: '#f4eeff', deep: '#2b0e66', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
+    challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', paper: '#fff1da', deep: '#5a2100', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
+    gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'ผลงานอื่น', ghost: 'ผลงาน', obj: 'trophy' },
   };
   const ORDER = Object.keys(THEMES);
   const themeOf = (id, i = 0) => THEMES[id] || THEMES[ORDER[i % ORDER.length]];
-  const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word}`;
+  const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word};--paper:${t.paper};--deep:${t.deep}`;
 
   /* ---------- อ่านข้อมูลจาก Apps Script (ชีต + ไฟล์ใน Drive) ---------- */
   const shown = (o) => !/^(ไม่|no|false|0|ซ่อน)/i.test(o['แสดง'] ?? '');
@@ -63,7 +63,7 @@
   }
   const imgTag = (u, alt) => `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
 
-  let D, secs, inds, all, works, Y, NOW, years, cur = 0, filter = 'all', term = 0, stage3d = null;
+  let D, secs, inds, all, works, Y, NOW, years, cur = 0, term = 0, stage3d = null;
 
   function model(d) {
     D = d; secs = d.sections; inds = []; all = [];
@@ -76,17 +76,18 @@
         inds.push({ ...it, dom: it.section, code: n[1], name: n[2] });
         const f = filesOf(it);
         if (f.files.length || f.url) all.push({ ...it, ...f, title: n[2], dom: it.section, code: n[1], self: true });
+      } else if (it.section === 'challenge') { const f = filesOf(it); if (f.files.length || f.url) all.push({ ...it, ...f, dom: 'challenge', code: '', self: true });
       } else if (it.section === 'gallery') all.push({ ...it, ...filesOf(it), dom: 'gallery', code: '' });
     });
     (dr.works || []).forEach((w) => all.push({ ...w, url: href(w.url), dom: w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
     NOW = String(dr.current || schoolYear);
-    all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : 'ผลงานอื่น', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
+    all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'ผลงานอื่น', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
     all.sort((a, b) => b.term - a.term);                       // เทอมล่าสุดขึ้นก่อน
     years = [...new Set([NOW, ...all.map((w) => w.year)])].sort().reverse();
     const ask = new URLSearchParams(location.search).get('year');
     pick(years.includes(ask) ? ask : NOW);
   }
-  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; filter = 'all'; }
+  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; }
   const worksOf = (code) => works.filter((w) => w.code === code);
   const domNo = (s) => (s.title.match(/^ด้านที่\s*(\d+)/) || [])[1] || '';
   const short = (s) => s.title.replace(/^ด้านที่\s*\d+\s*/, '');
@@ -99,12 +100,11 @@
     const old = Y !== NOW, bar = $('#yearbar');
     bar.hidden = !old; document.body.classList.toggle('old', old);
     bar.innerHTML = old ? `<span>กำลังดูปีการศึกษา ${esc(Y)}</span><button class="btn" data-year="${esc(NOW)}">กลับปีปัจจุบัน ${esc(NOW)}</button>` : '';
-    $('#works-h').textContent = `ผลงานปี ${Y}`;
-    grid(); matrix(); PA_TRIP(works); PA_WALL(works); PA_SHELF(works); archive();
+    lower();
   }
   function archive() {
     const rest = years.filter((y) => y !== Y && all.some((w) => w.year === y));
-    $('#archive').hidden = $('#nav-arch').hidden = !rest.length;
+    $('#archive').hidden = !rest.length || secs[cur].id !== 'gallery';
     $('#arch-h').textContent = Y === NOW ? 'คลังปีเก่า' : 'ปีอื่น';
     $('#years').innerHTML = rest.map((y) => {
       const ws = all.filter((w) => w.year === y), pics = ws.flatMap((w) => w.files).slice(0, 4), t = (n) => ws.filter((w) => w.term === n).length;
@@ -123,13 +123,14 @@
     const p = D.profile;
     if (s.id === 'about') return `<p class="dom">ปีการศึกษา ${esc(Y)}</p><h1>${esc(p.name).split(' ').map((w) => `<span class="nb">${w}</span>`).join(' ')}</h1><p class="sub">${esc([p.position, p.school].filter(Boolean).join(' '))}<br>${esc(p.group)}</p>`;
     const mine = inds.filter((x) => x.dom === s.id), w = works.filter((x) => x.dom === s.id).length;
-    const st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน']] : s.id === 'gallery' ? [[works.length, 'ผลงานทั้งหมด']] : [];
+    const st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน']] : s.id === 'gallery' ? [[w, 'ผลงาน']] : [];
     return `<p class="dom">${domNo(s) ? `ด้านที่ ${domNo(s)}` : `ปีการศึกษา ${esc(Y)}`}</p><h1>${esc(short(s))}</h1><p class="sub">${esc(s.subtitle)}</p>${st.length ? `<dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>` : ''}`;
   }
+  const ofDom = (id) => works.filter((w) => w.dom === id);
   function panel(s) {
     const mine = inds.filter((x) => x.dom === s.id);
     if (mine.length) return `<ul>${mine.map(indRow).join('')}</ul>`;
-    if (s.id === 'gallery') return `<ul>${works.slice(0, 4).map((w) => `<li><button class="row" data-work="${works.indexOf(w)}"><b>${esc(w.code || '•')}</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">ดูผลงานทั้งหมด</a>`;
+    if (s.id === 'gallery') return `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูผลงาน</a>`;
     const its = D.items.filter((x) => x.section === s.id);
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
@@ -144,7 +145,7 @@
     if (to === cur && dir !== 0) { stage3d?.settle(); return; }
     dir = dir ?? (to > cur ? 1 : -1); cur = to;
     const s = secs[cur], t = theme(s.id);
-    ['bg', 'bg2', 'ink', 'acc', 'on', 'word'].forEach((k) => document.documentElement.style.setProperty('--' + k, t[k]));
+    ['bg', 'bg2', 'ink', 'acc', 'on', 'word', 'paper', 'deep'].forEach((k) => document.documentElement.style.setProperty('--' + k, t[k]));
     $('meta[name=theme-color]').content = t.bg;
     const g = $('#ghost'), el = document.createElement('span');
     el.textContent = t.ghost;
@@ -153,6 +154,9 @@
     g.append(el); fitWord(); el.getBoundingClientRect(); el.style.transform = ''; el.style.opacity = '';
     $('#info').classList.toggle('still', !dir); $('#info').innerHTML = info(s); $('#panel').innerHTML = panel(s);
     document.querySelectorAll('.thumb').forEach((b, k) => b.setAttribute('aria-current', k === cur));
+    document.querySelectorAll('#menu a').forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (dir) { term = 0; scrollTo({ top: 0, behavior: 'instant' }); try { history.replaceState(null, '', `#${s.id}`); } catch { /* เปิดจากไฟล์ในเครื่อง */ } }
+    lower();
     stage3d?.show(t.obj, dir);
   }
   addEventListener('scroll', () => $('.nav').classList.toggle('solid', scrollY > 40), { passive: true });
@@ -188,26 +192,34 @@
 
   /* ---------- คลังผลงาน ---------- */
   const counts = (w) => [['image', 'รูป'], ['doc', 'เอกสาร'], ['video', 'วิดีโอ']].map(([k, l]) => [w.files.filter((f) => f.kind === k).length, l]).filter((x) => x[0]).map(([n, l]) => `${n} ${l}`).join(' · ');
-  const listed = () => works.filter((w) => (filter === 'all' || w.dom === filter) && (!term || w.term === term));
-  function grid() {
-    $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
-    const opts = [['all', 'ทั้งหมด'], ...secs.filter((s) => /^d\d+$/.test(s.id)).map((s) => [s.id, short(s)]), ['gallery', 'ผลงานอื่น']];
-    $('#chips').innerHTML = opts.map(([k, l]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === filter}">${esc(l)}</button>`).join('');
-    const list = listed();
-    $('#grid').innerHTML = list.map((w) => {
-      const t = theme(w.dom), th = stage3d?.thumbs[t.obj], n = counts(w);
-      const pile = w.files.slice(0, 3).reverse().map((f, k, a) => `<span class="sheet ${f.kind}" style="--k:${a.length - 1 - k}">${imgTag(f.thumb, '')}</span>`).join('');
-      return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic"><span class="big${w.code ? '' : ' word'}" aria-hidden="true">${esc(w.code || t.ghost)}</span>${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx"><span class="tag">${esc(w.tag)}${n ? `<span class="n">${n}</span>` : ''}</span><strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}</span></button>`;
-    }).join('') || `<div class="empty"><b>${waiting ? 'กำลังโหลดผลงาน' : 'ยังไม่มีผลงานในส่วนนี้'}</b><p>ผลงานที่เพิ่มใหม่จะแสดงที่นี่</p></div>`;
+  const listed = () => ofDom(secs[cur].id).filter((w) => !term || w.term === term);
+  const card = (w) => {
+    const t = theme(w.dom), th = stage3d?.thumbs[t.obj], n = counts(w);
+    const pile = w.files.slice(0, 3).reverse().map((f, k, a) => `<span class="sheet ${f.kind}" style="--k:${a.length - 1 - k}">${imgTag(f.thumb, '')}</span>`).join('');
+    return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic">${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx"><span class="tag">${w.term ? `เทอม ${w.term}` : esc(w.tag)}${n ? `<span class="n">${n}</span>` : ''}</span><strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}</span></button>`;
+  };
+  const none = (t) => `<p class="none">${waiting ? 'กำลังโหลดผลงาน' : t}</p>`;
+  /* ส่วนล่างของหน้า: มีเฉพาะเนื้อหาของหัวข้อที่เลือกอยู่ ไม่ปนหัวข้ออื่น */
+  function lower() {
+    const s = secs[cur], own = ofDom(s.id), about = s.id === 'about';
+    $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
+    $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
+    $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `ผลงานปี ${Y}`;
+    $('#end-t').textContent = `จบหัวข้อ ${short(s)}`;
+    $('#present').hidden = !own.some((w) => w.files.length);
+    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); archive();
   }
-  function matrix() {
-    const doms = secs.filter((s) => inds.some((x) => x.dom === s.id));
-    const done = inds.filter((x) => worksOf(x.code).length).length;
-    $('#nums').innerHTML = `<p class="score"><b>${done}</b><span>จาก ${inds.length} ตัวชี้วัด<br>มีหลักฐานแล้ว</span></p>`;
-    $('#matrix').innerHTML = doms.map((s) => {
-      const t = theme(s.id), mine = inds.filter((x) => x.dom === s.id), th = stage3d?.thumbs[t.obj];
-      return `<article class="dom-card" style="${vars(t)}"><div class="dom-top">${th ? `<img src="${th}" alt="">` : ''}</div><h3>${esc(s.title)}</h3><div class="bar" aria-hidden="true">${mine.map((x) => `<i class="${worksOf(x.code).length ? 'on' : ''}"></i>`).join('')}</div><ul>${mine.map(indRow).join('')}</ul></article>`;
-    }).join('');
+  function grid() {
+    const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
+    $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
+    $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
+    const block = (x, l) => `<section class="ind" id="ind-${esc(x.code)}"><header><b>${esc(x.code)}</b><div><h3>${esc(x.name)}</h3>${Y === NOW && !isTodo(x.detail) ? `<p>${esc(x.detail)}</p>` : ''}</div></header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
+    if (xs.length) {
+      const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
+      $('#grid').innerHTML = xs.map((x) => block(x, list.filter((w) => w.code === x.code))).join('') + (rest.length ? cards(rest) : '');
+    } else if (s.id === 'challenge') {
+      $('#grid').innerHTML = D.items.filter((x) => x.section === s.id).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
+    } else $('#grid').innerHTML = list.length ? cards(list) : none('ยังไม่มีผลงานในส่วนนี้');
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */
@@ -219,17 +231,16 @@
   }
   function clicks() {
     document.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-ind],[data-work],[data-f],[data-t],[data-year],.x');
+      const b = e.target.closest('[data-ind],[data-work],[data-t],[data-year],.x');
       if (e.target === $('#dlg')) return $('#dlg').close();
       if (!b) return;
       if (b.matches('.x')) $('#dlg').close();
       else if (b.dataset.year) toYear(b.dataset.year);
       else if (b.dataset.t) { term = +b.dataset.t; grid(); document.querySelector(`[data-t="${term}"]`).focus(); }
-      else if (b.dataset.f) { filter = b.dataset.f; grid(); document.querySelector(`[data-f="${filter}"]`).focus(); }
-      else if (b.dataset.work) { const w = works[b.dataset.work]; $('#dlg').close(); const pool = b.closest('.grid') ? listed() : works; if (w.files.length) PA_VIEW.open(pool, w, +b.dataset.k || 0); else open(w.dom, w.tag, w.title, evid({ ...w, self: true })); }
-      else {
-        const x = inds.find((k) => k.code === b.dataset.ind), ws = worksOf(x.code);
-        open(x.dom, `ตัวชี้วัด ${x.code}`, x.name, `${Y === NOW ? `<p>${text(x.detail)}</p>` : ''}${ws.map(evid).join('') || '<div class="ev"><p>ยังไม่มีผลงานแนบในตัวชี้วัดนี้</p></div>'}`);
+      else if (b.dataset.work) { const w = works[b.dataset.work]; $('#dlg').close(); const pool = b.closest('.grid') ? listed() : ofDom(w.dom); if (w.files.length) PA_VIEW.open(pool, w, +b.dataset.k || 0); else open(w.dom, w.tag, w.title, evid({ ...w, self: true })); }
+      else {                                                     // กดตัวชี้วัด: เลื่อนลงไปที่ตัวชี้วัดนั้นในหน้าเดียวกัน
+        if (term) { term = 0; grid(); }
+        document.getElementById(`ind-${b.dataset.ind}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       }
     });
   }
@@ -242,25 +253,29 @@
     const line = [['โรงเรียน', p.school], ['อีเมล', p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, 1], ['โทรศัพท์', p.phone && `<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`, 1], ['LINE', p.line], ['Facebook', href(p.facebook) && `<a href="${esc(p.facebook)}" target="_blank" rel="noopener">เปิดหน้า Facebook</a>`, 1]];
     $('#foot-row').innerHTML = line.filter((r) => r[1]).map(([l, v, raw]) => `<p><small>${l}</small><strong>${raw ? v : esc(v)}</strong></p>`).join('');
     $('#thumbs').innerHTML = secs.map((s, i) => `<button class="thumb" style="--c:${theme(s.id).bg2}" data-i="${i}" aria-label="${esc(s.title)}">${stage3d ? `<img src="${stage3d.icons[theme(s.id).obj]}" alt="">` : ''}</button>`).join('');
+    $('#menu').innerHTML = secs.map((s) => `<a href="#${esc(s.id)}">${esc(theme(s.id).nav || short(s))}</a>`).join('');
+    $('#menu').onclick = (e) => { const b = e.target.closest('a'); if (!b) return; e.preventDefault(); const i = [...$('#menu').children].indexOf(b); if (i === cur) scrollTo({ top: 0 }); else go(i); };
     $('#thumbs').onclick = (e) => { const b = e.target.closest('.thumb'); if (b) go(+b.dataset.i); };
   }
   function refresh(d) {
     if ($('#dlg').open) { $('#dlg').addEventListener('close', () => refresh(d), { once: true }); return; }
-    const t = term, f = filter, y = Y; waiting = false; head(d);
-    if (y === Y) { term = t; filter = f; }
+    const t = term, y = Y; waiting = false; head(d);
+    if (y === Y) term = t;
     renderYear(); go(Math.min(cur, secs.length - 1), 0);
   }
 
   load().then((d) => {
     head(d);
-    go(0, 0); renderYear(); swipe(); clicks();
+    const at = () => secs.findIndex((s) => `#${s.id}` === location.hash);
+    cur = Math.max(0, at()); go(cur, 0); renderYear(); swipe(); clicks();
+    addEventListener('hashchange', () => { if (at() >= 0) go(at()); });
     d.fresh?.then((n) => { if (n) refresh(n); }).catch((e) => { console.warn('อ่านข้อมูลจาก Drive ไม่ได้:', e.message); if (waiting) refresh(window.PA_FALLBACK); });
-    $('#present').onclick = () => PA_VIEW.open(listed(), null, 0, true);
+    $('#present').onclick = () => PA_VIEW.open(listed().filter((w) => w.files.length), null, 0, true);
     // โมเดล 3D โหลดตามมาทีหลัง ถ้าโหลดไม่ได้ เว็บส่วนอื่นยังใช้ได้ครบ
     window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id))).then((s3) => {
       stage3d = s3;
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
-      s3.show(theme(secs[cur].id).obj, 1); grid(); matrix();
+      s3.show(theme(secs[cur].id).obj, 1); grid();
     }).catch((e) => console.warn('แสดง 3D ไม่ได้:', e));
   });
 })();

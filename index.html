@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=12">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -18,12 +18,7 @@
 
 <header class="nav">
   <a class="brand" href="#top">PA <span id="brand-name"></span></a>
-  <nav aria-label="เมนูหลัก">
-    <a href="#docs" id="nav-docs" hidden>เอกสาร</a>
-    <a href="#works">ผลงาน</a>
-    <a href="#index">ตัวชี้วัด</a>
-    <a href="#archive" id="nav-arch" hidden>ปีเก่า</a>
-  </nav>
+  <nav aria-label="หัวข้อ" id="menu"></nav>
 </header>
 <div class="yearbar" id="yearbar" role="status" hidden></div>
 
@@ -38,6 +33,12 @@
       <div class="thumbs" id="thumbs"></div>
       <button class="arrow" id="next" aria-label="ด้านถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+  </section>
+
+  <section class="works" id="works" aria-labelledby="works-h">
+    <div class="works-top"><div><p id="works-p"></p><h2 id="works-h"></h2></div><button class="btn" id="present"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>นำเสนอหัวข้อนี้</button></div>
+    <div class="seg" id="terms" role="group" aria-label="เลือกเทอม"></div>
+    <div id="grid" aria-live="polite"></div>
   </section>
 
   <section class="trip" id="trip" aria-label="ภาพจากผลงาน เลื่อนลงเพื่อดูทีละภาพ" hidden>
@@ -57,23 +58,12 @@
     <div id="shelves"></div>
   </section>
 
-  <section class="works" id="works" aria-labelledby="works-h">
-    <div class="works-top"><h2 id="works-h">ผลงาน</h2><button class="btn" id="present"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>นำเสนอทั้งหมด</button></div>
-    <div class="seg" id="terms" role="group" aria-label="เลือกเทอม"></div>
-    <div class="chips" id="chips" role="group" aria-label="กรองผลงานตามด้าน"></div>
-    <div class="grid" id="grid" aria-live="polite"></div>
-  </section>
-
-  <section class="index" id="index" aria-labelledby="index-h">
-    <h2 id="index-h">หลักฐานรายตัวชี้วัด</h2>
-    <div class="nums" id="nums"></div>
-    <div class="matrix" id="matrix"></div>
-  </section>
-
   <section class="archive" id="archive" aria-labelledby="arch-h" hidden>
     <h2 id="arch-h">คลังปีเก่า</h2>
     <div class="years" id="years"></div>
   </section>
+
+  <section class="end" id="end"><p id="end-t"></p><a class="btn" href="#top">กลับขึ้นไปเลือกหัวข้ออื่น</a></section>
 </main>
 
 <footer class="foot" id="contact">
@@ -96,11 +86,11 @@
   <footer class="v-bot"><p id="v-cap"></p><div class="strip" id="v-strip"></div></footer>
 </dialog>
 
-<script src="config.js?v=9"></script>
-<script src="data.js?v=9"></script>
-<script src="files.js?v=9"></script>
-<script src="stage3d.js?v=9"></script>
-<script src="gallery.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="files.js?v=12"></script>
+<script src="stage3d.js?v=12"></script>
+<script src="gallery.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
