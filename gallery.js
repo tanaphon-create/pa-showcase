@@ -29,6 +29,8 @@
     trip.style.height = calm ? '' : `${100 + (use.length - 1) * 70}vh`;
     frames = use.map((x, i) => {
       const b = document.createElement('button'), im = pic(x.f.thumb);
+      // กรอบตามสัดส่วนรูปจริง ทั้งแนวตั้งและแนวนอน
+      im.addEventListener('load', () => { if (im.naturalHeight) b.style.setProperty('--r', Math.min(3, Math.max(0.5, im.naturalWidth / im.naturalHeight))); });
       b.className = 'frame'; b.append(im); b.setAttribute('aria-label', `เปิดรูป ${x.w.title}`);
       b.onclick = () => window.PA_VIEW.open(works, x.w, x.k);
       b.onfocus = () => { if (!calm && b.matches(':focus-visible')) scrollTo({ top: trip.offsetTop + i * innerHeight * 0.7, behavior: 'instant' }); };
