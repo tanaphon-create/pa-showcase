@@ -44,3 +44,5 @@ dialog form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 2f
 @media(max-width:820px){.terms button{flex:1;padding:8px 4px;white-space:nowrap;font-size:18px}.sp{display:none}.yr{margin-left:0}main{grid-template-columns:minmax(0,1fr);gap:16px}
  #inds{flex-direction:row;overflow-x:auto;gap:6px;margin:0 -16px;padding:0 16px}#inds p,#inds button span{display:none}#inds button{flex:none;grid-template-columns:auto auto;border:1px solid var(--line);background:#fff;min-height:44px}
  .item{grid-template-columns:auto 1fr}.pics{width:88px;height:64px}.item .acts{grid-column:1/-1;justify-content:flex-start}}
+
+.txt{display:grid;gap:14px;margin-top:32px;padding-top:24px;border-top:1px solid #aab2bd}.txt[hidden]{display:none}.txt h3{margin:0;font-size:20px}.txt .btn{justify-self:start}.txt textarea{line-height:1.6}

@@ -19,7 +19,8 @@
   }
   let mem;
   async function trial(a, q) {
-    if (!mem) mem = window.PA_DEMO;
+    if (!mem) mem = { ...window.PA_DEMO, inds: window.PA_FALLBACK.items.filter((i) => /^d\d$/.test(i.section)).map((i) => ({ code: i.title.split(' ')[0], detail: i.detail, result: i.result || '' })) };
+    if (a === 'saveInd') Object.assign(mem.inds.find((k) => k.code === q.code), { detail: q.detail, result: q.result });
     const w = mem.works.find((x) => x.fid === q.fid);
     if (a === 'addYear') mem.years = [...new Set([q.year, ...mem.years])].sort().reverse();
     if (a === 'setCurrent') mem.current = q.year;
@@ -57,7 +58,19 @@
     const x = INDS.find((k) => k.code === code), ws = here();
     $('#head').textContent = label(x);
     $('#list').innerHTML = ws.map((w) => `<div class="item"><div class="pics">${w.files.slice(0, 3).filter((f) => f.thumb).map(thumb).join('')}</div><div><strong>${esc(w.title)}</strong><span>${[w.files.length && `${w.files.length} ไฟล์`, w.url && 'มีลิงก์เว็บไซต์'].filter(Boolean).join(' · ') || 'ยังไม่มีไฟล์'}</span></div><div class="acts"><button class="btn" data-edit="${esc(w.fid)}">แก้ไข</button><button class="btn red" data-del="${esc(w.fid)}">ลบ</button></div></div>`).join('') || `<p class="none">ยังไม่มีผลงานข้อนี้ในเทอม ${term} ปี ${Y}</p>`;
+    words();
   }
+
+  /* ---------- ข้อความของตัวชี้วัด (ใช้กับปีปัจจุบัน) ---------- */
+  const T = $('#txt'); let shownInd = '';
+  function words() {
+    const x = (db.inds || []).find((k) => k.code === code); T.hidden = !x || Y !== db.current;
+    if (x && shownInd !== code) { T.detail.value = x.detail; T.result.value = x.result; } shownInd = x ? code : '';   // ไม่ทับข้อความที่กำลังพิมพ์
+  }
+  T.onsubmit = async (e) => {
+    e.preventDefault(); const b = T.querySelector('button'); b.disabled = true;
+    try { db.inds = (await api('saveInd', { code, detail: T.detail.value, result: T.result.value })).inds; say('บันทึกข้อความแล้ว'); } catch (x) { say(x.message); } b.disabled = false;
+  };
 
   /* ---------- ฟอร์มเพิ่ม/แก้ ---------- */
   const F = $('#f');

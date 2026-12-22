@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=25">
+<link rel="stylesheet" href="admin.css?v=26">
 </head>
 <body>
 <form id="login" class="login" hidden>
@@ -38,6 +38,12 @@
       <button class="drop" id="drop"><b>ลากรูปหรือไฟล์มาวางตรงนี้</b><span>หรือกดเพื่อเลือกไฟล์ เลือกพร้อมกันหลายไฟล์ได้</span></button>
       <button class="link" id="nolink">เพิ่มผลงานที่มีแต่ลิงก์เว็บไซต์</button>
       <div id="list"></div>
+      <form id="txt" class="txt">
+        <h3>ข้อความของตัวชี้วัดนี้บนเว็บ</h3>
+        <label>สิ่งที่ทำ<textarea name="detail" rows="3" maxlength="1500"></textarea></label>
+        <label>ผลที่เกิดกับผู้เรียน (ผลจริง ถ้ายังไม่มีให้เว้นว่าง เว็บจะแสดงเป้าหมายแทน)<textarea name="result" rows="2" maxlength="1500" placeholder="เช่น คะแนนเฉลี่ยเพิ่มจาก 8 เป็น 15 จาก 20 คะแนน"></textarea></label>
+        <button class="btn main">บันทึกข้อความ</button>
+      </form>
     </section>
   </main>
 </div>
@@ -59,9 +65,9 @@
 <dialog id="ask"><form method="dialog"><h2 id="a-h"></h2><p id="a-p"></p><label id="a-l"><span></span><input id="a-i"></label><p class="err" id="a-err"></p><div class="acts"><button type="button" class="btn" id="a-no">ยกเลิก</button><button class="btn main" id="a-ok"></button></div></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=25"></script>
-<script src="data.js?v=25"></script>
-<script src="files.js?v=25"></script>
-<script src="admin.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="data.js?v=26"></script>
+<script src="files.js?v=26"></script>
+<script src="admin.js?v=26"></script>
 </body>
 </html>
