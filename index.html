@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PA ครูธนพล จินตนา</title>
+<meta name="description" content="แฟ้มผลงานข้อตกลงในการพัฒนางาน (PA) ของครูธนพล จินตนา โรงเรียนวังจันทร์วิทยา">
+<meta name="theme-color" content="#cfe4f7">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#works">ข้ามไปผลงาน</a>
+
+<header class="nav">
+  <a class="brand" href="#top">PA <span id="brand-name"></span></a>
+  <nav aria-label="เมนูหลัก">
+    <a href="#docs" id="nav-docs" hidden>เอกสาร</a>
+    <a href="#works">ผลงาน</a>
+    <a href="#index">ตัวชี้วัด</a>
+    <a href="#archive" id="nav-arch" hidden>ปีเก่า</a>
+  </nav>
+</header>
+<div class="yearbar" id="yearbar" role="status" hidden></div>
+
+<main id="top">
+  <section class="stage" id="stage" aria-roledescription="สไลด์" aria-label="ภาพรวม PA ปัดซ้ายขวาเพื่อเปลี่ยนด้าน">
+    <div class="ghost" id="ghost" aria-hidden="true"></div>
+    <div class="shot" id="shot" aria-hidden="true"></div>
+    <div class="info" id="info" aria-live="polite"></div>
+    <aside class="panel" id="panel"></aside>
+    <div class="switch">
+      <button class="arrow" id="prev" aria-label="ด้านก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="thumbs" id="thumbs"></div>
+      <button class="arrow" id="next" aria-label="ด้านถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <section class="wall" id="wall" aria-labelledby="wall-h" hidden>
+    <h2 id="wall-h">ภาพกิจกรรม</h2>
+    <div class="ring-view" id="ring-view"><div class="ring" id="ring"></div></div>
+  </section>
+
+  <section class="docs" id="docs" aria-labelledby="docs-h" hidden>
+    <div class="docs-top"><h2 id="docs-h">เอกสาร</h2><p id="docs-n"></p></div>
+    <div id="shelves"></div>
+  </section>
+
+  <section class="works" id="works" aria-labelledby="works-h">
+    <div class="works-top"><h2 id="works-h">ผลงาน</h2><button class="btn" id="present"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>นำเสนอทั้งหมด</button></div>
+    <div class="seg" id="terms" role="group" aria-label="เลือกเทอม"></div>
+    <div class="chips" id="chips" role="group" aria-label="กรองผลงานตามด้าน"></div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </section>
+
+  <section class="index" id="index" aria-labelledby="index-h">
+    <h2 id="index-h">หลักฐานรายตัวชี้วัด</h2>
+    <div class="nums" id="nums"></div>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <section class="archive" id="archive" aria-labelledby="arch-h" hidden>
+    <h2 id="arch-h">คลังปีเก่า</h2>
+    <div class="years" id="years"></div>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <p class="mega" id="mega"></p>
+  <div class="foot-row" id="foot-row"></div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+
+<dialog id="view" class="view" aria-labelledby="v-title">
+  <header class="v-top">
+    <div><p id="v-tag"></p><h2 id="v-title"></h2></div>
+    <a class="btn" id="v-open" target="_blank" rel="noopener"></a>
+    <button class="arrow" id="v-play" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="i-play" d="M7 5v14l12-7z"/><path class="i-pause" d="M8 5v14M16 5v14"/></svg></button>
+    <button class="arrow" id="v-x" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </header>
+  <div class="v-stage" id="v-stage"></div>
+  <button class="arrow v-nav v-prev" id="v-prev" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow v-nav v-next" id="v-next" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <footer class="v-bot"><p id="v-cap"></p><div class="strip" id="v-strip"></div></footer>
+</dialog>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="files.js"></script>
+<script src="stage3d.js"></script>
+<script src="gallery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>จัดการผลงาน PA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<form id="login" class="login" hidden>
+  <h1>จัดการผลงาน PA</h1>
+  <label for="code">รหัสเข้าหน้าจัดการ</label>
+  <input id="code" type="password" autocomplete="current-password" required>
+  <p class="err" id="login-err" role="alert"></p>
+  <button class="btn main">เข้าสู่หน้าจัดการ</button>
+</form>
+
+<div id="app" hidden>
+  <p class="trial" id="trial" hidden>โหมดทดลอง: ลองเพิ่ม แก้ ลบได้เต็มที่ ข้อมูลจะหายเมื่อรีเฟรชหน้า</p>
+  <header>
+    <h1>จัดการผลงาน</h1>
+    <label class="yr">ปีการศึกษา <select id="year"></select></label>
+    <button class="btn" id="mark"></button>
+    <span class="sp"></span>
+    <button class="btn" id="rescan" title="ดึงไฟล์ที่ลากลงโฟลเดอร์ใน Drive โดยตรง">ดึงจาก Drive</button>
+    <button class="btn" id="chcode">เปลี่ยนรหัส</button>
+    <a class="btn" id="site" target="_blank">ดูหน้าเว็บ</a>
+  </header>
+  <div class="terms" id="terms" role="group" aria-label="เทอม"></div>
+  <main>
+    <nav id="inds" aria-label="ตัวชี้วัด"></nav>
+    <section>
+      <h2 id="head"></h2>
+      <button class="drop" id="drop"><b>ลากรูปหรือไฟล์มาวางตรงนี้</b><span>หรือกดเพื่อเลือกไฟล์ เลือกพร้อมกันหลายไฟล์ได้</span></button>
+      <button class="link" id="nolink">เพิ่มผลงานที่มีแต่ลิงก์เว็บไซต์</button>
+      <div id="list"></div>
+    </section>
+  </main>
+</div>
+<input type="file" id="pick" multiple hidden>
+
+<dialog id="form"><form method="dialog" id="f">
+  <h2 id="f-h"></h2>
+  <label>ชื่อผลงาน<input name="title" required maxlength="120"></label>
+  <label>คำอธิบายสั้น ๆ (ไม่ใส่ก็ได้)<textarea name="detail" rows="2"></textarea></label>
+  <label>ลิงก์เว็บไซต์ (ไม่ใส่ก็ได้)<input name="url" type="url" placeholder="https://"></label>
+  <div class="two"><label>เทอม<select name="term"><option value="1">เทอม 1</option><option value="2">เทอม 2</option></select></label><label>ตัวชี้วัด<select name="code"></select></label></div>
+  <div class="files" id="f-files"></div>
+  <button type="button" class="btn" id="f-add">เพิ่มไฟล์</button>
+  <p class="err" id="f-err" role="alert"></p>
+  <div class="bar" id="f-bar" hidden><i></i><span></span></div>
+  <div class="acts"><button type="button" class="btn" id="f-no">ยกเลิก</button><button class="btn main" id="f-ok">บันทึก</button></div>
+</form></dialog>
+
+<dialog id="ask"><form method="dialog"><h2 id="a-h"></h2><p id="a-p"></p><label id="a-l"><span></span><input id="a-i"></label><p class="err" id="a-err"></p><div class="acts"><button type="button" class="btn" id="a-no">ยกเลิก</button><button class="btn main" id="a-ok"></button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="files.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
