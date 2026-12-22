@@ -174,8 +174,8 @@
   }
   /* หน้าที่พิเศษ: งานเด่นเป็นแผงกดขยาย งานอื่นเป็นรายการพร้อมไอคอน (ภาพและรายละเอียดอยู่ใน duties.js) */
   const f3 = (m, cls = '') => (m ? `<span class="f3 ${cls}" data-m="${m}" aria-hidden="true"></span>` : '');
-  const IND3 = { 1.1: 'books', 1.2: 'pencil', 1.3: 'chat', 1.4: 'laptop', 1.5: 'clip', 1.6: 'lens', 1.7: 'plant', 1.8: 'star', 2.1: 'chart', 2.2: 'heart', 2.3: 'school', 2.4: 'house', 3.1: 'cap', 3.2: 'team', 3.3: 'bulb' };
-  const TOP3 = { d1: ['bulb', 'globe', 'pencil'], d2: ['shield', 'team', 'calendar'], d3: ['cert', 'cap', 'medal'], challenge: ['flag', 'target', 'gear'], gallery: ['star', 'trophy', 'medal'] };
+  const IND3 = { 1.1: 'books', 1.2: 'pencil', 1.3: 'chat', 1.4: 'laptop', 1.5: 'clip', 1.6: 'lens', 1.7: 'plant', 1.8: 'star', 2.1: 'chart', 2.2: 't_care', 2.3: 'school', 2.4: 'house', 3.1: 'cap', 3.2: 'team', 3.3: 'bulb' };
+  const TOP3 = { d1: ['bulb', 't_teach', 'globe'], d2: ['shield', 't_class', 'calendar'], d3: ['cert', 't_grad', 'medal'], challenge: ['gear', 't_goal', 'bulb'], gallery: ['star', 't_win', 'medal'] };   // ชิ้นกลางเป็นตัวการ์ตูนครู
   let orderList = [];                                           // งานพิเศษที่เปิดดูในคำสั่งได้ เรียงตามหน้าเว็บ
   const orderGo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>';
   function openOrder(n) {
@@ -202,7 +202,7 @@
       duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, duties(lead, rest, order)],
     ].filter(Boolean);
   }
-  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2>${f3({ 'me-work': 'school', 'me-edu': 'cap', 'me-time': 'calendar', 'me-duty': 'medal' }[id], 'corner')}${body}</section>`).join('')}`; };
+  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2>${f3({ 'me-work': 't_hi', 'me-edu': 't_read', 'me-time': 't_clock', 'me-duty': 't_mega' }[id], 'corner')}${body}</section>`).join('')}`; };
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
   const phone = matchMedia('(max-width:900px),(max-height:500px)');
   const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
@@ -323,7 +323,7 @@
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
     $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
     $('#works-3').innerHTML = (TOP3[s.id] || []).map((m) => f3(m)).join('');
-    $('#end-t').textContent = `จบหัวข้อ ${short(s)}`;
+    const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ${short(s)}แล้ว ไปดูหัวข้อ${short(nx)}ต่อกันครับ`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
     $('#present').hidden = !own.some((w) => w.files.length);
     grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); reveal();
   }
@@ -358,6 +358,7 @@
       const c = e.target.closest?.('.card'); if (!c) return; const b = c.getBoundingClientRect();
       c.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 16}deg`); c.style.setProperty('--rx', `${((e.clientY - b.top) / b.height - 0.5) * -12}deg`);
     }, { passive: true });
+    $('#go-next').addEventListener('click', (e) => go(+e.currentTarget.dataset.next, 1));
     document.addEventListener('click', (e) => {
       const tt = e.target.closest('[data-tt]'); if (tt) { ttTerm = +tt.dataset.tt; $('#tt').innerHTML = timetable(); $(`#tt [data-tt="${ttTerm}"]`)?.focus({ preventScroll: true }); return; }
       const pn = e.target.closest('[data-pane]'); if (pn) {

@@ -23,7 +23,7 @@ window.PA_STAGE = async (host, themes) => {
   const gold = () => M('#ffc23a', { metalness: 1, roughness: 0.24, envMap: scene.environment, envMapIntensity: 1.35, emissive: '#7a4300', emissiveIntensity: 0.28 });
   const steel = () => M('#e6ecf0', { metalness: 0.85, roughness: 0.28, envMap: scene.environment, envMapIntensity: 1.2 });
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
-  const group = (...c) => { const g = new T.Group(); g.add(...c); return g; };
+  const group = (...c) => { const g = new T.Group(); if (c.length) g.add(...c); return g; };
   const cyl = (a, b, h, s = 64) => new T.CylinderGeometry(a, b, h, s);
   const lathe = (pts) => new T.LatheGeometry(new T.SplineCurve(pts.map(([x, y]) => new T.Vector2(x, y))).getPoints(90), 96);
   const lathe2 = (pts) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)).reverse(), 128);
@@ -305,6 +305,7 @@ window.PA_STAGE = async (host, themes) => {
     px += (mx - px) * 0.05; py += (my - py) * 0.05; aim(Z);
     if (once || seen) R.render(scene, cam);
   }
+  Object.assign(bits, window.PA_PERSON?.({ T, M, gloss, gold, mesh, group, lathe, rod, rbox, tube, face, plate, unit, bits, make, openBook }));
   /* ---------- ของ 3D ในส่วนเนื้อหา ----------
      ตัววาดตัวเดียวนอกจอ วาดทีละชิ้นแล้วคัดลอกลง canvas เล็กของแต่ละจุด จึงเลื่อนไปกับหน้าเว็บพอดี และวาดเฉพาะชิ้นที่อยู่ในจอ */
   const F = { live: new Set(), kit: {}, on: false, n: 0 };
@@ -313,11 +314,11 @@ window.PA_STAGE = async (host, themes) => {
     F.R = new T.WebGLRenderer({ antialias: true, alpha: true }); F.R.toneMapping = T.NeutralToneMapping; F.R.toneMappingExposure = 0.98; F.R.setPixelRatio(1);
     F.S = new T.Scene(); F.S.environment = new T.PMREMGenerator(F.R).fromScene(new RoomEnvironment(), 0.03).texture; F.S.environmentIntensity = 0.65;
     const a = new T.DirectionalLight('#fff4e2', 2.5), b = new T.DirectionalLight('#ffffff', 1.6); a.position.set(-3, 5, 5); b.position.set(4, 2, -4); F.S.add(a, b);
-    F.C = new T.PerspectiveCamera(24, 1, 0.1, 30); F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); F.x = F.y = 0; F.max = 420; F.R.setSize(F.max, F.max, false);
+    F.C = new T.PerspectiveCamera(24, 1, 0.1, 30); F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); F.x = F.y = 0; F.max = 560; F.R.setSize(F.max, F.max, false);
   }
   function f3model(n) {
     if (F.kit[n]) return F.kit[n];
-    const raw = (bits[n] || make[n])(), o = unit(raw, 1.78, raw.userData.ry ?? 0);
+    const raw = (bits[n] || make[n])(), act = raw.userData.act, o = unit(raw, act ? 2.24 : 1.78, raw.userData.ry ?? 0); o.userData.act = act; if (act) { F.S.add(o); o.updateMatrixWorld(true); o.userData.foot = -1.06 - new T.Box3().setFromObject(o).min.y; }   // วางเท้าให้ติดพื้นเท่ากันทุกท่า
     o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = false; if (m.material.envMap) m.material.envMap = F.S.environment; } });
     F.S.add(o); F.R.compile(F.S, F.C); o.visible = false; return (F.kit[n] = o);
   }
@@ -325,9 +326,13 @@ window.PA_STAGE = async (host, themes) => {
     const u = el.f3, o = f3model(el.dataset.m), c = u.c, px = c.width, bob = calm ? 0 : Math.sin(s * 1.15 + u.i * 1.9);
     u.h += ((u.host?.matches(':hover') ? 1 : 0) - u.h) * 0.09;
     o.rotation.set(0.1 + F.y * 0.12, (calm ? -0.25 : Math.sin(s * 0.6 + u.i * 1.3) * 0.42) + F.x * 0.22 + u.h * 0.75, bob * 0.035); o.position.y = 0.06 + bob * 0.07; o.scale.setScalar(1 + u.h * 0.1);
+    const act = o.userData.act;
+    if (act) {                                                  // ตัวการ์ตูนยืนกับพื้น ไม่ลอย ชี้แล้วกระโดดรับ
+      act(calm ? 1 : s + u.i, u.h, F.x, F.y); o.rotation.set(0.05, (calm ? 0.12 : Math.sin(s * 0.5 + u.i) * 0.16) + F.x * 0.2, 0); o.position.y = o.userData.foot + (calm ? 0 : Math.abs(Math.sin(s * 5)) * 0.1 * u.h); o.scale.setScalar(1);
+    }
     o.visible = true; F.R.setViewport(0, 0, px, px); F.R.clear(); F.R.render(F.S, F.C); o.visible = false;
     const g = u.g; g.clearRect(0, 0, px, px);
-    g.save(); g.translate(px / 2, px * 0.93); g.scale(1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore();
+    g.save(); g.translate(px / 2, px * 0.93); g.scale(act ? 1.15 : 1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore();
     g.drawImage(F.R.domElement, 0, F.max - px, px, px, 0, 0, px, px);
     if (!u.ok) { u.ok = true; el.classList.add('on'); }
   }
