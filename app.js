@@ -2,8 +2,8 @@
   const CFG = window.PA_CONFIG || {};
   const $ = (s) => document.querySelector(s);
   // กันเบราว์เซอร์ตัดบรรทัดกลางคำประสม เพิ่มคำได้
-  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ|หน้าเสาธง|รำไพพรรณี/g;
-  const esc = (s) => String(s ?? '').replace(KEEP, (w) => w.replace(/^(ผู้|เชิง|ห้อง|ชั้น|มือ|รำไพ)/, '$1\u2060')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ|หน้าเสาธง|สภานักเรียน|แต่ละวัน|อาคารสถานที่|รำไพพรรณี/g;
+  const esc = (s) => String(s ?? '').replace(KEEP, (w) => w.replace(/^(ผู้|เชิง|ห้อง|ชั้น|มือ|หน้าเสา|สภา|แต่ละ|อาคารสถาน|รำไพ)/, '$1\u2060')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
@@ -169,6 +169,14 @@
       <div class="days">${t.rows.map((r) => `<section><h4>วัน${r.day}<small>${r.slots.length} ${t.unit}</small></h4><ol>${r.slots.map((x) => `<li><time>${t.hours[x.n - 1]}</time>${cell(x)}</li>`).join('')}</ol></section>`).join('')}</div>
       <p class="src"><a href="${t.img}" target="_blank" rel="noopener">ดูภาพตารางสอนฉบับของโรงเรียน</a></p>`;
   }
+  /* หน้าที่พิเศษ: งานเด่นเป็นแผงกดขยาย งานอื่นเป็นรายการพร้อมไอคอน (ภาพและรายละเอียดอยู่ใน duties.js) */
+  function duties(lead, rest, order) {
+    const X = window.PA_DUTY;
+    return `${X.SCHOOL}<p class="lede">ปีการศึกษา ${esc(Y)} รับผิดชอบ ${lead.length + rest.length} งาน${lead.length ? ' <span class="nb">กดที่แผงเพื่อดูว่าทำอะไรบ้าง</span>' : ''}</p>
+      <div class="panes">${lead.map((x, k) => { const o = X.of(x.title); return `<article class="pane ${k ? '' : 'on'}">${X.art(o.art)}<h3><button data-pane aria-expanded="${!k}" aria-controls="pane-${k}"><mark>${esc(x.role)}</mark><span class="t">${esc(x.title)}</span><i aria-hidden="true"></i></button></h3><div class="body" id="pane-${k}"><div><p>${text(x.note)}</p>${o.list ? `<h4>${esc(o.head || 'สิ่งที่ทำ')}</h4><ul>${o.list.map((t, n) => `<li style="--k:${n}">${esc(t)}</li>`).join('')}</ul>` : ''}</div></div></article>`; }).join('')}</div>
+      ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย</h3><ul class="jobs">${rest.map((x) => { const o = X.of(x.title); return `<li>${X.icon(o.icon)}<div><h4>${esc(x.title)}</h4><p>${esc(o.note || '')}</p><b>${esc(x.role)}</b></div></li>`; }).join('')}</ul>` : ''}
+      ${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`;
+  }
   function meParts() {
     const p = D.profile, t = ttNow(), duty = rowsOf('duty').filter((x) => (x.year || NOW) === Y).map((x) => { const [role, note] = cut(x.detail); return { title: x.title, role, note }; });
     const lead = duty.filter((x) => x.note), rest = duty.filter((x) => !x.note);   // มีคำอธิบาย = งานเด่น
@@ -178,7 +186,7 @@
       ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
       ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
       t && ['me-time', 'ตารางสอน', `เทอม ${t.term} สอน ${t.sum} ${t.unit}ต่อสัปดาห์`, `<div id="tt">${timetable()}</div>`],
-      duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, `<ul class="lead">${lead.map((x) => `<li><mark>${esc(x.role)}</mark><h4>${esc(x.title)}</h4><p>${text(x.note)}</p></li>`).join('')}</ul>${['กรรมการ', 'ผู้ช่วย'].map((r) => { const g = rest.filter((x) => x.role === r); return g.length ? `<div class="also"><h4>${r}</h4><ul>${g.map((x) => `<li>${esc(x.title)}</li>`).join('')}</ul></div>` : ''; }).join('')}${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`],
+      duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, duties(lead, rest, order)],
     ].filter(Boolean);
   }
   const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2>${body}</section>`).join('')}`; };
@@ -228,7 +236,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.part>h2,.inst,.edu li,#tt,.lead li,.also,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
@@ -327,6 +335,10 @@
   function clicks() {
     document.addEventListener('click', (e) => {
       const tt = e.target.closest('[data-tt]'); if (tt) { ttTerm = +tt.dataset.tt; $('#tt').innerHTML = timetable(); $(`#tt [data-tt="${ttTerm}"]`)?.focus({ preventScroll: true }); return; }
+      const pn = e.target.closest('[data-pane]'); if (pn) {
+        const me = pn.closest('.pane'), shut = me.classList.contains('on') && getComputedStyle(me.parentNode).flexDirection === 'column';   // มือถือกดซ้ำเพื่อปิด จอใหญ่เปิดไว้หนึ่งแผงเสมอ
+        me.parentNode.querySelectorAll('.pane').forEach((p) => { const on = p === me && !shut; p.classList.toggle('on', on); p.classList.toggle('play', on); p.querySelector('button').setAttribute('aria-expanded', on); }); return;
+      }
       const to = e.target.closest('[data-to]'); if (to) { $('#' + to.dataset.to).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return; }
       const b = e.target.closest('[data-ind],[data-work],[data-t],[data-year],.x');
       if (e.target === $('#dlg')) return $('#dlg').close();
