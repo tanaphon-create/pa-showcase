@@ -8,7 +8,7 @@
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
   const THEMES = {
-    about:     { bg: '#b9d9f5', bg2: '#e6f3fe', ink: '#0a2653', acc: '#1a4fc4', on: '#ffffff', word: '#ffffff', ghost: 'ครูธนพล', obj: 'globe' },
+    about:     { bg: '#b9d9f5', bg2: '#e6f3fe', ink: '#0a2653', acc: '#1a4fc4', on: '#ffffff', word: '#ffffff', ghost: 'ครูธนพล', obj: 'teacher' },
     d1:        { bg: '#7d120f', bg2: '#c02b1f', ink: '#fff1df', acc: '#ffb52e', on: '#3a0705', word: '#d9412b', ghost: 'เรียนรู้', obj: 'books' },
     d2:        { bg: '#0b3a29', bg2: '#1d7350', ink: '#ecfbe6', acc: '#b7ee4a', on: '#0b2a1e', word: '#23885e', ghost: 'ห้องเรียน', obj: 'desk' },
     d3:        { bg: '#f3b3c5', bg2: '#ffe3eb', ink: '#560f2b', acc: '#b81a50', on: '#ffffff', word: '#fff4f7', ghost: 'เติบโต', obj: 'cap' },

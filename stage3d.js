@@ -58,8 +58,39 @@ window.PA_STAGE = async (host, themes) => {
     return new T.ExtrudeGeometry(s, { depth: d, bevelSize: d * 0.4, bevelThickness: d * 0.4, bevelSegments: 4 }).center();
   }
 
+  /* ---------- ตัวคุณครู: รูปถ่ายจริงปั้นเป็นผิวนูน 3 มิติ ---------- */
+  const POSES = ['front', 'right', 'left'], TALL = 3.95;          // ไฟล์ img/teacher-*.webp
+  const picture = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  async function person(pose) {
+    const im = await picture(`img/teacher-${pose}.webp`), gw = 110, gh = Math.round(gw * im.height / im.width);
+    const c = document.createElement('canvas'); c.width = gw; c.height = gh;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, gw, gh);
+    const px4 = x.getImageData(0, 0, gw, gh).data, on = (i, j) => px4[(j * gw + i) * 4 + 3] > 120;
+    // พองผิวจากเส้นรอบตัว (สมการปัวซอง) กลางตัวนูนสุด ขอบโค้งไปด้านหลัง
+    const h = new Float32Array(gw * gh);
+    for (let n = 0; n < 260; n++) for (let j = 1; j < gh; j++) for (let i = 1 + (j + n) % 2; i < gw - 1; i += 2) {
+      const k = j * gw + i; if (!on(i, j)) continue;
+      const dn = j < gh - 1 ? h[k + gw] : h[k - gw];
+      h[k] += 1.8 * ((h[k - 1] + h[k + 1] + h[k - gw] + dn + 1) / 4 - h[k]);
+    }
+    const H = TALL, W0 = H * im.width / im.height, u = W0 / gw, g = new T.PlaneGeometry(W0, H, gw - 1, gh - 1), p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) p.setZ(k, Math.min(0.5, Math.sqrt(Math.max(0, h[k]) * 2) * u * 0.62));
+    g.computeVertexNormals();
+    const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
+    const m = mesh(g, new T.MeshStandardMaterial({ map: t, color: '#8f8f8f', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.62, roughness: 0.75, envMapIntensity: 0.7, transparent: true, alphaTest: 0.35, side: T.DoubleSide }));
+    m.position.set(0, -1.8 + H / 2, -0.12); return m;
+  }
+
   /* ---------- โมเดล ---------- */
   const make = {
+    async teacher() {
+      const poses = await Promise.all(POSES.map(person)), man = group(...poses), g = group(man, openBook());
+      // ศูนย์กลางลำตัวของแต่ละท่าไม่ตรงกลางรูป
+      poses.forEach((m, i) => { m.visible = !i; m.position.x = [0, 0.29, -0.31][i]; });
+      const ring = [['globe', 0.36], ['cap', 0.34], ['books', 0.27], ['trophy', 0.28], ['target', 0.27]].map(([n, k]) => { const o = group(make[n]()); o.scale.setScalar(k); return o; });
+      const pc = pencil(); pc.scale.setScalar(0.75); ring.splice(3, 0, group(pc));
+      g.userData = { ry: 0, sway: 0.3, ring, man, poses, now: 0, ready: ring[0].children[0].userData.ready }; return g;
+    },
     globe() {
       const mat = gloss('#ffffff', { roughness: 0.45, clearcoat: 0.6 });
       const draw = (topo) => canvasTex(2048, 1024, (c, w, h) => {
@@ -156,10 +187,25 @@ window.PA_STAGE = async (host, themes) => {
       const g = group(cup, inner, h(1), h(-1), st, mesh(rbox(1.2, 0.5, 1.2, 0.05), m, 0, -1.17, 0), mesh(rbox(1.42, 0.16, 1.42, 0.05), m, 0, -1.47, 0), mesh(rbox(1.05, 0.12, 1.05, 0.04), m, 0, -0.87, 0), plate); g.userData.ry = -0.35; return g;
     },
   };
+  function openBook() {                                         // หนังสือเปิดที่คุณครูยืนอยู่กลางเล่ม
+    const line = canvasTex(1024, 1024, (c, w, h) => {
+      c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(40,60,110,.3)';
+      for (let y = 90; y < h - 70; y += 46) for (const x of [70, w / 2 + 60]) c.fillRect(x, y, (w / 2 - 130) * (y % 5 ? 1 : 0.7), 9);
+      const g = c.createLinearGradient(w * 0.4, 0, w * 0.6, 0); g.addColorStop(0, 'rgba(120,90,40,0)'); g.addColorStop(0.5, 'rgba(90,60,20,.45)'); g.addColorStop(1, 'rgba(120,90,40,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    });
+    const rise = (x) => { const a = Math.abs(x) / 1.4; return 0.05 + 0.2 * Math.sin(Math.min(1, a * 1.02) ** 0.55 * Math.PI) ** 0.9 * (1 - a * 0.35); };
+    const g = new T.BoxGeometry(2.8, 0.1, 1.75, 90, 1, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) > 0 ? rise(p.getX(i)) : 0);
+    g.computeVertexNormals();
+    const edge = M('#f0e2c2', { roughness: 0.9 }), page = M('#ffffff', { map: line, roughness: 0.85 });
+    const o = group(mesh(g, [edge, edge, page, edge, edge, edge]), mesh(rbox(2.95, 0.05, 1.88, 0.02), gloss('#1a4fc4'), 0, -0.02, 0));
+    o.position.y = -1.6; o.rotation.y = 0.06; return o;
+  }
   function pencil() {
     return group(mesh(cyl(0.09, 0.09, 1.1, 6), gloss('#ffb52e')), mesh(cyl(0.02, 0.09, 0.24, 6), M('#f1d3a0'), 0, 0.67, 0), mesh(cyl(0.001, 0.022, 0.06, 12), M('#222'), 0, 0.81, 0), mesh(cyl(0.092, 0.092, 0.12, 24), steel(), 0, -0.6, 0), mesh(cyl(0.085, 0.085, 0.14, 24), M('#f08a8a'), 0, -0.72, 0));
   }
-  const bits = {                                               // ของชิ้นเล็กที่ลอยรอบ ๆ
+  const bits = {
+    teacher: () => bits.globe(),                                               // ของชิ้นเล็กที่ลอยรอบ ๆ
     globe: () => { const s = new T.Shape(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0.6, -0.42, 0.1, -0.4, -0.06, 0, -0.32, 0, 0, 0.6, 0.06, 0, -0.32, 0.42, 0.1, -0.4, 0, 0, 0.6, -0.06, 0, -0.32, 0, -0.2, -0.36, 0, 0, 0.6, 0, -0.2, -0.36, 0.06, 0, -0.32], 3)); g.computeVertexNormals(); return group(mesh(g, M('#ffc93d', { side: T.DoubleSide, roughness: 0.6 }))); },
     books: pencil,
     desk: () => group(mesh(rbox(0.7, 0.05, 0.7, 0.02), M('#d9f58c', { roughness: 0.8 }))),
@@ -171,16 +217,26 @@ window.PA_STAGE = async (host, themes) => {
   const shadowTex = canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.45, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
   const spots = [[-2.5, 1.0, -0.6, 0.85], [2.45, 1.35, -1, 0.95], [-1.95, -0.35, 1.2, 0.6], [1.8, 0.05, 1, 0.6], [-1.5, 1.9, -2, 0.6], [1.5, 2.0, -2.4, 0.6]];
   const objs = {};
+  // วงโคจรเอียง: ผ่านหน้าระดับเอว อ้อมหลังระดับศีรษะ จึงไม่บังหน้า
+  const wide = () => (innerWidth <= 900 ? 1.45 : 1.95);
+  function orbit(ring, s) {
+    ring.forEach((o, i) => {
+      const a = s * 0.22 + i / ring.length * Math.PI * 2, z = Math.sin(a);
+      o.position.set(Math.cos(a) * wide(), 0.35 - z * 0.95 + Math.sin(s * 0.9 + i * 2) * 0.06, z * 1.35);
+      o.rotation.set(0.12, s * 0.5 + i * 1.3, Math.sin(s * 0.6 + i) * 0.14);
+    });
+  }
   for (const n of new Set(names)) {
     await new Promise((r) => setTimeout(r));                      // เว้นจังหวะให้หน้าเว็บไม่ค้าง
-    const body = make[n](), ry = body.userData.ry ?? -0.3;
+    const body = await Promise.resolve(make[n]()).catch(() => make.globe()), ry = body.userData.ry ?? -0.3;
     const sh = new T.Mesh(new T.PlaneGeometry(4.2, 2.4), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -1.66;
     const th = themes.find((t) => t.obj === n), pm = gloss(th.bg2, { roughness: 0.3 });
     const podium = group(mesh(lathe2([[0, 0], [1.9, 0], [1.96, -0.03], [1.98, -0.09], [1.98, -0.3], [1.95, -0.36], [0, -0.36]]), pm), mesh(new T.TorusGeometry(1.985, 0.022, 12, 160).rotateX(Math.PI / 2), M(th.acc, { emissive: th.acc, emissiveIntensity: 0.5 }), 0, -0.2, 0));
     podium.position.y = -1.665; podium.scale.set(0.88, 0.9, 0.88); sh.position.y = -1.99; sh.scale.set(1.2, 1.2, 1);
     const turn = group(body), fl = spots.map(([x, y, z, s], i) => { const b = bits[n](); b.position.set(x, y, z); b.scale.setScalar(s); b.rotation.set(i * 1.3, i * 2.1, i * 0.8); b.traverse((o) => { o.castShadow = false; }); return b; });
     const root = group(turn, podium, sh, ...fl); root.visible = false; scene.add(root);
-    objs[n] = { podium, sh, acc: th.acc, root, turn, fl, ry, body, x: 0 };
+    const ring = body.userData.ring || []; if (ring.length) { root.add(...ring); orbit(ring, 0); fl.splice(2).forEach((f) => root.remove(f)); }
+    objs[n] = { podium, sh, acc: th.acc, root, turn, fl: [...fl, ...ring], planes: fl, ring, sway: body.userData.sway ?? 1, ry, body, x: 0 };
   }
   await Promise.race([Promise.all(Object.values(objs).map((o) => o.body.userData.ready)), new Promise((r) => setTimeout(r, 3000))]);
 
@@ -191,7 +247,7 @@ window.PA_STAGE = async (host, themes) => {
   const thumbs = {}, icons = {};
 
   R.setPixelRatio(1); R.setSize(480, 480, false); cam.aspect = 1; cam.updateProjectionMatrix(); aim(9.9);
-  for (const [n, o] of Object.entries(objs)) { o.root.visible = true; o.fl.forEach((f) => { f.visible = false; }); o.turn.rotation.y = o.ry; R.render(scene, cam); thumbs[n] = R.domElement.toDataURL(); o.podium.visible = o.sh.visible = false; aim(7.9); R.render(scene, cam); icons[n] = R.domElement.toDataURL(); aim(9.9); o.podium.visible = o.sh.visible = true; o.root.visible = false; o.fl.forEach((f) => { f.visible = true; }); }
+  for (const [n, o] of Object.entries(objs)) { o.root.visible = true; o.fl.forEach((f) => { f.visible = false; }); o.turn.rotation.y = o.ry; R.render(scene, cam); thumbs[n] = R.domElement.toDataURL(); o.podium.visible = o.sh.visible = false; aim(7.9); if (o.ring.length) { cam.position.set(0, 1.45, 4); cam.lookAt(0, 1.4, 0); } R.render(scene, cam); icons[n] = R.domElement.toDataURL(); aim(9.9); o.podium.visible = o.sh.visible = true; o.root.visible = false; o.fl.forEach((f) => { f.visible = true; }); }
 
   host.append(R.domElement);
   let half = 4, narrow = false, W = 0, H = 0;
@@ -217,13 +273,23 @@ window.PA_STAGE = async (host, themes) => {
     if (curN) {
       const o = objs[curN], p = calm ? 1 : Math.max(0, Math.min(1, (k - 0.22) / 0.78)), e = p <= 0 ? 0 : inE(p);
       o.root.position.x = dir * off * (1 - e) + dragX * half * 1.1;
-      o.turn.rotation.y = o.ry + dir * (1 - e) * 2 + dragX * 1.8 + (calm ? 0 : Math.sin(s * 0.55) * 0.2);
+      o.turn.rotation.y = o.ry + (dir * (1 - e) * 2 + dragX * 1.8) * o.sway + (calm ? 0 : Math.sin(s * 0.55) * 0.2);
       o.turn.rotation.z = 0; o.turn.position.y = calm ? 0 : Math.sin(s * 1.1) * 0.035;
-      if (!calm) { o.fl.forEach((f, i) => { f.position.y = spots[i][1] + Math.sin(s * 0.8 + i * 1.7) * 0.14; f.rotation.y = i * 2.1 + s * (0.25 + i * 0.05); f.rotation.x = i * 1.3 + s * 0.15; }); o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; }); }
+      if (!calm) { if (o.ring.length) { orbit(o.ring, s); pose(o.body.userData, now); } o.planes.forEach((f, i) => { f.position.y = spots[i][1] + Math.sin(s * 0.8 + i * 1.7) * 0.14; f.rotation.y = i * 2.1 + s * (0.25 + i * 0.05); f.rotation.x = i * 1.3 + s * 0.15; }); o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; }); }
       if (!holding) dragX *= 0.85;
     }
     px += (mx - px) * 0.05; py += (my - py) * 0.05; aim(Z);
     if (once || seen) R.render(scene, cam);
+  }
+  // หมุนตัวเร็ว ๆ แล้วเปลี่ยนท่าตอนหันข้าง
+  function pose(u, now) {
+    if (now - t0 < 1500) { u.next = Math.max(u.next || 0, now + 5000); }
+    if (now > u.next) { u.next = now + 7000; u.turnAt = now; u.swap = false; }
+    const k = (now - (u.turnAt ?? -1e9)) / 700;
+    if (k >= 1) { u.man.rotation.y = 0; u.man.position.y = 0; return; }
+    if (k > 0.5 && !u.swap) { u.swap = true; u.poses[u.now].visible = false; u.now = (u.now + 1) % u.poses.length; u.poses[u.now].visible = true; }
+    const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+    u.man.rotation.y = (e < 0.5 ? e : e - 1) * Math.PI; u.man.position.y = Math.sin(k * Math.PI) * 0.12;
   }
   let holding = false;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; R.setAnimationLoop(seen ? (n) => frame(n) : null); }).observe(host);
