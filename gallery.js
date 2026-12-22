@@ -130,7 +130,7 @@
     const book = ({ w, f }) => {
       const b = document.createElement('button'), page = document.createElement('span'), name = document.createElement('strong'), tag = document.createElement('small');
       b.className = 'bk'; page.className = 'page'; page.append(pic(f.thumb));
-      name.textContent = (f.name || w.title).replace(/\.[a-z0-9]{2,5}$/i, ''); tag.textContent = w.code ? `ตัวชี้วัด ${w.code}` : 'รางวัล';
+      name.textContent = (f.name || w.title).replace(/\.[a-z0-9]{2,5}$/i, ''); tag.textContent = w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัล';
       b.append(page, name, tag);
       b.onclick = () => { const o = only.find((x) => x.i === w.i); window.PA_VIEW.open(only, o, o.files.indexOf(f)); };
       return b;

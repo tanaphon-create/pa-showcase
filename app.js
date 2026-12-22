@@ -94,7 +94,7 @@
       } else if (it.section === 'challenge') { const f = filesOf(it); if (f.files.length || f.url) all.push({ ...it, ...f, dom: 'challenge', code: '', self: true });
       } else if (it.section === 'gallery') all.push({ ...it, ...filesOf(it), dom: 'gallery', code: '' });
     });
-    (dr.works || []).forEach((w) => all.push({ ...w, url: href(w.url), dom: w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
+    (dr.works || []).forEach((w) => all.push({ ...w, code: w.code === '4.1' ? '' : w.code, url: href(w.url), dom: w.code === '4.1' ? 'challenge' : w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
     NOW = String(dr.current || schoolYear);
     all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัลที่ได้รับ', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
     all.sort((a, b) => b.term - a.term);                       // เทอมล่าสุดขึ้นก่อน

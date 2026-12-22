@@ -3,7 +3,8 @@
   const URL_ = (window.PA_CONFIG || {}).apiUrl, $ = (s) => document.querySelector(s), { drive, schoolYear } = window.PA_FILES;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DOMS = window.PA_FALLBACK.sections.filter((s) => /^d\d$/.test(s.id));
-  const INDS = [...window.PA_FALLBACK.items.filter((i) => /^d\d$/.test(i.section)).map((i) => { const m = i.title.match(/^(\S+)\s+(.+)$/); return { code: m[1], name: m[2], dom: i.section }; }), { code: '', name: 'รางวัลที่ได้รับ', dom: '' }];
+  const INDS = [...window.PA_FALLBACK.items.filter((i) => /^d\d$/.test(i.section)).map((i) => { const m = i.title.match(/^(\S+)\s+(.+)$/); return { code: m[1], name: m[2], dom: i.section }; }), { code: '4.1', name: 'ประเด็นท้าทาย', dom: '' }, { code: '', name: 'รางวัลที่ได้รับ', dom: '' }];
+  const label = (x) => (x.code === '4.1' ? x.name : `${x.code} ${x.name}`.trim());   // 4.1 = รหัสโฟลเดอร์ใน Drive ไม่ใช่เลขตัวชี้วัด
   const MAX = 20 * 1048576;
   let token = sessionStorage.getItem('pa-token') || '', db = { current: '', years: [], works: [] }, Y, term, code = '1.1', edit = null, queue = [], gone = [], key = '', retry = false;
 
@@ -52,9 +53,9 @@
     $('#site').href = `index.html?${URL_ ? '' : 'demo=1&'}year=${Y}`;
     $('#terms').innerHTML = [1, 2].map((t) => `<button data-t="${t}" aria-pressed="${t === term}">เทอม ${t}<small>${db.works.filter((w) => w.year === Y && w.term === t).length} ผลงาน</small></button>`).join('');
     let dom = null;
-    $('#inds').innerHTML = INDS.map((x) => { const n = here(term, x.code).length, d = DOMS.find((k) => k.id === x.dom), hd = x.dom !== dom ? `<p>${esc(d ? d.title : 'นอกตัวชี้วัด')}</p>` : ''; dom = x.dom; return `${hd}<button data-c="${x.code}" aria-current="${x.code === code}" title="${esc(x.name)}"><b>${x.code || 'อื่น'}</b><span>${esc(x.name)}</span><i>${n || ''}</i></button>`; }).join('');
+    $('#inds').innerHTML = INDS.map((x) => { const n = here(term, x.code).length, d = DOMS.find((k) => k.id === x.dom), hd = x.dom !== dom ? `<p>${esc(d ? d.title : 'นอกตัวชี้วัด')}</p>` : ''; dom = x.dom; return `${hd}<button data-c="${x.code}" aria-current="${x.code === code}" title="${esc(x.name)}"><b>${x.code === '4.1' ? 'PA' : x.code || 'อื่น'}</b><span>${esc(x.name)}</span><i>${n || ''}</i></button>`; }).join('');
     const x = INDS.find((k) => k.code === code), ws = here();
-    $('#head').textContent = `${x.code} ${x.name}`.trim();
+    $('#head').textContent = label(x);
     $('#list').innerHTML = ws.map((w) => `<div class="item"><div class="pics">${w.files.slice(0, 3).filter((f) => f.thumb).map(thumb).join('')}</div><div><strong>${esc(w.title)}</strong><span>${[w.files.length && `${w.files.length} ไฟล์`, w.url && 'มีลิงก์เว็บไซต์'].filter(Boolean).join(' · ') || 'ยังไม่มีไฟล์'}</span></div><div class="acts"><button class="btn" data-edit="${esc(w.fid)}">แก้ไข</button><button class="btn red" data-del="${esc(w.fid)}">ลบ</button></div></div>`).join('') || `<p class="none">ยังไม่มีผลงานข้อนี้ในเทอม ${term} ปี ${Y}</p>`;
   }
 
@@ -63,7 +64,7 @@
   function form(w, files = []) {
     edit = w; queue = []; gone = []; key = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()); retry = false;
     $('#f-h').textContent = w ? 'แก้ไขผลงาน' : `เพิ่มผลงาน ปี ${Y}`; $('#f-err').textContent = ''; $('#f-bar').hidden = true;
-    F.code.innerHTML = INDS.map((x) => `<option value="${x.code}">${esc(`${x.code} ${x.name}`.trim())}</option>`).join('');
+    F.code.innerHTML = INDS.map((x) => `<option value="${x.code}">${esc(label(x))}</option>`).join('');
     F.title.value = w ? w.title : files.length === 1 ? files[0].name.replace(/\.[^.]+$/, '') : ''; F.detail.value = w?.detail || ''; F.url.value = w?.url || '';
     F.term.value = w ? w.term : term; F.code.value = w ? w.code : code;
     $('#f-add').hidden = w?.kind === 'file';
