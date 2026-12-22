@@ -148,13 +148,15 @@
     V.style.cssText = w.vars; V.style.setProperty('--dir', dir);
     $('#v-tag').textContent = w.tag; $('#v-title').textContent = w.title;
     $('#v-cap').textContent = [`${k + 1} จาก ${w.files.length}`, f.name].filter(Boolean).join('  ');
-    const o = $('#v-open'), url = w.url || (f.kind === 'image' ? '' : f.open);
+    const o = $('#v-open'), url = w.url || (f.kind === 'image' ? w.full || '' : f.open);
     o.hidden = !url; o.style.display = url ? '' : 'none'; if (url) { o.href = url; o.textContent = w.url ? 'เปิดเว็บไซต์' : 'เปิดไฟล์'; }
     el.className = 'shot-item';
     if (f.kind === 'image') {
       const m = pic(f.src, f.name || w.title); el.append(m);
+      const near = () => { const [x, y] = f.focus; el.scrollTo(m.offsetLeft + m.offsetWidth * (el.clientWidth < 700 ? 0.15 : 0) + (el.clientWidth < 700 ? 0 : m.offsetWidth * x - el.clientWidth / 2), m.offsetTop + m.offsetHeight * y - el.clientHeight * 0.4); };
+      if (f.focus) { el.classList.add('paper', 'zoom'); m.onload = near; }                    // เอกสารเปิดมาตรงชื่อที่ไฮไลต์ กดหนึ่งครั้งเพื่อดูทั้งหน้า
       m.onerror = () => { m.onerror = null; el.innerHTML = '<p>เปิดรูปนี้ไม่ได้ ไฟล์อาจยังไม่ได้แชร์</p>'; };
-      m.onclick = () => { if (!dragged) { play(false); el.classList.toggle('zoom'); el.scrollTo(el.scrollWidth / 4, el.scrollHeight / 4); } };
+      m.onclick = () => { if (!dragged) { play(false); el.classList.toggle('zoom'); if (f.focus) near(); else el.scrollTo(el.scrollWidth / 4, el.scrollHeight / 4); } };
     } else { const fr = document.createElement('iframe'); fr.src = f.embed; fr.title = f.name || w.title; fr.allow = 'autoplay; fullscreen'; el.append(fr); }
     if (old) { old.classList.add('bye'); old.classList.remove('zoom'); old.style.transform = `translateX(${-dir * 60}%) rotateY(${dir * 40}deg)`; old.style.opacity = 0; setTimeout(() => old.remove(), 450); }
     if (old && !calm) { el.style.transform = `translateX(${dir * 60}%) rotateY(${-dir * 40}deg)`; el.style.opacity = 0; }

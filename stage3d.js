@@ -204,6 +204,19 @@ window.PA_STAGE = async (host, themes) => {
     flag: () => { const g = new T.PlaneGeometry(1.25, 0.8, 30, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + 0.62) * 4.2) * 0.09); g.computeVertexNormals(); return group(mesh(rod([-0.5, -1, 0], [-0.5, 1, 0], 0.055), white()), mesh(new T.SphereGeometry(0.1, 24, 16), gold(), -0.5, 1.03, 0), mesh(g, gloss('#e0342b', { side: T.DoubleSide }), 0.13, 0.52, 0), mesh(cyl(0.34, 0.42, 0.14), gloss('#22304a'), -0.5, -1.02, 0)); },
     gear: () => { const n = 9, pts = []; for (let i = 0; i < n; i++) [[-0.32, 0.68], [-0.2, 0.92], [0.2, 0.92], [0.32, 0.68]].forEach(([a, r]) => { const t = (i + a) * Math.PI * 2 / n; pts.push([Math.cos(t) * r, Math.sin(t) * r]); }); return group(plate(pts, 0.24, gloss('#3f7fd6'), new T.Path().absarc(0, 0, 0.3, 0, Math.PI * 2)), mesh(new T.TorusGeometry(0.42, 0.07, 14, 60), gold(), 0, 0, 0.15)); },
     camera: () => group(mesh(rbox(1.8, 1.1, 0.5, 0.12), gloss('#2b3345')), mesh(rbox(1.82, 0.3, 0.51, 0.05), steel(), 0, 0.3, 0), mesh(rbox(0.6, 0.24, 0.36, 0.07), gloss('#2b3345'), 0, 0.62, 0), disc(0.44, 0.34, steel(), 0.32), disc(0.36, 0.06, M('#0f1a33', { roughness: 0.1, clearcoat: 1 }), 0.49), at(disc(0.14, 0.03, M('#5fa8ff', { roughness: 0.1 })), 0.08, 0.08, 0.53), at(disc(0.09, 0.06, gloss('#e0342b')), 0.66, 0.31, 0.27)),
+    /* ชุดสำหรับส่วนเนื้อหา */
+    heart: () => { const p = new T.Shape(); p.moveTo(0, -0.85); p.bezierCurveTo(-0.55, -0.4, -1, -0.02, -1, 0.38); p.bezierCurveTo(-1, 0.98, -0.25, 1.05, 0, 0.5); p.bezierCurveTo(0.25, 1.05, 1, 0.98, 1, 0.38); p.bezierCurveTo(1, -0.02, 0.55, -0.4, 0, -0.85); return group(mesh(new T.ExtrudeGeometry(p, { depth: 0.22, bevelSize: 0.14, bevelThickness: 0.16, bevelSegments: 10, curveSegments: 28 }).center(), gloss('#ec3b4b'))); },
+    shield: () => { const mk = (k) => { const p = new T.Shape(); p.moveTo(0, 1 * k); p.quadraticCurveTo(0.45 * k, 0.8 * k, 0.85 * k, 0.72 * k); p.bezierCurveTo(0.9 * k, -0.2 * k, 0.55 * k, -0.75 * k, 0, -1.05 * k); p.bezierCurveTo(-0.55 * k, -0.75 * k, -0.9 * k, -0.2 * k, -0.85 * k, 0.72 * k); p.quadraticCurveTo(-0.45 * k, 0.8 * k, 0, 1 * k); return new T.ExtrudeGeometry(p, { depth: 0.14, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 6, curveSegments: 24 }).translate(0, 0, -0.07); };
+      return group(mesh(mk(1), gold()), mesh(mk(0.82), gloss('#1f6fe0'), 0, 0, 0.09), mesh(tube([[-0.34, 0.02, 0.29], [-0.09, -0.26, 0.29], [0.38, 0.32, 0.29]], 0.085, 60, 0.05), white())); },
+    vote: () => { const paper = group(mesh(rbox(0.86, 0.95, 0.05, 0.02), white()), mesh(tube([[-0.2, 0.16, 0.05], [-0.05, 0, 0.05], [0.24, 0.34, 0.05]], 0.055, 50, 0.05), gloss('#23a35a'))); paper.position.set(0, 0.62, 0); paper.rotation.z = -0.1;
+      return group(paper, mesh(rbox(1.7, 1.1, 1.1, 0.07), gloss('#2f7df0'), 0, -0.45, 0), mesh(rbox(1.84, 0.16, 1.24, 0.06), gloss('#1b4fae'), 0, 0.12, 0), at(mesh(star(0.3, 0.06), gloss('#ffd34d')), 0, -0.47, 0.58)); },
+    house: () => group(mesh(rbox(1.4, 1.05, 1.1, 0.04), gloss('#fff3d8'), 0, -0.45, 0), plate([[-1, 0], [1, 0], [0, 0.85]], 1.3, gloss('#e0452f')).translateY(0.1), mesh(rbox(0.4, 0.66, 0.08, 0.03), gloss('#8a4a22'), -0.28, -0.64, 0.56), mesh(rbox(0.4, 0.38, 0.08, 0.03), gloss('#8fd0ff'), 0.36, -0.42, 0.56), mesh(rbox(0.24, 0.5, 0.24, 0.03), gloss('#b5532f'), 0.55, 0.62, -0.2)),
+    school: () => { const wall = gloss('#fff0cf'), w = gloss('#4fa3e8'), g = group(mesh(rbox(2.3, 0.95, 0.8, 0.04), wall, 0, -0.45, 0), mesh(rbox(0.8, 1.25, 1, 0.04), wall, 0, -0.3, 0.05), mesh(rbox(2.44, 0.14, 0.94, 0.04), gloss('#d9482f'), 0, 0.06, 0), plate([[-0.58, 0], [0.58, 0], [0, 0.46]], 1.1, gloss('#d9482f')).translateY(0.34).translateZ(0.05), mesh(rbox(0.32, 0.5, 0.08, 0.03), gloss('#7a4320'), 0, -0.68, 0.55), disc(0.13, 0.06, gold(), 0.56), mesh(rod([0, 0.75, 0], [0, 1.4, 0], 0.03), steel()), mesh(rbox(0.46, 0.28, 0.03, 0.012), gloss('#e0342b'), 0.24, 1.22, 0));
+      [-0.9, -0.6, 0.6, 0.9].forEach((x) => [-0.22, -0.66].forEach((y) => g.add(mesh(rbox(0.19, 0.25, 0.06, 0.02), w, x, y, 0.4)))); return g; },
+    team: () => { const man = (x, z, k, c) => { const g = group(mesh(new T.SphereGeometry(0.34, 40, 28), gloss('#ffd9b0'), 0, 0.72, 0), mesh(lathe([[0.001, 0.36], [0.3, 0.3], [0.5, 0.02], [0.54, -0.5], [0.5, -0.6], [0.001, -0.62]]), gloss(c))); g.position.set(x, -0.62 * (1 - k), z); g.scale.setScalar(k); return g; }; return group(man(-0.72, -0.35, 0.86, '#2f7df0'), man(0.72, -0.35, 0.86, '#23a35a'), man(0, 0.2, 1, '#ffb52e')); },
+    calendar: () => group(mesh(rbox(1.7, 1.6, 0.2, 0.06), white()), mesh(rbox(1.72, 0.44, 0.22, 0.06), gloss('#e0342b'), 0, 0.6, 0), ...[-0.45, 0.45].map((x) => mesh(new T.TorusGeometry(0.13, 0.04, 12, 36).rotateY(Math.PI / 2), steel(), x, 0.86, 0)), at(face(1.5, 1, 0.105, (c, w, h) => { for (let i = 0; i < 15; i++) { c.fillStyle = i === 7 ? '#ffb52e' : '#c9d3e4'; c.beginPath(); c.roundRect(w * (0.04 + i % 5 * 0.194), h * (0.06 + Math.floor(i / 5) * 0.31), w * 0.145, h * 0.24, 12); c.fill(); } }), 0, -0.22, 0.105)),
+    plant: () => { const leaf = (a, t, l, c) => { const g = new T.SphereGeometry(0.5, 28, 18); g.scale(0.42, 1, 0.12); g.translate(0, 0.5, 0); const m = mesh(g, gloss(c)); m.scale.setScalar(l); m.rotation.set(0, a, t, 'YXZ'); return m; };
+      return group(mesh(lathe([[0.001, -1], [0.42, -1], [0.46, -0.95], [0.6, -0.35], [0.66, -0.33], [0.66, -0.2], [0.58, -0.2], [0.001, -0.26]]), gloss('#e2703a')), ...[[0, 0.12, 1.25, '#3fae55'], [0.4, 0.75, 1.05, '#2f9147'], [2.7, 0.7, 1.05, '#4cc065'], [1.6, 0.55, 0.95, '#2f9147'], [4.6, 0.5, 0.95, '#3fae55'], [3.6, 1.05, 0.8, '#4cc065'], [5.8, 1.05, 0.8, '#3fae55']].map(([a, t, l, c]) => { const m = leaf(a, t, l, c); m.position.y = -0.3; return m; })); },
   };
 
   const shadowTex = canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.45, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
@@ -292,6 +305,51 @@ window.PA_STAGE = async (host, themes) => {
     px += (mx - px) * 0.05; py += (my - py) * 0.05; aim(Z);
     if (once || seen) R.render(scene, cam);
   }
+  /* ---------- ของ 3D ในส่วนเนื้อหา ----------
+     ตัววาดตัวเดียวนอกจอ วาดทีละชิ้นแล้วคัดลอกลง canvas เล็กของแต่ละจุด จึงเลื่อนไปกับหน้าเว็บพอดี และวาดเฉพาะชิ้นที่อยู่ในจอ */
+  const F = { live: new Set(), kit: {}, on: false, n: 0 };
+  const f3eye = new IntersectionObserver((es) => { es.forEach(({ target: t, isIntersecting: v }) => { F.live[v ? 'add' : 'delete'](t); }); f3run(); }, { rootMargin: '60px' });
+  function f3init() {
+    F.R = new T.WebGLRenderer({ antialias: true, alpha: true }); F.R.toneMapping = T.NeutralToneMapping; F.R.toneMappingExposure = 0.98; F.R.setPixelRatio(1);
+    F.S = new T.Scene(); F.S.environment = new T.PMREMGenerator(F.R).fromScene(new RoomEnvironment(), 0.03).texture; F.S.environmentIntensity = 0.65;
+    const a = new T.DirectionalLight('#fff4e2', 2.5), b = new T.DirectionalLight('#ffffff', 1.6); a.position.set(-3, 5, 5); b.position.set(4, 2, -4); F.S.add(a, b);
+    F.C = new T.PerspectiveCamera(24, 1, 0.1, 30); F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); F.x = F.y = 0; F.max = 420; F.R.setSize(F.max, F.max, false);
+  }
+  function f3model(n) {
+    if (F.kit[n]) return F.kit[n];
+    const raw = (bits[n] || make[n])(), o = unit(raw, 1.78, raw.userData.ry ?? 0);
+    o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = false; if (m.material.envMap) m.material.envMap = F.S.environment; } });
+    F.S.add(o); F.R.compile(F.S, F.C); o.visible = false; return (F.kit[n] = o);
+  }
+  function f3draw(el, s) {
+    const u = el.f3, o = f3model(el.dataset.m), c = u.c, px = c.width, bob = calm ? 0 : Math.sin(s * 1.15 + u.i * 1.9);
+    u.h += ((u.host?.matches(':hover') ? 1 : 0) - u.h) * 0.09;
+    o.rotation.set(0.1 + F.y * 0.12, (calm ? -0.25 : Math.sin(s * 0.6 + u.i * 1.3) * 0.42) + F.x * 0.22 + u.h * 0.75, bob * 0.035); o.position.y = 0.06 + bob * 0.07; o.scale.setScalar(1 + u.h * 0.1);
+    o.visible = true; F.R.setViewport(0, 0, px, px); F.R.clear(); F.R.render(F.S, F.C); o.visible = false;
+    const g = u.g; g.clearRect(0, 0, px, px);
+    g.save(); g.translate(px / 2, px * 0.93); g.scale(1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore();
+    g.drawImage(F.R.domElement, 0, F.max - px, px, px, 0, 0, px, px);
+    if (!u.ok) { u.ok = true; el.classList.add('on'); }
+  }
+  function f3tick(now) {
+    if (!F.live.size || document.querySelector('dialog[open]')) { F.on = false; return; }
+    requestAnimationFrame(f3tick); if (narrow && F.n++ % 2) return;       // มือถือวาดครึ่งหนึ่งของเฟรม ประหยัดแบต
+    F.x += (mx - F.x) * 0.06; F.y += (my - F.y) * 0.06;
+    F.live.forEach((el) => (el.isConnected ? f3draw(el, now / 1000) : F.live.delete(el)));
+  }
+  function f3run() { if (calm) { F.live.forEach((el) => el.isConnected && f3draw(el, 0)); return; } if (!F.on && F.live.size) { F.on = true; requestAnimationFrame(f3tick); } }
+  function float() {
+    if (!F.R) f3init();
+    clearTimeout(F.warm); const todo = [...new Set([...document.querySelectorAll('.f3[data-m]')].map((e) => e.dataset.m))].filter((m) => !F.kit[m]);   // เตรียมโมเดลไว้ก่อนเลื่อนถึง ทีละชิ้นจึงไม่สะดุด
+    const warm = () => { const m = todo.shift(); if (m) { f3model(m); F.warm = setTimeout(warm, 60); } }; F.warm = setTimeout(warm, 1200);
+    document.querySelectorAll('.f3[data-m]').forEach((el, i) => {
+      if (!el.f3) { const c = document.createElement('canvas'); el.append(c); el.f3 = { c, g: c.getContext('2d'), i, h: 0, host: el.closest('li,.ind,.pane,.part,.works-top,.foot') }; }
+      const w = Math.min(F.max, Math.round(el.clientWidth * Math.min(devicePixelRatio, 2))); if (w && el.f3.c.width !== w) { el.f3.c.width = el.f3.c.height = w; }
+      f3eye.unobserve(el); f3eye.observe(el);
+    });
+  }
+  let fw = innerWidth; addEventListener('resize', () => { if (innerWidth !== fw) { fw = innerWidth; float(); } });
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', f3run));
   let holding = false;
   /* ชี้หรือกดของที่ลอยอยู่ */
   const tip = document.createElement('span'); tip.className = 'tip'; host.append(tip);
@@ -308,7 +366,7 @@ window.PA_STAGE = async (host, themes) => {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; R.setAnimationLoop(seen ? (n) => frame(n) : null); }).observe(host);
   new ResizeObserver(fit).observe(host); fit();
   return {
-    thumbs, icons,
+    thumbs, icons, float,
     show(n, d) {
       holding = false;
       if (outN && outN !== n) objs[outN].root.visible = false;
