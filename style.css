@@ -69,10 +69,11 @@ a{color:inherit}
 .panel .btn{width:100%;margin-top:12px}
 
 .switch{position:absolute;left:50%;translate:-50% 0;bottom:max(24px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}
-.thumbs{display:flex;gap:6px}
-.thumb{width:52px;height:52px;border-radius:50%;padding:0;overflow:hidden;background:var(--c);border:3px solid color-mix(in srgb,var(--c) 60%,#fff);transition:transform .3s var(--out);display:grid;place-items:center}
+.thumbs{display:flex;gap:8px}
+.thumb{width:58px;height:58px;border-radius:50%;padding:0;overflow:hidden;background:var(--c);border:3px solid #fff;transition:transform .3s var(--out);display:grid;place-items:center}
 .thumb img{width:100%;height:100%;display:block;pointer-events:none}
-.thumb[aria-current=true]{transform:scale(1.22);margin:0 8px;border-color:var(--ink)}
+.thumb[aria-current=true]{transform:scale(1.2);margin:0 8px;border-color:var(--acc)}
+.thumb:hover:not([aria-current=true]){transform:scale(1.08)}
 .arrow{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 .arrow:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .arrow svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}

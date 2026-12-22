@@ -182,7 +182,7 @@
     st.addEventListener('click', (e) => {
       if (!free(e) || Math.abs(dx) > 6) return;
       const to = stage3d?.tap(e.clientX, e.clientY), i = to ? secs.findIndex((s) => theme(s.id).obj === to) : -1;
-      if (i >= 0 && i !== cur) { const was = cur; setTimeout(() => { if (cur === was) go(i); }, 520); }
+      if (i >= 0 && i !== cur) { const was = cur; setTimeout(() => { if (cur === was) go(i); }, 260); }
     });
     let lock = 0;                                                // ปัดสองนิ้วบนแทร็กแพด
     st.addEventListener('wheel', (e) => {
