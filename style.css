@@ -24,6 +24,10 @@ a{color:inherit}
 .full{flex:none;width:44px;height:44px;margin-right:-10px}.full svg{width:22px}.full .f-out,.full.on .f-in{display:none}.full.on .f-out{display:inline}
 .nav{color:var(--ink);transition:--bg .7s,--ink .7s}
 .nav.solid{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.pickyr{position:relative;flex:none;display:flex;align-items:center}
+.pickyr select{appearance:none;font:600 16px var(--head);color:var(--on);background:var(--acc);border:0;border-radius:99px;height:40px;padding:0 34px 0 16px;cursor:pointer}
+.pickyr option{color:#111;background:#fff}
+.pickyr svg{position:absolute;right:11px;width:16px;fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .nb{white-space:nowrap}
 .brand{font:800 20px var(--head);text-decoration:none;white-space:nowrap}
 .brand span{font-weight:500}
@@ -74,7 +78,7 @@ a{color:inherit}
 .ind .card.off,.ind>.none.off{transform:translate(90px,calc(var(--y,1)*30px))}
 .facts li.off{transform:translateX(60px)}
 .end>.off,.foot .off{transform:translateX(-80px)}
-.works,.facts,.docs,.archive,.end{overflow-x:clip}
+.works,.facts,.docs,.end{overflow-x:clip}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}
 .info .dom{font-weight:600;font-size:17px}
 .info h1{font-size:clamp(30px,3.4vw,56px);line-height:1.3;margin:0 0 8px}
@@ -232,22 +236,6 @@ body:has(#yearbar:not([hidden])) .trip-cap{bottom:96px}
 .end p{font:600 clamp(20px,2vw,28px)/1.5 var(--head)}
 .old .end{padding-bottom:110px}
 
-/* คลังปีเก่า: กล่องเอกสารต่อปี ชี้แล้วแผ่นโผล่ขึ้น */
-.archive{background:#1b1b1b;color:#f4f4f1;padding:clamp(56px,7vw,104px) var(--pad)}
-.archive h2{font-size:clamp(40px,7.5vw,112px)}
-.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:40px 32px;margin-top:8px}
-.yr{text-align:left;padding:0;border-radius:16px}
-.box{position:relative;display:block;height:270px;overflow:hidden;border-radius:16px}
-.leaf{position:absolute;left:50%;bottom:70px;width:46%;translate:-50% 0;transform:translateX(calc(var(--k)*34%)) rotate(calc(var(--k)*7deg));transform-origin:50% 120%;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45);transition:transform .5s var(--out)}
-.leaf.doc{width:32%}
-.leaf img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:top}
-.leaf.doc img{aspect-ratio:210/297}
-.front{position:absolute;inset:auto 0 0;height:148px;border-radius:16px;background:var(--acc);color:var(--on);display:flex;align-items:center;padding:0 24px;box-shadow:0 -10px 24px rgba(0,0,0,.35)}
-.front b{font:800 84px/1.4 var(--head)}
-.yr:hover .leaf,.yr:focus-visible .leaf{transform:translateY(-22px) translateX(calc(var(--k)*44%)) rotate(calc(var(--k)*9deg))}
-.yr strong{display:block;font:600 21px/1.5 var(--head);margin-top:14px}
-.yr small{font-size:16px}
-.archive :focus-visible{outline-color:#fff}
 .yearbar{position:fixed;left:50%;translate:-50% 0;bottom:20px;z-index:30;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 22px;border-radius:99px;background:#171717;color:#fff;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .yearbar .btn{min-height:44px;background:#fff;color:#171717}
 .old .foot{padding-bottom:110px}
@@ -312,7 +300,8 @@ dialog[open]{animation:rise .35s var(--out)}
   .ind{grid-template-columns:1fr;padding:24px 0}
   .ind header{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
   .ind header b{font-size:44px}.ind h3{padding-top:9px;font-size:20px}
-  .nav nav a:not([aria-current]){display:none}
+  .nav nav a:not([aria-current]),.brand .sn{display:none}
+  .nav{gap:10px}.pickyr select{padding:0 28px 0 12px}.pickyr svg{right:9px}
 }
 /* มือถือแนวนอน: โมเดลซ้าย ข้อความขวา */
 @media (max-height:500px) and (orientation:landscape){
@@ -323,4 +312,5 @@ dialog[open]{animation:rise .35s var(--out)}
   .switch{grid-area:2/2}.cue{grid-area:3/2}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:410px){#brand-name{display:none}}
 @media (max-width:400px){.nav{gap:8px}.brand{font-size:17px}.nav nav a{font-size:15px}}

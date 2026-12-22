@@ -3,7 +3,7 @@
   const URL_ = (window.PA_CONFIG || {}).apiUrl, $ = (s) => document.querySelector(s), { drive, schoolYear } = window.PA_FILES;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DOMS = window.PA_FALLBACK.sections.filter((s) => /^d\d$/.test(s.id));
-  const INDS = [...window.PA_FALLBACK.items.filter((i) => /^d\d$/.test(i.section)).map((i) => { const m = i.title.match(/^(\S+)\s+(.+)$/); return { code: m[1], name: m[2], dom: i.section }; }), { code: '', name: 'ผลงานอื่น', dom: '' }];
+  const INDS = [...window.PA_FALLBACK.items.filter((i) => /^d\d$/.test(i.section)).map((i) => { const m = i.title.match(/^(\S+)\s+(.+)$/); return { code: m[1], name: m[2], dom: i.section }; }), { code: '', name: 'รางวัลที่ได้รับ', dom: '' }];
   const MAX = 20 * 1048576;
   let token = sessionStorage.getItem('pa-token') || '', db = { current: '', years: [], works: [] }, Y, term, code = '1.1', edit = null, queue = [], gone = [], key = '', retry = false;
 
@@ -147,7 +147,7 @@
     e.target.value = Y;
     ask({ h: 'เพิ่มปีการศึกษา', p: 'เพิ่มปีเก่าเพื่อเก็บย้อนหลัง หรือปีใหม่ก็ได้', label: 'ปี พ.ศ.', ok: 'เพิ่มปี', value: String(+db.years[0] + 1), run: async (y) => { if (!/^25\d\d$/.test(y)) throw new Error('ใส่ปี พ.ศ. 4 หลัก เช่น 2570'); await api('addYear', { year: y }); Y = y; await reload(); say(`เพิ่มปี ${y} แล้ว`); } });
   };
-  $('#mark').onclick = () => ask({ h: `ให้หน้าเว็บแสดงปี ${Y} เป็นหลักไหม`, p: `ปี ${db.current} จะย้ายไปอยู่ในคลังปีเก่า ข้อมูลไม่หาย และเปลี่ยนกลับได้`, ok: 'ตั้งเป็นปีปัจจุบัน', run: async () => { await api('setCurrent', { year: Y }); await reload(); say('เปลี่ยนปีปัจจุบันแล้ว'); } });
+  $('#mark').onclick = () => ask({ h: `ให้หน้าเว็บแสดงปี ${Y} เป็นหลักไหม`, p: `ปี ${db.current} จะเป็นปีเก่า เลือกดูได้จากปุ่มปีบนเว็บ ข้อมูลไม่หาย และเปลี่ยนกลับได้`, ok: 'ตั้งเป็นปีปัจจุบัน', run: async () => { await api('setCurrent', { year: Y }); await reload(); say('เปลี่ยนปีปัจจุบันแล้ว'); } });
   $('#rescan').onclick = async (e) => { e.target.disabled = true; say('กำลังอ่านโฟลเดอร์ใน Drive'); try { await api('rescan', { year: Y }); await reload(); say('ดึงข้อมูลล่าสุดแล้ว'); } catch (x) { say(x.message); } e.target.disabled = false; };
   $('#chcode').onclick = () => ask({ h: 'เปลี่ยนรหัสเข้า', label: 'รหัสใหม่ อย่างน้อย 8 ตัว', type: 'password', ok: 'เปลี่ยนรหัส', run: async (c) => { if (c.length < 8) throw new Error('รหัสต้องยาวอย่างน้อย 8 ตัว'); const r = await api('code', { code: c }); if (r.token) { token = r.token; sessionStorage.setItem('pa-token', token); } say(URL_ ? 'เปลี่ยนรหัสแล้ว' : 'โหมดทดลอง ไม่ได้เปลี่ยนจริง'); } });
 

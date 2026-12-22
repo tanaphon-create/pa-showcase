@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
@@ -29,6 +29,7 @@
 <header class="nav">
   <a class="brand" href="#top">PA <span id="brand-name"></span></a>
   <nav aria-label="หัวข้อ" id="menu"></nav>
+  <label class="pickyr" hidden><select id="yr" aria-label="เลือกปีการศึกษา"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
   <button class="arrow full" id="full" aria-label="แสดงเต็มจอ" title="แสดงเต็มจอ"><svg viewBox="0 0 24 24"><path class="f-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="f-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 </header>
 <div class="yearbar" id="yearbar" role="status" hidden></div>
@@ -72,11 +73,6 @@
     <div id="shelves"></div>
   </section>
 
-  <section class="archive" id="archive" aria-labelledby="arch-h" hidden>
-    <h2 id="arch-h">คลังปีเก่า</h2>
-    <div class="years" id="years"></div>
-  </section>
-
   <section class="end" id="end"><p id="end-t"></p><a class="btn" href="#top">กลับขึ้นไปเลือกหัวข้ออื่น</a></section>
 </main>
 
@@ -100,11 +96,11 @@
   <footer class="v-bot"><p id="v-cap"></p><div class="strip" id="v-strip"></div></footer>
 </dialog>
 
-<script src="config.js?v=17"></script>
-<script src="data.js?v=17"></script>
-<script src="files.js?v=17"></script>
-<script src="stage3d.js?v=17"></script>
-<script src="gallery.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="data.js?v=18"></script>
+<script src="files.js?v=18"></script>
+<script src="stage3d.js?v=18"></script>
+<script src="gallery.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

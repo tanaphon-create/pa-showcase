@@ -13,7 +13,7 @@
     d2:        { bg: '#0b3a29', bg2: '#1d7350', ink: '#ecfbe6', acc: '#b7ee4a', on: '#0b2a1e', word: '#23885e', paper: '#e5f5e6', deep: '#0b3a29', nav: 'ชั้นเรียน', ghost: 'ห้องเรียน', obj: 'desk' },
     d3:        { bg: '#c9b3fa', bg2: '#f1e9ff', ink: '#2b0e66', acc: '#6225cf', on: '#ffffff', word: '#ffffff', paper: '#f4eeff', deep: '#2b0e66', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
     challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', paper: '#fff1da', deep: '#5a2100', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
-    gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'ผลงานอื่น', ghost: 'ผลงาน', obj: 'trophy' },
+    gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
   };
   /* คำอธิบายขอบข่ายของแต่ละตัวชี้วัด: ใช้เมื่อในชีตยังไม่ได้กรอกรายละเอียดเอง */
   const SCOPE = {
@@ -60,7 +60,7 @@
     const p = tab(T.profile), s = tab(T.sections).filter(shown), i = tab(T.items).filter(shown);
     return {
       profile: p.length ? Object.fromEntries(p.filter((r) => r['รหัส']).map((r) => [r['รหัส'], r['ค่า'] || ''])) : base.profile,
-      sections: s.length ? s.map((r) => ({ id: r['รหัส'], title: r['ชื่อหมวด'], subtitle: r['คำอธิบาย'] })) : base.sections,
+      sections: s.length ? s.map((r) => (r['รหัส'] === 'gallery' && r['ชื่อหมวด'] === 'ผลงานและหลักฐาน' ? base.sections.find((b) => b.id === 'gallery') : { id: r['รหัส'], title: r['ชื่อหมวด'], subtitle: r['คำอธิบาย'] })) : base.sections,   // ชื่อเดิมในชีตเปลี่ยนเป็นรางวัล
       items: i.length ? i.map((r) => ({ section: r['รหัสหมวด'], title: r['หัวข้อ'], detail: r['รายละเอียด'], link: r['ลิงก์'], image: r['รูปภาพ'], year: r['ปี'], term: +r['เทอม'] || 0 })) : base.items,
       drive: j,
     };
@@ -96,7 +96,7 @@
     });
     (dr.works || []).forEach((w) => all.push({ ...w, url: href(w.url), dom: w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
     NOW = String(dr.current || schoolYear);
-    all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'ผลงานอื่น', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
+    all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัลที่ได้รับ', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
     all.sort((a, b) => b.term - a.term);                       // เทอมล่าสุดขึ้นก่อน
     years = [...new Set([NOW, ...all.map((w) => w.year)])].sort().reverse();
     const ask = new URLSearchParams(location.search).get('year');
@@ -115,16 +115,9 @@
     const old = Y !== NOW, bar = $('#yearbar');
     bar.hidden = !old; document.body.classList.toggle('old', old);
     bar.innerHTML = old ? `<span>กำลังดูปีการศึกษา ${esc(Y)}</span><button class="btn" data-year="${esc(NOW)}">กลับปีปัจจุบัน ${esc(NOW)}</button>` : '';
+    const sel = $('#yr'); $('.pickyr').hidden = years.length < 2;
+    sel.innerHTML = years.map((y) => `<option value="${esc(y)}" ${y === Y ? 'selected' : ''}>ปี ${esc(y)}</option>`).join('');
     lower();
-  }
-  function archive() {
-    const rest = years.filter((y) => y !== Y && all.some((w) => w.year === y));
-    $('#archive').hidden = !rest.length || secs[cur].id !== 'gallery';
-    $('#arch-h').textContent = Y === NOW ? 'คลังปีเก่า' : 'ปีอื่น';
-    $('#years').innerHTML = rest.map((y) => {
-      const ws = all.filter((w) => w.year === y), pics = ws.flatMap((w) => w.files).slice(0, 4), t = (n) => ws.filter((w) => w.term === n).length;
-      return `<button class="yr" data-year="${esc(y)}"><span class="box" aria-hidden="true">${pics.map((f, k) => `<span class="leaf ${f.kind}" style="--k:${k - (pics.length - 1) / 2}">${imgTag(f.thumb, '')}</span>`).join('')}<span class="front"><b>${esc(y)}</b></span></span><strong>ปีการศึกษา ${esc(y)}</strong><small>เทอม 1: ${t(1)} ผลงาน · เทอม 2: ${t(2)} ผลงาน</small></button>`;
-    }).join('');
   }
   function toYear(y) {
     pick(y); const u = new URL(location.href); u.hash = '';
@@ -138,7 +131,7 @@
     const p = D.profile;
     if (s.id === 'about') return `<p class="dom">ปีการศึกษา ${esc(Y)}</p><h1>${esc(p.name).split(' ').map((w) => `<span class="nb">${w}</span>`).join(' ')}</h1><p class="sub">${esc([p.position, p.school].filter(Boolean).join(' '))}<br>${esc(p.group)}</p>${p.motto ? `<p class="motto">${esc(p.motto.replace(/\s*ดั่งคบเพลิง.*/, ''))}</p>` : ''}`;
     const mine = inds.filter((x) => x.dom === s.id), w = works.filter((x) => x.dom === s.id).length;
-    const fs = ofDom(s.id).flatMap((x) => x.files), st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน'], [fs.length, 'ไฟล์']] : s.id === 'gallery' ? [[w, 'ผลงาน'], [fs.length, 'ไฟล์']] : [];
+    const fs = ofDom(s.id).flatMap((x) => x.files), st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน'], [fs.length, 'ไฟล์']] : s.id === 'gallery' && w ? [[w, 'รางวัล'], [fs.length, 'ไฟล์']] : [];
     return `<p class="dom">${domNo(s) ? `ด้านที่ ${domNo(s)}` : `ปีการศึกษา ${esc(Y)}`}</p><h1>${esc(short(s))}</h1><p class="sub">${esc(s.subtitle)}</p>${st.length ? `<dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>` : ''}`;
   }
   const ofDom = (id) => works.filter((w) => w.dom === id);
@@ -148,7 +141,7 @@
       const ok = mine.filter((x) => worksOf(x.code).length).length;
       return `<p class="prog"><span>มีผลงานแล้ว ${ok} จาก ${mine.length} ตัวชี้วัด</span><i style="--p:${ok / mine.length}"></i></p><ul>${mine.map(indRow).join('')}</ul>`;
     }
-    if (s.id === 'gallery') return `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูผลงาน</a>`;
+    if (s.id === 'gallery') return !ofDom(s.id).length ? `<ul><li class="fact"><strong>${waiting ? 'กำลังโหลด' : `ยังไม่มีรางวัลในปี ${esc(Y)}`}</strong></li></ul>` : `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูรางวัล</a>`;
     const its = D.items.filter((x) => x.section === s.id);
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
@@ -198,7 +191,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.archive h2,.yr,.end>*,.mega,.foot-row>p';
+  const SHOW = '.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
@@ -244,6 +237,7 @@
       if (can) { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } else open(secs[cur].id, 'ดูแบบเต็มจอ', 'เพิ่มเว็บไว้ที่หน้าจอโฮม', '<p>iPhone เปิดเต็มจอจากปุ่มนี้ไม่ได้ แต่ทำได้โดยเพิ่มเว็บไว้ที่หน้าจอโฮม</p><ol><li>กดปุ่มแชร์ของ Safari</li><li>เลือก "เพิ่มไปยังหน้าจอโฮม"</li><li>เปิดจากไอคอนบนหน้าจอโฮม เว็บจะแสดงเต็มจอ</li></ol>');
     };
     document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; F.classList.toggle('on', on); F.setAttribute('aria-label', on ? 'ออกจากเต็มจอ' : 'แสดงเต็มจอ'); F.title = F.getAttribute('aria-label'); });
+    $('#yr').onchange = (e) => toYear(e.target.value);
     $('#prev').onclick = () => go(cur - 1, -1);
     $('#next').onclick = () => go(cur + 1, 1);
     addEventListener('keydown', (e) => {
@@ -267,10 +261,10 @@
     const s = secs[cur], own = ofDom(s.id), about = s.id === 'about';
     $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
-    $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `ผลงานปี ${Y}`;
+    $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
     $('#end-t').textContent = `จบหัวข้อ ${short(s)}`;
     $('#present').hidden = !own.some((w) => w.files.length);
-    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); archive(); reveal();
+    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); reveal();
   }
   function grid() {
     const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
@@ -282,7 +276,7 @@
       $('#grid').innerHTML = xs.map((x) => block(x, list.filter((w) => w.code === x.code))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
       $('#grid').innerHTML = D.items.filter((x) => x.section === s.id).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
-    } else $('#grid').innerHTML = list.length ? cards(list) : none('ยังไม่มีผลงานในส่วนนี้');
+    } else $('#grid').innerHTML = list.length ? cards(list) : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */
@@ -311,7 +305,7 @@
   function head(d) {
     model(d); const p = d.profile, plain = (p.name || '').replace(/^(นาย|นางสาว|นาง)/, '');
     document.title = `PA ครู${plain}`;
-    $('#brand-name').textContent = `ครู${plain}`;
+    $('#brand-name').innerHTML = `ครู${esc(plain.split(' ')[0])}<span class="sn"> ${esc(plain.split(' ').slice(1).join(' '))}</span>`;
     $('#mega').textContent = `ครู${plain}`;
     const line = [['โรงเรียน', p.school], ['อีเมล', p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, 1], ['โทรศัพท์', p.phone && `<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`, 1], ['LINE', p.line], ['Facebook', href(p.facebook) && `<a href="${esc(p.facebook)}" target="_blank" rel="noopener">เปิดหน้า Facebook</a>`, 1]];
     $('#foot-row').innerHTML = line.filter((r) => r[1]).map(([l, v, raw]) => `<p><small>${l}</small><strong>${raw ? v : esc(v)}</strong></p>`).join('');
