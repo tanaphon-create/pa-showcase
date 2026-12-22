@@ -1,8 +1,7 @@
 /* โมเดล 3D ทั้งหมดสร้างจากโค้ด ไม่มีไฟล์โมเดลภายนอก */
 window.PA_STAGE = async (host, themes) => {
   const names = themes.map((t) => t.obj);
-  const T = await import('three');
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const [T, { RoomEnvironment }] = await Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]);
   await Promise.race([document.fonts.load('600 60px Prompt', 'สังคม'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
