@@ -209,7 +209,7 @@ window.PA_STAGE = async (host, themes) => {
   const shadowTex = canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.45, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
   const objs = {};
   /* วงโคจรเอียงรอบตัว: ช่วงหน้าผ่านต่ำกว่ารูป (หน้าแท่น) ช่วงหลังอ้อมเหนือศีรษะ จึงวนรอบจริงแต่ไม่บังรูป */
-  const small = () => innerWidth <= 900;
+  const phone = matchMedia('(max-width:900px),(max-height:500px)'), small = () => phone.matches;
   const path = (a) => { const z = Math.sin(a); return [Math.cos(a) * (small() ? 1.66 : 1.84), 0.3 - z * 1.55, z * 1.9]; };
   // หน้าหัวข้อ: ของชิ้นเล็กลอยอยู่ประจำที่สองข้าง ไม่บังโมเดลหลักและไม่หลบไปข้างหลัง
   const slots = [[-1.95, 1.5], [2.0, 1.42], [-2.4, 0.42], [2.42, 0.36], [-2.0, -0.62]], slotsS = [[-1.62, 1.72], [1.62, 1.68], [-1.86, 0.62], [1.86, 0.52], [-1.72, -0.5]];
@@ -217,9 +217,10 @@ window.PA_STAGE = async (host, themes) => {
     const list = o.ring.length ? o.ring : o.planes, big = !o.ring.length;
     list.forEach((b, i) => {
       const u = b.userData, k = Math.min(1, (now - (u.pop ?? -1e9)) / 450);
-      b.position.set(...(big ? [...(small() ? slotsS : slots)[i], 0] : path(o.ph + i / list.length * Math.PI * 2))); b.position.y += Math.sin(s * 0.9 + i * 2) * (big ? 0.07 : 0.035);
+      b.position.set(...(big ? [...(small() ? slotsS : slots)[i], 0] : path(o.ph + i / list.length * Math.PI * 2 - (1 - e) * 1.8)));
+      const far = 1 + (1 - e) * (big ? 1.1 : 0.7); b.position.x *= far; b.position.y = 0.3 + (b.position.y - 0.3) * far; b.position.y += Math.sin(s * 0.9 + i * 2) * (big ? 0.07 : 0.035);
       u.hov = (u.hov || 0) + ((b === hot ? 1 : 0) - (u.hov || 0)) * 0.15;
-      b.scale.setScalar(Math.max(0.001, e * (1 + u.hov * 0.22 - Math.sin(k * Math.PI) * 0.12)));
+      b.scale.setScalar(Math.max(0.001, Math.min(1, e * 1.6) * (1 + u.hov * 0.22 - Math.sin(k * Math.PI) * 0.12)));
       b.rotation.set(0.06, Math.sin(s * 0.55 + i * 1.7) * 0.32, 0);
     });
   }
@@ -259,7 +260,7 @@ window.PA_STAGE = async (host, themes) => {
   const fit = () => {
     W = host.clientWidth; H = host.clientHeight; if (!W || !H) return;
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
-    cam.aspect = W / H; narrow = innerWidth <= 900;
+    cam.aspect = W / H; narrow = phone.matches;
     const tan = Math.tan(14 * Math.PI / 180), space = narrow ? 0.88 : 0.4;           // ช่องว่างกลางจอระหว่างข้อความสองข้าง
     const z = Math.max(narrow ? 9.6 : 10.4, (3.96 / space) / (2 * tan * cam.aspect));
     Z = z; aim(z); half = tan * z * cam.aspect; cam.updateProjectionMatrix();
@@ -274,15 +275,15 @@ window.PA_STAGE = async (host, themes) => {
     const dt = Math.min(60, Math.max(0, now - last)) / 1000; last = now; const s = now / 1000, k = Math.min(1, (now - t0) / 850), off = half + 2.6;
     if (outN && outN !== curN) {
       const o = objs[outN], p = Math.min(1, k / 0.45);
-      if (p >= 1 || calm) { o.root.visible = false; outN = null; } else { o.root.position.x = from - dir * off * outE(p); o.turn.rotation.y = o.ry - dir * outE(p) * 1.6 * o.sway; o.turn.rotation.z = dir * outE(p) * 0.25 * o.sway; }
+      if (p >= 1 || calm) { o.root.visible = false; outN = null; } else { o.root.position.x = from - dir * off * outE(p); o.root.scale.setScalar(1 - 0.25 * outE(p)); o.turn.rotation.y = o.ry - dir * outE(p) * 1.6 * o.sway; o.turn.rotation.z = dir * outE(p) * 0.25 * o.sway; }
     }
     if (curN) {
       const o = objs[curN], p = calm ? 1 : Math.max(0, Math.min(1, (k - 0.22) / 0.78)), e = p <= 0 ? 0 : inE(p);
-      o.root.position.x = dir * off * (1 - e) + dragX * half * 1.1;
+      o.root.scale.setScalar(0.78 + 0.22 * Math.min(1, e)); o.root.position.x = dir * off * (1 - e) + dragX * half * 1.1;
       o.turn.rotation.y = o.ry + (dir * (1 - e) * 2 + dragX * 1.8) * o.sway + (calm ? 0 : Math.sin(s * 0.55) * 0.2 * (o.sway ? 1 : 0));
       o.turn.rotation.z = 0; o.turn.position.y = calm || !o.sway ? 0 : Math.sin(s * 1.1) * 0.035;
       if (!calm) {
-        const g = Math.max(0, Math.min(1, (now - t0 - 350) / 700)), grow = 1 - (1 - g) ** 3;
+        const g = Math.max(0, Math.min(1, (now - t0 - 320) / 950)), grow = 1 - (1 - g) ** 3;
         rush += ((hot ? 0.12 : 1) - rush) * 0.06; o.ph += dt * 0.26 * rush; orbit(o, s, now, grow);
         o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; });
       }

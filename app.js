@@ -15,6 +15,21 @@
     challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', paper: '#fff1da', deep: '#5a2100', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
     gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'ผลงานอื่น', ghost: 'ผลงาน', obj: 'trophy' },
   };
+  /* คำอธิบายขอบข่ายของแต่ละตัวชี้วัด: ใช้เมื่อในชีตยังไม่ได้กรอกรายละเอียดเอง */
+  const SCOPE = {
+    '1.1': 'วิเคราะห์มาตรฐานและตัวชี้วัด แล้วจัดทำรายวิชาและหน่วยการเรียนรู้ให้เหมาะกับบริบทของโรงเรียนและผู้เรียน',
+    '1.2': 'วางแผนและจัดกิจกรรมที่ให้ผู้เรียนได้คิด ลงมือทำ แลกเปลี่ยน และสรุปความรู้ด้วยตนเอง',
+    '1.3': 'สร้าง เลือกใช้ และปรับปรุงสื่อหรือเทคโนโลยี เพื่อให้ผู้เรียนเข้าใจบทเรียนและฝึกทักษะการคิด',
+    '1.4': 'ใช้วิธีวัดผลที่หลากหลายและตรงกับจุดประสงค์ แล้วนำผลกลับมาช่วยพัฒนาผู้เรียน',
+    '1.5': 'ศึกษาสาเหตุของปัญหาในชั้นเรียน ทดลองวิธีแก้ และนำผลที่ได้มาปรับการสอน',
+    '2.1': 'จัดบรรยากาศให้ปลอดภัยและน่าเรียน เสริมแรงให้ผู้เรียนมีวินัยและกล้าเรียนรู้',
+    '2.2': 'รู้จักผู้เรียนเป็นรายบุคคล คัดกรอง ช่วยเหลือ และส่งเสริมให้ตรงกับความต้องการของแต่ละคน',
+    '2.3': 'รวบรวมข้อมูลผู้เรียนและรายวิชาให้เป็นระบบ เพื่อใช้ติดตามและพัฒนาการเรียนรู้',
+    '2.4': 'ทำงานร่วมกับผู้ปกครอง ชุมชน และหน่วยงานที่เกี่ยวข้อง เพื่อดูแลและพัฒนาผู้เรียน',
+    '3.1': 'วางแผนพัฒนาตนเองทั้งด้านเนื้อหา วิธีสอน และเทคโนโลยี ผ่านการอบรมและการศึกษาค้นคว้า',
+    '3.2': 'แลกเปลี่ยนเรียนรู้กับเพื่อนครู ร่วมกันวิเคราะห์ปัญหา ออกแบบวิธีแก้ และสะท้อนผล',
+    '3.3': 'นำสิ่งที่ได้จากการอบรมและ PLC มาใช้จริงในห้องเรียน แล้วติดตามผลที่เกิดกับผู้เรียน',
+  };
   const ORDER = Object.keys(THEMES);
   const themeOf = (id, i = 0) => THEMES[id] || THEMES[ORDER[i % ORDER.length]];
   const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word};--paper:${t.paper};--deep:${t.deep}`;
@@ -121,23 +136,39 @@
   /* ---------- เวที ---------- */
   function info(s) {
     const p = D.profile;
-    if (s.id === 'about') return `<p class="dom">ปีการศึกษา ${esc(Y)}</p><h1>${esc(p.name).split(' ').map((w) => `<span class="nb">${w}</span>`).join(' ')}</h1><p class="sub">${esc([p.position, p.school].filter(Boolean).join(' '))}<br>${esc(p.group)}</p>`;
+    if (s.id === 'about') return `<p class="dom">ปีการศึกษา ${esc(Y)}</p><h1>${esc(p.name).split(' ').map((w) => `<span class="nb">${w}</span>`).join(' ')}</h1><p class="sub">${esc([p.position, p.school].filter(Boolean).join(' '))}<br>${esc(p.group)}</p>${p.motto ? `<p class="motto">${esc(p.motto.replace(/\s*ดั่งคบเพลิง.*/, ''))}</p>` : ''}`;
     const mine = inds.filter((x) => x.dom === s.id), w = works.filter((x) => x.dom === s.id).length;
-    const st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน']] : s.id === 'gallery' ? [[w, 'ผลงาน']] : [];
+    const fs = ofDom(s.id).flatMap((x) => x.files), st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน'], [fs.length, 'ไฟล์']] : s.id === 'gallery' ? [[w, 'ผลงาน'], [fs.length, 'ไฟล์']] : [];
     return `<p class="dom">${domNo(s) ? `ด้านที่ ${domNo(s)}` : `ปีการศึกษา ${esc(Y)}`}</p><h1>${esc(short(s))}</h1><p class="sub">${esc(s.subtitle)}</p>${st.length ? `<dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>` : ''}`;
   }
   const ofDom = (id) => works.filter((w) => w.dom === id);
   function panel(s) {
     const mine = inds.filter((x) => x.dom === s.id);
-    if (mine.length) return `<ul>${mine.map(indRow).join('')}</ul>`;
+    if (mine.length) {
+      const ok = mine.filter((x) => worksOf(x.code).length).length;
+      return `<p class="prog"><span>มีผลงานแล้ว ${ok} จาก ${mine.length} ตัวชี้วัด</span><i style="--p:${ok / mine.length}"></i></p><ul>${mine.map(indRow).join('')}</ul>`;
+    }
     if (s.id === 'gallery') return `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูผลงาน</a>`;
     const its = D.items.filter((x) => x.section === s.id);
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
+  /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
+  const phone = matchMedia('(max-width:900px),(max-height:500px)');
+  const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
+  phone.addEventListener('change', place); place();
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function leave(el, dir) {                                     // ข้อความเดิมเลื่อนออกก่อน ข้อความใหม่จึงเข้ามา
+    if (still || !el.childElementCount || el.closest('#facts')) return;
+    const c = el.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('aria-live'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
+    c.classList.remove('still'); c.classList.add('leaving');
+    c.style.cssText = `position:absolute;margin:0;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;right:auto;bottom:auto;--d:${dir}`;
+    el.parentNode.append(c); setTimeout(() => c.remove(), 420);
+  }
+  const letters = (t) => (window.Intl?.Segmenter ? [...new Intl.Segmenter('th').segment(t)].map((x) => x.segment) : [t]);
   function fitWord() {                                          // ขยายคำยักษ์ให้เต็มความกว้างจอพอดี
     const g = $('#ghost'), el = g.lastElementChild; if (!el) return;
     el.style.fontSize = '100px';
-    el.style.fontSize = `${Math.min(100 * g.clientWidth * 0.95 / el.offsetWidth, g.clientHeight * (innerWidth > 900 ? 0.62 : 0.9))}px`;
+    el.style.fontSize = `${Math.min(100 * g.clientWidth * 0.95 / el.offsetWidth, g.clientHeight * (phone.matches ? 0.9 : 0.62))}px`;
   }
   addEventListener('resize', fitWord); document.fonts.ready.then(fitWord);
   function go(i, dir) {
@@ -148,10 +179,13 @@
     ['bg', 'bg2', 'ink', 'acc', 'on', 'word', 'paper', 'deep'].forEach((k) => document.documentElement.style.setProperty('--' + k, t[k]));
     $('meta[name=theme-color]').content = t.bg;
     const g = $('#ghost'), el = document.createElement('span');
-    el.textContent = t.ghost;
-    [...g.children].forEach((o) => { o.style.transform = `translateX(${-dir * 40}%)`; o.style.opacity = 0; setTimeout(() => o.remove(), 500); });
-    if (dir) { el.style.transform = `translateX(${dir * 40}%)`; el.style.opacity = 0; }
-    g.append(el); fitWord(); el.getBoundingClientRect(); el.style.transform = ''; el.style.opacity = '';
+    el.innerHTML = letters(t.ghost).map((c, k) => `<i style="--n:${k}">${c}</i>`).join('');
+    [...g.children].forEach((o) => { if (dir) { o.style.setProperty('--d', dir); o.className = 'bye'; setTimeout(() => o.remove(), 700); } else o.remove(); });
+    el.style.setProperty('--d', dir); if (dir) el.className = 'hey';
+    g.append(el); fitWord();
+    if (dir) { leave($('#info'), dir); leave($('#panel'), dir); }
+    $('#info').style.setProperty('--d', dir); $('#panel').style.setProperty('--d', dir); $('#panel').classList.toggle('still', !dir);
+    $('#facts-h').textContent = s.id === 'about' ? 'ข้อมูลครู' : inds.some((x) => x.dom === s.id) ? 'ตัวชี้วัดในด้านนี้' : short(s);
     $('#info').classList.toggle('still', !dir); $('#info').innerHTML = info(s); $('#panel').innerHTML = panel(s);
     document.querySelectorAll('.thumb').forEach((b, k) => b.setAttribute('aria-current', k === cur));
     document.querySelectorAll('#menu a').forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -159,7 +193,19 @@
     lower();
     stage3d?.show(t.obj, dir);
   }
-  addEventListener('scroll', () => $('.nav').classList.toggle('solid', scrollY > 40), { passive: true });
+  addEventListener('scroll', () => {
+    $('.nav').classList.toggle('solid', scrollY > 40);
+    $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
+  }, { passive: true });
+  /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
+  const SHOW = '.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.archive h2,.yr,.end>*,.mega,.foot-row>p';
+  const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
+    t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
+  }), { rootMargin: '-7% 0px 0px 0px' });
+  function reveal() {
+    if (!eye) return; eye.disconnect();
+    document.querySelectorAll(SHOW).forEach((e) => { const sib = [...e.parentNode.children].filter((x) => x.matches(SHOW)); e.classList.add('rv'); e.style.setProperty('--n', Math.min(sib.indexOf(e), 6)); eye.observe(e); });
+  }
   function swipe() {
     const st = $('#stage'); let x0 = null, y0, dx = 0, id;
     st.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('button,a,.panel')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; });
@@ -191,6 +237,13 @@
       if (e.timeStamp < lock) { if (Math.abs(e.deltaX) > 4) lock = Math.max(lock, e.timeStamp + 120); return; }
       if (Math.abs(e.deltaX) > 12) { lock = e.timeStamp + 800; const d = e.deltaX > 0 ? 1 : -1; go(cur + d, d); }
     }, { passive: false });
+    $('#cue').onclick = () => $('#facts').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    const F = $('#full'), root = document.documentElement, can = document.fullscreenEnabled;
+    F.hidden = matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone === true || (!can && !phone.matches);
+    F.onclick = () => {
+      if (can) { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } else open(secs[cur].id, 'ดูแบบเต็มจอ', 'เพิ่มเว็บไว้ที่หน้าจอโฮม', '<p>iPhone เปิดเต็มจอจากปุ่มนี้ไม่ได้ แต่ทำได้โดยเพิ่มเว็บไว้ที่หน้าจอโฮม</p><ol><li>กดปุ่มแชร์ของ Safari</li><li>เลือก "เพิ่มไปยังหน้าจอโฮม"</li><li>เปิดจากไอคอนบนหน้าจอโฮม เว็บจะแสดงเต็มจอ</li></ol>');
+    };
+    document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; F.classList.toggle('on', on); F.setAttribute('aria-label', on ? 'ออกจากเต็มจอ' : 'แสดงเต็มจอ'); F.title = F.getAttribute('aria-label'); });
     $('#prev').onclick = () => go(cur - 1, -1);
     $('#next').onclick = () => go(cur + 1, 1);
     addEventListener('keydown', (e) => {
@@ -200,6 +253,7 @@
   }
 
   /* ---------- คลังผลงาน ---------- */
+  const tally = (l) => counts({ files: l.flatMap((w) => w.files) });
   const counts = (w) => [['image', 'รูป'], ['doc', 'เอกสาร'], ['video', 'วิดีโอ']].map(([k, l]) => [w.files.filter((f) => f.kind === k).length, l]).filter((x) => x[0]).map(([n, l]) => `${n} ${l}`).join(' · ');
   const listed = () => ofDom(secs[cur].id).filter((w) => !term || w.term === term);
   const card = (w) => {
@@ -216,13 +270,13 @@
     $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `ผลงานปี ${Y}`;
     $('#end-t').textContent = `จบหัวข้อ ${short(s)}`;
     $('#present').hidden = !own.some((w) => w.files.length);
-    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); archive();
+    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); archive(); reveal();
   }
   function grid() {
     const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
     $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
     $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
-    const block = (x, l) => `<section class="ind" id="ind-${esc(x.code)}"><header><b>${esc(x.code)}</b><div><h3>${esc(x.name)}</h3>${Y === NOW && !isTodo(x.detail) ? `<p>${esc(x.detail)}</p>` : ''}</div></header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
+    const block = (x, l) => `<section class="ind" id="ind-${esc(x.code)}"><header><b>${esc(x.code)}</b><div><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code] || '')}</p>${l.length ? `<p class="sum">${l.length} ผลงาน${tally(l) ? ` · ${tally(l)}` : ''}</p>` : ''}</div></header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
     if (xs.length) {
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = xs.map((x) => block(x, list.filter((w) => w.code === x.code))).join('') + (rest.length ? cards(rest) : '');
@@ -245,10 +299,10 @@
       if (!b) return;
       if (b.matches('.x')) $('#dlg').close();
       else if (b.dataset.year) toYear(b.dataset.year);
-      else if (b.dataset.t) { term = +b.dataset.t; grid(); document.querySelector(`[data-t="${term}"]`).focus(); }
+      else if (b.dataset.t) { term = +b.dataset.t; grid(); reveal(); document.querySelector(`[data-t="${term}"]`).focus(); }
       else if (b.dataset.work) { const w = works[b.dataset.work]; $('#dlg').close(); const pool = b.closest('.grid') ? listed() : ofDom(w.dom); if (w.files.length) PA_VIEW.open(pool, w, +b.dataset.k || 0); else open(w.dom, w.tag, w.title, evid({ ...w, self: true })); }
       else {                                                     // กดตัวชี้วัด: เลื่อนลงไปที่ตัวชี้วัดนั้นในหน้าเดียวกัน
-        if (term) { term = 0; grid(); }
+        if (term) { term = 0; grid(); reveal(); }
         document.getElementById(`ind-${b.dataset.ind}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       }
     });
@@ -284,7 +338,7 @@
     window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id))).then((s3) => {
       stage3d = s3;
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
-      s3.show(theme(secs[cur].id).obj, 1); grid();
+      s3.show(theme(secs[cur].id).obj, 1); grid(); reveal();
     }).catch((e) => console.warn('แสดง 3D ไม่ได้:', e));
   });
 })();
