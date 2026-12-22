@@ -156,11 +156,13 @@
   const logo = (u, cls = '') => (/^(img\/|https:\/\/)/.test(u || '') ? `<span class="crest ${cls}">${imgTag(/^img\//.test(u) ? u : toFile(u, true)?.thumb || u, '')}</span>` : `<span class="crest ${cls}"></span>`);
   function meParts() {
     const p = D.profile, load = rowsOf('load'), sum = load.reduce((n, x) => n + (parseFloat(x.detail) || 0), 0), head = fact1(/^ภาระงาน/).split(/ รวม| ได้แก่/)[0];
+    const duty = rowsOf('duty').map((x) => { const [role, note] = cut(x.detail); return { title: x.title, role, note }; }), lead = duty.filter((x) => x.note);   // มีคำอธิบาย = งานเด่น
     const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
     return [
       ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
       ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${[city, yr].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</p></div></li>`; }).join('')}</ol>`],
       ['me-load', 'ภาระงานสอน', `${sum} ชั่วโมงต่อสัปดาห์`, `<p class="sum"><b>${sum}</b><span>ชั่วโมงต่อสัปดาห์<br>${esc(head)}</span></p><table class="load"><thead><tr><th scope="col">รายวิชา / กิจกรรม</th><th scope="col">ชั่วโมง</th></tr></thead><tbody>${load.map((x) => `<tr><th scope="row">${esc(x.title)}</th><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table>`],
+      ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, `<ul class="lead">${lead.map((x) => `<li><mark>${esc(x.role)}</mark><h4>${esc(x.title)}</h4><p>${esc(x.note)}</p></li>`).join('')}</ul><table class="load duty"><thead><tr><th scope="col">งานอื่นที่ได้รับมอบหมาย</th><th scope="col">หน้าที่</th></tr></thead><tbody>${duty.filter((x) => !x.note).map((x) => `<tr><th scope="row">${esc(x.title)}</th><td>${esc(x.role)}</td></tr>`).join('')}</tbody></table><p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ 186/2569</p>`],
     ];
   }
   const me = () => meParts().map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2><div>${body}</div></section>`).join('');
@@ -210,7 +212,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.part>h2,.inst,.edu li,.part .sum,.load,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,.part .sum,.lead li,.load,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });

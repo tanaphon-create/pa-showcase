@@ -102,6 +102,11 @@ a{color:inherit}
 .load th,.load td{padding:12px 0;border-bottom:1.5px solid color-mix(in srgb,var(--deep) 22%,transparent)}
 .load thead th{font-size:16px;font-weight:500}.load tbody th{font-weight:500}
 .load td,.load thead th:last-child{text-align:right;width:88px;font-variant-numeric:tabular-nums}.load td{font:600 22px var(--head)}
+.lead{list-style:none;padding:0;display:grid;gap:28px}
+.lead mark{display:inline-block;background:#ffd84d;color:#14214d;font:700 20px/1.6 var(--head);padding:2px 12px;border-radius:4px}
+.lead h4{font-size:26px;margin-top:6px}.lead p{font-size:18px;line-height:1.7}
+.duty{margin-top:40px}.duty td,.duty thead th:last-child{width:120px}.duty td{font:600 18px/1.6 var(--head)}
+.part .src{margin-top:16px;font-size:16px}
 .row.go{grid-template-columns:1fr auto;align-items:center}.row.go strong,.row.go small{display:block}.row.go strong{font:600 18px/1.5 var(--head)}.row.go small{font-size:15px}
 .row.go svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}
@@ -343,6 +348,6 @@ dialog[open]{animation:rise .35s var(--out)}
 @media (max-width:900px){
   .part{grid-template-columns:1fr;gap:20px}
   .crest{width:76px;height:76px}.crest.big{width:88px;height:88px}
-  .inst,.edu li{gap:16px}.inst h4{font-size:22px}.part h4{font-size:19px}
+  .inst,.edu li{gap:16px}.inst h4{font-size:22px}.part h4{font-size:19px}.lead h4{font-size:21px}.lead mark{font-size:18px}
   .edu li+li::before{left:37px}.edu li{align-items:flex-start}
 }
