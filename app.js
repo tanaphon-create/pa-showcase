@@ -103,6 +103,8 @@
     pick(years.includes(ask) ? ask : NOW);
   }
   function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; }
+  // ข้อความประเด็นท้าทายในชีตเป็นของปีปัจจุบัน ปีอื่นใช้คำอธิบายจากข้อตกลง PA ของปีนั้น
+  const itemsOf = (id) => D.items.filter((x) => x.section === id).map((x) => (id !== 'challenge' || Y === NOW ? x : { ...x, detail: (works.find((w) => w.dom === id && !isTodo(w.detail))?.detail || '').replace(/^ประเด็นท้าทาย:\s*/, '') }));
   const worksOf = (code) => works.filter((w) => w.code === code);
   const domNo = (s) => (s.title.match(/^ด้านที่\s*(\d+)/) || [])[1] || '';
   const short = (s) => s.title.replace(/^ด้านที่\s*\d+\s*/, '');
@@ -142,7 +144,7 @@
       return `<p class="prog"><span>มีผลงานแล้ว ${ok} จาก ${mine.length} ตัวชี้วัด</span><i style="--p:${ok / mine.length}"></i></p><ul>${mine.map(indRow).join('')}</ul>`;
     }
     if (s.id === 'gallery') return !ofDom(s.id).length ? `<ul><li class="fact"><strong>${waiting ? 'กำลังโหลด' : `ยังไม่มีรางวัลในปี ${esc(Y)}`}</strong></li></ul>` : `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูรางวัล</a>`;
-    const its = D.items.filter((x) => x.section === s.id);
+    const its = itemsOf(s.id);
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
@@ -275,7 +277,7 @@
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = xs.map((x) => block(x, list.filter((w) => w.code === x.code))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
-      $('#grid').innerHTML = D.items.filter((x) => x.section === s.id).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
+      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
     } else $('#grid').innerHTML = list.length ? cards(list) : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
   }
 
