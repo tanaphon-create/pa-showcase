@@ -2,7 +2,7 @@
   const CFG = window.PA_CONFIG || {};
   const $ = (s) => document.querySelector(s);
   // กันเบราว์เซอร์ตัดบรรทัดกลางคำประสม เพิ่มคำได้
-  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ|รำไพพรรณี/g;
+  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ|หน้าเสาธง|รำไพพรรณี/g;
   const esc = (s) => String(s ?? '').replace(KEEP, (w) => w.replace(/^(ผู้|เชิง|ห้อง|ชั้น|มือ|รำไพ)/, '$1\u2060')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
@@ -149,23 +149,39 @@
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
   /* ---------- หน้าข้อมูลครู: แบ่งเป็นหมวด แก้ข้อความได้ในชีตแท็บ "เนื้อหา" ----------
-     about = ข้อมูลทั่วไป, edu = การศึกษา (สถานศึกษา | จังหวัด | ปี, ช่องรูปภาพ = โลโก้), load = วิชาและชั่วโมง */
+     about = ข้อมูลทั่วไป, edu = การศึกษา (สถานศึกษา | จังหวัด | ปี, ช่องรูปภาพ = โลโก้), duty = หน้าที่พิเศษ (หน้าที่ | คำอธิบาย), ตารางสอนอยู่ใน timetable.js */
   const rowsOf = (id) => { const x = D.items.filter((i) => i.section === id); return x.length ? x : window.PA_FALLBACK.items.filter((i) => i.section === id); };
   const cut = (t) => String(t || '').split('|').map((x) => x.trim());
   const fact1 = (re) => itemsOf('about').find((x) => re.test(x.title) && !isTodo(x.detail))?.detail || '';
   const logo = (u, cls = '') => (/^(img\/|https:\/\/)/.test(u || '') ? `<span class="crest ${cls}">${imgTag(/^img\//.test(u) ? u : toFile(u, true)?.thumb || u, '')}</span>` : `<span class="crest ${cls}"></span>`);
+  let ttTerm = 0;                                               // เทอมของตารางสอนที่กำลังดู
+  const ttOf = () => (window.PA_TIMETABLE || []).filter((t) => t.year === Y).sort((a, b) => a.term - b.term);
+  const ttNow = () => { const L = ttOf(); return L.find((t) => t.term === ttTerm) || L[L.length - 1]; };
+  function timetable() {
+    const L = ttOf(), t = ttNow(); if (!t) return '';
+    const last = Math.max(...t.rows.flatMap((r) => r.slots.map((x) => x.n))), ns = t.hours.slice(0, last).map((_, k) => k + 1);
+    const used = (n) => t.rows.some((r) => r.slots.some((x) => x.n === n));
+    const cell = (x) => `<div class="cls t${x.tone}"><b>${esc(x.cls || x.name)}</b>${x.cls ? `<span>${esc(x.name)}</span>` : ''}${x.at ? `<small>${esc(x.at)}</small>` : ''}</div>`;
+    return `<div class="tt-top">${L.length > 1 ? `<div class="seg" role="group" aria-label="เลือกเทอมของตารางสอน">${L.map((x) => `<button data-tt="${x.term}" aria-pressed="${x === t}">เทอม ${x.term}</button>`).join('')}</div>` : `<p class="only">เทอม ${t.term}</p>`}<p class="sum"><b>${t.sum}</b> ${t.unit}ต่อสัปดาห์</p></div>
+      <ul class="subj">${t.list.map((x) => `<li><i class="t${x.tone}"></i><span>${esc(x.name)}${x.code ? ` <small>${esc(x.code)}</small>` : ''}</span><b>${x.n} ${t.unit}</b></li>`).join('')}</ul>
+      <table class="tt"><caption class="vh">ตารางสอนเทอม ${t.term} ปีการศึกษา ${esc(Y)}</caption><thead><tr><th scope="col">วัน</th>${ns.map((n) => `<th scope="col" class="${used(n) ? '' : 'free'}"><b>คาบ ${n}</b><small>${t.hours[n - 1].replace('–', '–<wbr>')}</small></th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map((r) => `<tr><th scope="row">${r.day}</th>${ns.map((n) => { const x = r.slots.find((y) => y.n === n); return `<td>${x ? cell(x) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
+      <div class="days">${t.rows.map((r) => `<section><h4>วัน${r.day}<small>${r.slots.length} ${t.unit}</small></h4><ol>${r.slots.map((x) => `<li><time>${t.hours[x.n - 1]}</time>${cell(x)}</li>`).join('')}</ol></section>`).join('')}</div>
+      <p class="src"><a href="${t.img}" target="_blank" rel="noopener">ดูภาพตารางสอนฉบับของโรงเรียน</a></p>`;
+  }
   function meParts() {
-    const p = D.profile, load = rowsOf('load'), sum = load.reduce((n, x) => n + (parseFloat(x.detail) || 0), 0), head = fact1(/^ภาระงาน/).split(/ รวม| ได้แก่/)[0];
-    const duty = rowsOf('duty').map((x) => { const [role, note] = cut(x.detail); return { title: x.title, role, note }; }), lead = duty.filter((x) => x.note);   // มีคำอธิบาย = งานเด่น
+    const p = D.profile, t = ttNow(), duty = rowsOf('duty').filter((x) => (x.year || NOW) === Y).map((x) => { const [role, note] = cut(x.detail); return { title: x.title, role, note }; });
+    const lead = duty.filter((x) => x.note), rest = duty.filter((x) => !x.note);   // มีคำอธิบาย = งานเด่น
+    const order = (window.PA_FALLBACK.orders || {})[Y];
     const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
     return [
       ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
-      ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${[city, yr].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</p></div></li>`; }).join('')}</ol>`],
-      ['me-load', 'ภาระงานสอน', `${sum} ชั่วโมงต่อสัปดาห์`, `<p class="sum"><b>${sum}</b><span>ชั่วโมงต่อสัปดาห์<br>${esc(head)}</span></p><table class="load"><thead><tr><th scope="col">รายวิชา / กิจกรรม</th><th scope="col">ชั่วโมง</th></tr></thead><tbody>${load.map((x) => `<tr><th scope="row">${esc(x.title)}</th><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table>`],
-      ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, `<ul class="lead">${lead.map((x) => `<li><mark>${esc(x.role)}</mark><h4>${esc(x.title)}</h4><p>${esc(x.note)}</p></li>`).join('')}</ul><table class="load duty"><thead><tr><th scope="col">งานอื่นที่ได้รับมอบหมาย</th><th scope="col">หน้าที่</th></tr></thead><tbody>${duty.filter((x) => !x.note).map((x) => `<tr><th scope="row">${esc(x.title)}</th><td>${esc(x.role)}</td></tr>`).join('')}</tbody></table><p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ 186/2569</p>`],
-    ];
+      ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
+      t && ['me-time', 'ตารางสอน', `เทอม ${t.term} สอน ${t.sum} ${t.unit}ต่อสัปดาห์`, `<div id="tt">${timetable()}</div>`],
+      duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, `<ul class="lead">${lead.map((x) => `<li><mark>${esc(x.role)}</mark><h4>${esc(x.title)}</h4><p>${text(x.note)}</p></li>`).join('')}</ul>${['กรรมการ', 'ผู้ช่วย'].map((r) => { const g = rest.filter((x) => x.role === r); return g.length ? `<div class="also"><h4>${r}</h4><ul>${g.map((x) => `<li>${esc(x.title)}</li>`).join('')}</ul></div>` : ''; }).join('')}${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`],
+    ].filter(Boolean);
   }
-  const me = () => meParts().map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2><div>${body}</div></section>`).join('');
+  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2>${body}</section>`).join('')}`; };
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
   const phone = matchMedia('(max-width:900px),(max-height:500px)');
   const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
@@ -212,7 +228,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.part>h2,.inst,.edu li,.part .sum,.lead li,.load,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,#tt,.lead li,.also,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
@@ -310,6 +326,7 @@
   }
   function clicks() {
     document.addEventListener('click', (e) => {
+      const tt = e.target.closest('[data-tt]'); if (tt) { ttTerm = +tt.dataset.tt; $('#tt').innerHTML = timetable(); $(`#tt [data-tt="${ttTerm}"]`)?.focus({ preventScroll: true }); return; }
       const to = e.target.closest('[data-to]'); if (to) { $('#' + to.dataset.to).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return; }
       const b = e.target.closest('[data-ind],[data-work],[data-t],[data-year],.x');
       if (e.target === $('#dlg')) return $('#dlg').close();
