@@ -2,8 +2,8 @@
   const CFG = window.PA_CONFIG || {};
   const $ = (s) => document.querySelector(s);
   // กันเบราว์เซอร์ตัดบรรทัดกลางคำประสม เพิ่มคำได้
-  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ/g;
-  const esc = (s) => String(s ?? '').replace(KEEP, (w) => w.replace(/^(ผู้|เชิง|ห้อง|ชั้น|มือ)/, '$1\u2060')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEEP = /ผู้ปกครอง|ผู้เรียน|เชิงรุก|ห้องเรียน|ชั้นเรียน|มือถือ|รำไพพรรณี/g;
+  const esc = (s) => String(s ?? '').replace(KEEP, (w) => w.replace(/^(ผู้|เชิง|ห้อง|ชั้น|มือ|รำไพ)/, '$1\u2060')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
@@ -144,9 +144,26 @@
       return `<p class="prog"><span>มีผลงานแล้ว ${ok} จาก ${mine.length} ตัวชี้วัด</span><i style="--p:${ok / mine.length}"></i></p><ul>${mine.map(indRow).join('')}</ul>`;
     }
     if (s.id === 'gallery') return !ofDom(s.id).length ? `<ul><li class="fact"><strong>${waiting ? 'กำลังโหลด' : `ยังไม่มีรางวัลในปี ${esc(Y)}`}</strong></li></ul>` : `<ul>${ofDom(s.id).slice(0, 4).map((w) => `<li><button class="row" data-work="${w.i}"><b>•</b><span>${esc(w.title)}</span></button></li>`).join('')}</ul><a class="btn" href="#works">เลื่อนดูรางวัล</a>`;
+    if (s.id === 'about') return `<ul>${meParts().map(([id, h, sum]) => `<li><button class="row go" data-to="${id}"><span><strong>${esc(h)}</strong><small>${esc(sum)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></li>`).join('')}</ul>`;
     const its = itemsOf(s.id);
     return `<ul>${its.map((x) => `<li class="fact"><small>${esc(x.title)}</small><strong>${text(x.detail)}</strong>${href(x.link) ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">อ่านฉบับเต็ม</a>` : ''}</li>`).join('')}</ul>`;
   }
+  /* ---------- หน้าข้อมูลครู: แบ่งเป็นหมวด แก้ข้อความได้ในชีตแท็บ "เนื้อหา" ----------
+     about = ข้อมูลทั่วไป, edu = การศึกษา (สถานศึกษา | จังหวัด | ปี, ช่องรูปภาพ = โลโก้), load = วิชาและชั่วโมง */
+  const rowsOf = (id) => { const x = D.items.filter((i) => i.section === id); return x.length ? x : window.PA_FALLBACK.items.filter((i) => i.section === id); };
+  const cut = (t) => String(t || '').split('|').map((x) => x.trim());
+  const fact1 = (re) => itemsOf('about').find((x) => re.test(x.title) && !isTodo(x.detail))?.detail || '';
+  const logo = (u, cls = '') => (/^(img\/|https:\/\/)/.test(u || '') ? `<span class="crest ${cls}">${imgTag(/^img\//.test(u) ? u : toFile(u, true)?.thumb || u, '')}</span>` : `<span class="crest ${cls}"></span>`);
+  function meParts() {
+    const p = D.profile, load = rowsOf('load'), sum = load.reduce((n, x) => n + (parseFloat(x.detail) || 0), 0), head = fact1(/^ภาระงาน/).split(/ รวม| ได้แก่/)[0];
+    const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
+    return [
+      ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
+      ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li>${logo(x.image)}<div><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${[city, yr].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</p></div></li>`; }).join('')}</ol>`],
+      ['me-load', 'ภาระงานสอน', `${sum} ชั่วโมงต่อสัปดาห์`, `<p class="sum"><b>${sum}</b><span>ชั่วโมงต่อสัปดาห์<br>${esc(head)}</span></p><table class="load"><thead><tr><th scope="col">รายวิชา / กิจกรรม</th><th scope="col">ชั่วโมง</th></tr></thead><tbody>${load.map((x) => `<tr><th scope="row">${esc(x.title)}</th><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table>`],
+    ];
+  }
+  const me = () => meParts().map(([id, h, , body]) => `<section class="part" id="${id}"><h2>${esc(h)}</h2><div>${body}</div></section>`).join('');
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
   const phone = matchMedia('(max-width:900px),(max-height:500px)');
   const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
@@ -193,7 +210,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,.part .sum,.load,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
@@ -232,7 +249,7 @@
       if (e.timeStamp < lock) { if (Math.abs(e.deltaX) > 4) lock = Math.max(lock, e.timeStamp + 120); return; }
       if (Math.abs(e.deltaX) > 12) { lock = e.timeStamp + 800; const d = e.deltaX > 0 ? 1 : -1; go(cur + d, d); }
     }, { passive: false });
-    $('#cue').onclick = () => $('#facts').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    $('#cue').onclick = () => (secs[cur].id === 'about' ? $('#me') : $('#facts')).scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     const F = $('#full'), root = document.documentElement, can = document.fullscreenEnabled;
     F.hidden = matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone === true || (!can && !phone.matches);
     F.onclick = () => {
@@ -261,6 +278,7 @@
   /* ส่วนล่างของหน้า: มีเฉพาะเนื้อหาของหัวข้อที่เลือกอยู่ ไม่ปนหัวข้ออื่น */
   function lower() {
     const s = secs[cur], own = ofDom(s.id), about = s.id === 'about';
+    $('#me').hidden = !about; $('#facts').hidden = about; $('#me').innerHTML = about ? me() : '';
     $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
     $('#works-h').textContent = s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
@@ -290,6 +308,7 @@
   }
   function clicks() {
     document.addEventListener('click', (e) => {
+      const to = e.target.closest('[data-to]'); if (to) { $('#' + to.dataset.to).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return; }
       const b = e.target.closest('[data-ind],[data-work],[data-t],[data-year],.x');
       if (e.target === $('#dlg')) return $('#dlg').close();
       if (!b) return;
