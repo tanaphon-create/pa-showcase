@@ -37,6 +37,8 @@ a{color:inherit}
 .stage.drag{cursor:grabbing}
 .shot{position:absolute;inset:0}
 .shot canvas{width:100%;height:100%;display:block}
+.tip{position:absolute;left:0;top:0;z-index:2;padding:4px 14px;border-radius:99px;background:var(--acc);color:var(--on);font:600 16px/1.6 var(--head);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.tip.on{opacity:1}
 .ghost{position:absolute;inset:0 0 30%;display:grid;place-items:center;overflow:visible;font:800 100px/1.5 var(--head);white-space:nowrap;color:var(--word);pointer-events:none}
 .ghost span{grid-area:1/1;transition:transform .7s var(--out),opacity .4s}
 .info{position:absolute;left:var(--pad);bottom:clamp(32px,6vh,64px);width:min(27vw,440px);z-index:2;pointer-events:none}

@@ -175,6 +175,15 @@
       if (e.type === 'pointerup' && Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); else stage3d?.settle();
     };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    // ของที่ลอยรอบแท่น: ชี้แล้วขึ้นชื่อ กดแล้วไปหัวข้อนั้น
+    const free = (e) => !e.target.closest('button,a,.panel');
+    st.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && x0 === null) st.style.cursor = stage3d?.hover(...(free(e) ? [e.clientX, e.clientY] : [null])) ? 'pointer' : ''; });
+    st.addEventListener('pointerleave', () => stage3d?.hover(null));
+    st.addEventListener('click', (e) => {
+      if (!free(e) || Math.abs(dx) > 6) return;
+      const to = stage3d?.tap(e.clientX, e.clientY), i = to ? secs.findIndex((s) => theme(s.id).obj === to) : -1;
+      if (i >= 0 && i !== cur) { const was = cur; setTimeout(() => { if (cur === was) go(i); }, 520); }
+    });
     let lock = 0;                                                // ปัดสองนิ้วบนแทร็กแพด
     st.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;

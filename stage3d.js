@@ -67,8 +67,8 @@ window.PA_STAGE = async (host, themes) => {
       t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
       const man = mesh(new T.PlaneGeometry(H * im.width / im.height, H), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, toneMapped: false }), 0, -1.72 + H / 2, -0.12);
       man.receiveShadow = false;
-      const ring = [['globe', 0.23], ['cap', 0.2], ['books', 0.18], ['trophy', 0.19], ['target', 0.19]].map(([n, k]) => { const o = group(make[n]()); o.userData.k = k; return o; });
-      const pc = group(pencil()); pc.userData.k = 0.45; pc.children[0].rotation.z = -0.5; ring.splice(3, 0, pc);
+      // ของหนึ่งชิ้นแทนหนึ่งหัวข้อ กดแล้วไปหัวข้อนั้น
+      const ring = [['globe', 0.23], ['books', 0.19], ['desk', 0.21], ['cap', 0.2], ['target', 0.19], ['trophy', 0.19]].map(([n, k]) => { const o = group(make[n]()); Object.assign(o.userData, { k, to: n === 'globe' ? 'teacher' : n, face: n === 'target' || n === 'desk' }); return o; });
       const g = group(man, openBook()); g.userData = { ry: 0, sway: 0, ring, ready: ring[0].children[0].userData.ready }; return g;
     },
     globe() {
@@ -197,16 +197,60 @@ window.PA_STAGE = async (host, themes) => {
   const shadowTex = canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.45, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
   const spots = [[-2.5, 1.0, -0.6, 0.85], [2.45, 1.35, -1, 0.95], [-1.95, -0.35, 1.2, 0.6], [1.8, 0.05, 1, 0.6], [-1.5, 1.9, -2, 0.6], [1.5, 2.0, -2.4, 0.6]];
   const objs = {};
-  // ของรอบตัวเดินเป็นซุ้มโค้ง จากซ้ายล่าง ข้ามเหนือศีรษะ ไปขวาล่าง จึงไม่ทับรูปเลย
-  function orbit(ring, s) {
-    ring.forEach((o, i) => {
-      const u = (s * 0.028 + i / ring.length) % 1, a = (212 - 244 * u) * Math.PI / 180, end = Math.min(1, Math.min(u, 1 - u) / 0.07);
-      o.position.set(Math.cos(a) * 1.72, -0.12 + Math.sin(a) * 1.84, 0.1);
-      o.scale.setScalar(Math.max(0.001, o.userData.k * end * end * (3 - 2 * end)));
-      o.visible = end > 0.12;
-      o.rotation.set(0.1, Math.sin(s * 0.5 + i * 1.3) * 0.5, Math.sin(s * 0.6 + i) * 0.08);
+  /* วงโคจรเอียงรอบตัว: ช่วงหน้าผ่านต่ำกว่ารูป (หน้าแท่น) ช่วงหลังอ้อมเหนือศีรษะ จึงวนรอบจริงแต่ไม่บังรูป */
+  const small = () => innerWidth <= 900;
+  const path = (a, e = 1, big) => { const z = Math.sin(a), rx = (small() ? 1.66 : 1.84) + (big ? (small() ? 0.12 : 0.4) : 0); return [Math.cos(a) * rx * e, -1.3 + (0.3 - z * 1.55 + 1.3) * e, z * 1.9 * e]; };
+  function orbit(o, s, now, e) {
+    const list = o.ring.length ? o.ring : o.planes, big = !o.ring.length;
+    list.forEach((b, i) => {
+      const u = b.userData, a = o.ph + i / list.length * Math.PI * 2 - (1 - e) * 3.2, k = Math.min(1, (now - (u.pop ?? -1e9)) / 750), hop = Math.sin(k * Math.PI);
+      b.position.set(...path(a, e, big)); b.position.y += Math.sin(s * 1.3 + i * 2) * 0.05 + hop * 0.22;
+      u.hov = (u.hov || 0) + ((b === hot ? 1 : 0) - (u.hov || 0)) * 0.15;
+      b.scale.setScalar(Math.max(0.001, u.k * e * (1 + u.hov * 0.28 + hop * 0.35)));
+      const turn = (1 - (1 - k) ** 3) * Math.PI * 2;
+      b.rotation.set(big ? i + s * 0.3 : 0.12, (u.face ? Math.sin(s * 0.7 + i) * 0.55 : s * 0.7 + i * 1.3) + turn, big ? i * 0.8 : Math.sin(s * 0.8 + i) * 0.1);
     });
   }
+
+  /* ---------- เอฟเฟกต์ ---------- */
+  const glsl = (vertexShader, fragmentShader, uniforms) => new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, toneMapped: false });
+  const tintOf = (c) => ({ value: new T.Color(c).convertLinearToSRGB() });
+  function halo(big, color) {                                  // เส้นวงโคจรเรืองแสง มีหัวแสงวิ่งสองดวง
+    const pts = Array.from({ length: 72 }, (_, i) => new T.Vector3(...path(i / 72 * Math.PI * 2, 1, big)));
+    const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 220, 0.014, 6, true), glsl(
+      'varying float u;void main(){u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      'varying float u;uniform float t,e;uniform vec3 c;void main(){float h=pow(fract(u*2.-t),7.);gl_FragColor=vec4(mix(c,vec3(1.),h),(.22+.78*h)*e);}',
+      { t: { value: 0 }, e: { value: 1 }, c: tintOf(color) }));
+    m.renderOrder = 4; m.frustumCulled = false; return m;
+  }
+  function sparkle(color, n = 80) {                            // ประกายลอยขึ้นจากหนังสือ อยู่หลังตัวเสมอ
+    const g = new T.BufferGeometry(), q = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) q[i] = Math.random();
+    g.setAttribute('position', new T.BufferAttribute(q, 3));
+    const m = new T.Points(g, glsl(
+      'uniform float t,d;varying float a;void main(){float l=fract(t*(.05+position.x*.07)+position.y);float an=position.z*6.283+l*3.;float r=.35+l*2.;vec3 p=vec3(cos(an)*r,-1.45+l*3.7,-.25-abs(sin(an))*r*.6);a=sin(l*3.1416)*(.55+.45*sin(t*4.+position.x*40.));vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*(1.+position.x*1.6)*2.1/-v.z;}',
+      'uniform vec3 c;varying float a;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float s=max(0.,1.-length(p))*.5+max(0.,1.-p.x*p.y*60.)*max(0.,1.-length(p));gl_FragColor=vec4(mix(c,vec3(1.),.45),clamp(s*a,0.,1.));}',
+      { t: { value: 0 }, d: { value: 60 }, c: tintOf(color) }));
+    m.renderOrder = 5; m.frustumCulled = false; return m;
+  }
+  function rays() {                                            // ลำแสงหมุนช้า ๆ ด้านหลัง
+    const m = new T.Mesh(new T.PlaneGeometry(7.4, 7.4), glsl(
+      'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      'varying vec2 p;uniform float t;void main(){float r=length(p),a=atan(p.y,p.x);float k=smoothstep(.1,.9,.5+.5*sin(a*9.+t*.35))*.6+smoothstep(.2,1.,.5+.5*sin(a*5.-t*.22))*.4;gl_FragColor=vec4(1.,1.,1.,k*.34*smoothstep(1.,.12,r));}',
+      { t: { value: 0 } }));
+    m.position.set(0, 0.3, -2.6); m.renderOrder = -1; return m;
+  }
+  const boom = (() => {                                        // พลุประกาย
+    const n = 90, g = new T.BufferGeometry(), q = new Float32Array(n * 3), v = new T.Vector3();
+    for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(0.4 + Math.random() * 0.6).toArray(q, i * 3); }
+    g.setAttribute('position', new T.BufferAttribute(q, 3));
+    const m = new T.Points(g, glsl(
+      'uniform float k,d,w;varying float a;varying float h;void main(){vec3 p=position*w*(1.-pow(1.-k,3.));p.y-=k*k*.7;h=fract(position.x*37.);a=(1.-k)*step(.001,k);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*(1.4+h*1.8)*(1.-k*.6)*1.7/-v.z;}',
+      'uniform vec3 c;varying float a;varying float h;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(h>.5?vec3(1.):c,a*smoothstep(1.,.55,r));}',
+      { k: { value: 1 }, d: { value: 60 }, w: { value: 1 }, c: tintOf('#fff') }));
+    m.renderOrder = 6; m.frustumCulled = false; m.visible = false; scene.add(m);
+    return { m, at: -1e9, go(p, color, w) { m.position.copy(p); m.material.uniforms.c.value.set(color).convertLinearToSRGB(); m.material.uniforms.w.value = w; this.at = performance.now(); } };
+  })();
+  let hot = null;
   for (const n of new Set(names)) {
     await new Promise((r) => setTimeout(r));                      // เว้นจังหวะให้หน้าเว็บไม่ค้าง
     const body = await Promise.resolve(make[n]()).catch(() => make.globe()), ry = body.userData.ry ?? -0.3;
@@ -214,10 +258,13 @@ window.PA_STAGE = async (host, themes) => {
     const th = themes.find((t) => t.obj === n), pm = gloss(th.bg2, { roughness: 0.3 });
     const podium = group(mesh(lathe2([[0, 0], [1.9, 0], [1.96, -0.03], [1.98, -0.09], [1.98, -0.3], [1.95, -0.36], [0, -0.36]]), pm), mesh(new T.TorusGeometry(1.985, 0.022, 12, 160).rotateX(Math.PI / 2), M(th.acc, { emissive: th.acc, emissiveIntensity: 0.5 }), 0, -0.2, 0));
     podium.position.y = -1.665; podium.scale.set(0.88, 0.9, 0.88); sh.position.y = -1.99; sh.scale.set(1.2, 1.2, 1);
-    const turn = group(body), fl = spots.map(([x, y, z, s], i) => { const b = bits[n](); b.position.set(x, y, z); b.scale.setScalar(s); b.rotation.set(i * 1.3, i * 2.1, i * 0.8); b.traverse((o) => { o.castShadow = false; }); return b; });
+    const turn = group(body), fl = spots.map((q, i) => { const b = bits[n](); b.userData.k = q[3] * 0.8; b.traverse((o) => { o.castShadow = false; }); return b; });
     const root = group(turn, podium, sh, ...fl); root.visible = false; scene.add(root);
-    const ring = body.userData.ring || []; if (ring.length) { root.add(...ring); orbit(ring, 0); fl.splice(0).forEach((f) => root.remove(f)); }
-    objs[n] = { podium, sh, acc: th.acc, root, turn, fl: [...fl, ...ring], planes: fl, ring, sway: body.userData.sway ?? 1, ry, body, x: 0 };
+    const ring = body.userData.ring || []; if (ring.length) { root.add(...ring); fl.splice(0).forEach((f) => root.remove(f)); }
+    const big = !ring.length, fx = { halo: halo(big, big ? th.acc : '#ffffff'), spark: sparkle(th.acc), rays: big ? null : rays() }, fxl = Object.values(fx).filter(Boolean);
+    root.add(...fxl);
+    objs[n] = { podium, sh, acc: th.acc, root, turn, fl: [...fl, ...ring, ...fxl], fx, planes: fl, ring, ph: 0.4, sway: body.userData.sway ?? 1, ry, body };
+    orbit(objs[n], 0, 0, 1);
   }
   await Promise.race([Promise.all(Object.values(objs).map((o) => o.body.userData.ready)), new Promise((r) => setTimeout(r, 3000))]);
 
@@ -245,8 +292,9 @@ window.PA_STAGE = async (host, themes) => {
   /* ---------- การเคลื่อนไหว ---------- */
   let curN = null, outN = null, t0 = -1e9, dir = 1, dragX = 0, from = 0, last = 0, seen = true;
   const outE = (t) => t * t * t, inE = (t) => { const c = 1.35; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+  let rush = 1;
   function frame(now, once) {
-    last = now; const s = now / 1000, k = Math.min(1, (now - t0) / 850), off = half + 2.6;
+    const dt = Math.min(60, Math.max(0, now - last)) / 1000; last = now; const s = now / 1000, k = Math.min(1, (now - t0) / 850), off = half + 2.6;
     if (outN && outN !== curN) {
       const o = objs[outN], p = Math.min(1, k / 0.45);
       if (p >= 1 || calm) { o.root.visible = false; outN = null; } else { o.root.position.x = from - dir * off * outE(p); o.turn.rotation.y = o.ry - dir * outE(p) * 1.6 * o.sway; o.turn.rotation.z = dir * outE(p) * 0.25 * o.sway; }
@@ -256,13 +304,34 @@ window.PA_STAGE = async (host, themes) => {
       o.root.position.x = dir * off * (1 - e) + dragX * half * 1.1;
       o.turn.rotation.y = o.ry + (dir * (1 - e) * 2 + dragX * 1.8) * o.sway + (calm ? 0 : Math.sin(s * 0.55) * 0.2 * (o.sway ? 1 : 0));
       o.turn.rotation.z = 0; o.turn.position.y = calm || !o.sway ? 0 : Math.sin(s * 1.1) * 0.035;
-      if (!calm) { if (o.ring.length) { orbit(o.ring, s); } o.planes.forEach((f, i) => { f.position.y = spots[i][1] + Math.sin(s * 0.8 + i * 1.7) * 0.14; f.rotation.y = i * 2.1 + s * (0.25 + i * 0.05); f.rotation.x = i * 1.3 + s * 0.15; }); o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; }); }
+      if (!calm) {
+        const g = Math.max(0, Math.min(1, (now - t0 - 380) / 1500)), grow = 1 - (1 - g) ** 3;     // ของพุ่งออกจากกลางแท่นแล้วกางเป็นวง
+        rush += ((hot ? 0.15 : 1) - rush) * 0.05; o.ph += dt * 0.42 * rush; orbit(o, s, now, grow);
+        o.fx.halo.material.uniforms.t.value = s * 0.22; o.fx.halo.material.uniforms.e.value = Math.max(0, g * 2 - 1);
+        o.fx.spark.material.uniforms.t.value = s; o.fx.spark.material.uniforms.d.value = boom.m.material.uniforms.d.value = H * R.getPixelRatio() * 0.16;
+        if (o.fx.rays) { o.fx.rays.material.uniforms.t.value = s; o.fx.rays.scale.setScalar(narrow ? 0.58 : 1); }
+        if (o.first && now - t0 > 420) { o.first = false; boom.go(new T.Vector3(0, -1.1, 0.9), o.acc, 2.4); }
+        o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; });
+        const bk = (now - boom.at) / 1100; boom.m.visible = bk < 1; boom.m.material.uniforms.k.value = Math.max(0.002, Math.min(1, bk));
+      }
       if (!holding) dragX *= 0.85;
     }
     px += (mx - px) * 0.05; py += (my - py) * 0.05; aim(Z);
     if (once || seen) R.render(scene, cam);
   }
   let holding = false;
+  /* ชี้หรือกดของที่ลอยอยู่ */
+  const tip = document.createElement('span'); tip.className = 'tip'; host.append(tip);
+  const v3 = new T.Vector3();
+  function near(x, y) {
+    const o = objs[curN]; if (!o || calm) return null;
+    const b = host.getBoundingClientRect(); let best = null, d0 = Math.max(44, H * 0.065);
+    (o.ring.length ? o.ring : o.planes).forEach((m) => {
+      m.getWorldPosition(v3).project(cam); const sx = b.left + (v3.x + 1) / 2 * W, sy = b.top + (1 - v3.y) / 2 * H, d = Math.hypot(sx - x, sy - y);
+      if (d < d0) { d0 = d; best = { m, sx: sx - b.left, sy: sy - b.top }; }
+    });
+    return best;
+  }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; R.setAnimationLoop(seen ? (n) => frame(n) : null); }).observe(host);
   new ResizeObserver(fit).observe(host); fit();
   return {
@@ -272,7 +341,18 @@ window.PA_STAGE = async (host, themes) => {
       if (outN && outN !== n) objs[outN].root.visible = false;
       if (curN === n) return;
       from = curN ? objs[curN].root.position.x : 0; outN = curN; curN = n; dir = d || 1; dragX = 0; t0 = performance.now();
-      const o = objs[n]; glow.color.set(o.acc); o.root.visible = true; o.root.position.x = dir * (half + 3);
+      const o = objs[n]; glow.color.set(o.acc); o.root.visible = true; o.root.position.x = dir * (half + 3); o.first = true; hot = null; tip.classList.remove('on');
+    },
+    hover(x, y) {                                               // ชี้แล้วของขยาย วงช้าลง และขึ้นชื่อหัวข้อ
+      const h = x === null ? null : near(x, y); hot = h?.m || null;
+      const th = hot?.userData.to && themes.find((t) => t.obj === hot.userData.to), on = !!th && hot.userData.to !== curN;
+      tip.classList.toggle('on', on); if (on) { tip.textContent = th.nav; tip.style.transform = `translate(${h.sx + Math.max(-1, Math.min(1, (h.sx - W / 2) / 60)) * 46}px,${h.sy + H * 0.075}px) translateX(-50%)`; }
+      return !!hot;
+    },
+    tap(x, y) {                                                 // กดแล้วหมุนตัว แตกประกาย คืนชื่อโมเดลของหัวข้อปลายทาง
+      const h = near(x, y); if (!h) return null;
+      h.m.userData.pop = performance.now(); h.m.getWorldPosition(v3); boom.go(v3, objs[curN].acc, 0.95); rush = 5;
+      return h.m.userData.to || '';
     },
     drag(x) { holding = true; dragX = x; },
     settle() { holding = false; },
