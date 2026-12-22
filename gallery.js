@@ -3,13 +3,71 @@
   const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const pic = (src, alt = '') => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.alt = alt; i.src = src; i.draggable = false; return i; };
 
+  /* ---------- เลื่อนหน้าเว็บแล้วรูปพุ่งออกมาจากความลึกทีละรูป ---------- */
+  const TRIP_MAX = 8, trip = $('#trip'), cap = $('#trip-cap');
+  let frames = [], seat = -1, busy = false;
+  // แถบเมนูใช้สีเดียวกับรูปที่อยู่ใต้มัน
+  const tint = () => {
+    const nav = $('.nav'), r = trip.getBoundingClientRect(), on = !trip.hidden && r.top <= 32 && r.bottom > 32;
+    ['bg', 'bg2', 'ink', 'acc'].forEach((k) => {
+      const v = on && trip.style.getPropertyValue('--' + k);
+      if (v) nav.style.setProperty('--' + k, v); else nav.style.removeProperty('--' + k);
+    });
+  };
+  // สองเฟรม: ให้ช่วงเลื่อนรูปเปลี่ยนสีเสร็จก่อน
+  addEventListener('scroll', () => requestAnimationFrame(() => requestAnimationFrame(tint)), { passive: true });
+
+  window.PA_TRIP = (works) => {
+    const all = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'image'));
+    // รูปแรกของแต่ละผลงานมาก่อน แล้วค่อยรูปที่เหลือ ภาพหน้าจอเว็บใช้เติมเมื่อรูปจริงยังน้อย
+    const first = (l) => { const seen = new Set(), a = [], b = []; l.forEach((x) => { (seen.has(x.w) ? b : a).push(x); seen.add(x.w); }); return [...a, ...b]; };
+    const real = first(all.filter((x) => !x.w.url)), web = first(all.filter((x) => x.w.url));
+    const use = (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
+    const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = [];
+    trip.hidden = use.length < 2; if (use.length < 2) return;
+    trip.classList.toggle('flat', calm);
+    trip.style.height = calm ? '' : `${100 + (use.length - 1) * 70}vh`;
+    frames = use.map((x, i) => {
+      const b = document.createElement('button'), im = pic(x.f.thumb);
+      b.className = 'frame'; b.append(im); b.setAttribute('aria-label', `เปิดรูป ${x.w.title}`);
+      b.onclick = () => window.PA_VIEW.open(works, x.w, x.k);
+      b.onfocus = () => { if (!calm && b.matches(':focus-visible')) scrollTo({ top: trip.offsetTop + i * innerHeight * 0.7, behavior: 'instant' }); };
+      box.append(b); return { ...x, b, im, side: i % 2 ? 1 : -1, sharp: false };
+    });
+    if (calm) { trip.style.cssText = frames[0].w.vars; return; }
+    fly();
+  };
+  function fly() {
+    busy = false; if (!frames.length || trip.hidden || calm) return;
+    const r = trip.getBoundingClientRect(), H = innerHeight; if (r.bottom < -H || r.top > H * 1.5) return;
+    const p = Math.max(0, Math.min(1, -r.top / (r.height - H))) * (frames.length - 1), n = Math.floor(p), x = p - n;
+    const e = x < 0.25 ? 0 : x > 0.85 ? 1 : ((x - 0.25) / 0.6) ** 2 * (3 - 2 * (x - 0.25) / 0.6), t = n + e;      // หยุดให้ดูรูปสักพักก่อนไปรูปถัดไป
+    frames.forEach((f, i) => {
+      const d = i - t, near = Math.max(0, d), gone = d < -0.62 || d > 4;
+      f.b.style.visibility = gone ? 'hidden' : '';
+      if (gone) return;
+      f.b.style.transform = `translate3d(${f.side * (d > 0 ? Math.min(1, d) * 46 : d * -70)}vw,${d > 0 ? -Math.min(1, d) * 6 : 0}vh,${-d * 900}px) rotateY(${-f.side * Math.min(1, Math.abs(d)) * 28}deg)`;
+      f.b.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.7) : Math.max(0, 1 - near * 0.24);
+      f.b.style.zIndex = 100 - Math.round(d * 10); f.b.style.pointerEvents = Math.abs(d) < 0.5 ? '' : 'none';
+      if (d < 1.6 && !f.sharp) { f.sharp = true; const hi = pic(f.f.src); hi.decode().then(() => { f.im.src = hi.src; }).catch(() => {}); }   // โหลดภาพคมเมื่อใกล้ถึง
+    });
+    const c = Math.round(t);
+    if (c !== seat) {
+      seat = c; const w = frames[c].w, H2 = trip.style.height; trip.style.cssText = `${w.vars};height:${H2}`;
+      const tag = document.createElement('p'), name = document.createElement('h2'), num = document.createElement('span');
+      tag.textContent = w.tag; name.textContent = w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
+    }
+  }
+  const ask = () => { if (!busy) { busy = true; requestAnimationFrame(fly); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+
   /* ---------- ผนังรูป ---------- */
   let tiles = [], rows = 1, R = 0, ang = 0, v = 0, x0 = null, moved = false, hover = false, on = false, last = 0;
   const host = $('#ring-view'), ring = $('#ring');
   window.PA_WALL = (works) => {
     const shots = works.filter((w) => !w.url).flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'image'));
     ring.innerHTML = ''; tiles = []; ang = v = 0;
-    $('#wall').hidden = shots.length < 5; if (shots.length < 5) return;  // รูปน้อยเกินไป ไม่แสดงผนัง
+    $('#wall').hidden = shots.length <= TRIP_MAX; if (shots.length <= TRIP_MAX) return;  // รูปน้อย ช่วงเลื่อนดูด้านบนแสดงครบแล้ว
     rows = shots.length >= 10 ? 2 : 1; host.style.setProperty('--rows', rows);
     const use = shots.slice(0, 48);
     let per = Math.max(15, Math.ceil(use.length / rows)); while ((per * rows) % use.length) per++;   // ให้รูปวนครบรอบพอดี ไม่ซ้ำติดกัน

@@ -100,7 +100,7 @@
     bar.hidden = !old; document.body.classList.toggle('old', old);
     bar.innerHTML = old ? `<span>กำลังดูปีการศึกษา ${esc(Y)}</span><button class="btn" data-year="${esc(NOW)}">กลับปีปัจจุบัน ${esc(NOW)}</button>` : '';
     $('#works-h').textContent = `ผลงานปี ${Y}`;
-    grid(); matrix(); PA_WALL(works); PA_SHELF(works); archive();
+    grid(); matrix(); PA_TRIP(works); PA_WALL(works); PA_SHELF(works); archive();
   }
   function archive() {
     const rest = years.filter((y) => y !== Y && all.some((w) => w.year === y));

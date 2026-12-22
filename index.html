@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Prompt:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -37,6 +37,13 @@
       <button class="arrow" id="prev" aria-label="ด้านก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="thumbs" id="thumbs"></div>
       <button class="arrow" id="next" aria-label="ด้านถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <section class="trip" id="trip" aria-label="ภาพจากผลงาน เลื่อนลงเพื่อดูทีละภาพ" hidden>
+    <div class="trip-in">
+      <div class="trip-stage" id="trip-stage"></div>
+      <div class="trip-cap" id="trip-cap"></div>
     </div>
   </section>
 
@@ -89,11 +96,11 @@
   <footer class="v-bot"><p id="v-cap"></p><div class="strip" id="v-strip"></div></footer>
 </dialog>
 
-<script src="config.js"></script>
-<script src="data.js"></script>
-<script src="files.js"></script>
-<script src="stage3d.js"></script>
-<script src="gallery.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="files.js?v=5"></script>
+<script src="stage3d.js?v=5"></script>
+<script src="gallery.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
