@@ -17,19 +17,61 @@
   // สองเฟรม: ให้ช่วงเลื่อนรูปเปลี่ยนสีเสร็จก่อน
   addEventListener('scroll', () => requestAnimationFrame(() => requestAnimationFrame(tint)), { passive: true });
 
+  // แบ่งรูปเป็นฉากละ 3 ถ้าเหลือเศษ 1 ให้สองฉากท้ายเป็นฉากละ 2
+  const keep = (t) => t.replace(/\([^)]*\)/g, (m) => m.replace(/ /g, '\u00a0'));   // วันที่ในวงเล็บไม่แยกบรรทัด
+  const scenes = (n) => { const o = []; let a = 0; while (a < n) { const left = n - a, c = left === 4 || left === 2 ? 2 : Math.min(3, left); o.push([a, c]); a += c; } return o; };
+  // คำนวณตำแหน่งแขวนรูปจากสัดส่วนรูปจริง ให้เต็มผนังโดยไม่ซ้อนกัน
+  function hang(f, i) {
+    const box = $('#trip-stage'), phone = innerWidth <= 760, pad = phone ? 16 : Math.max(32, innerWidth * 0.05), W = Math.min(1320, box.clientWidth - pad * 2), H = box.clientHeight;
+    const q = f.arts.map((a) => a.r), P = phone ? 0 : 74, g = phone ? 14 : 30, flip = i % 2; let o, tw, th;
+    if (q.length === 1) { const w = Math.min(W, (H - P) * q[0], 980); o = [[0, 0, w]]; tw = w; th = w / q[0] + P; }
+    else if (phone) {
+      const s = 0.86, u = 0.74, need = q.length === 3 ? (w) => w / q[0] + g + (w - g) / (q[1] + q[2]) : (w) => w * s / q[0] + g + w * u / q[1];
+      let w = W; while (need(w) > H && w > 120) w -= 4;
+      const y = q.length === 3 ? w / q[0] + g : w * s / q[0] + g, h = (w - g) / (q[1] + q[2]);
+      o = q.length === 3 ? [[0, 0, w], [0, y, h * q[1]], [h * q[1] + g, y, h * q[2]]] : [[0, 0, w * s], [w * (1 - u), y, w * u]];
+      tw = w; th = need(w);
+      if (flip) o = o.map(([x, yy, ww], k) => (q.length === 2 || k === 0 ? [w - x - ww, yy, ww] : [x, yy, ww]));
+    } else if (q.length === 2) {   // รูปเด่นกับรูปรอง แขวนเหลื่อมระดับ
+      const k = 0.74, h = Math.min((W - g * 1.6) / (q[0] + k * q[1]), (H - P) * 0.94), drop = h * (1 - k) * 0.72;
+      o = [[0, 0, h * q[0]], [h * q[0] + g * 1.6, drop, h * k * q[1]]]; tw = o[1][0] + o[1][2]; th = h + P;
+      if (flip) o = o.map(([x, y, w]) => [tw - x - w, y, w]);
+    } else {                       // รูปใหญ่หนึ่ง รูปเล็กสองซ้อนกันด้านข้าง
+      const c = 1 / (1 / q[1] + 1 / q[2]), h = Math.min(H - P, (W - g + (P + g) * c) / (q[0] + c)), w = (h - P - g) * c;
+      tw = h * q[0] + g + w; th = h + P; o = [[0, 0, h * q[0]], [h * q[0] + g, 0, w], [h * q[0] + g, w / q[1] + P + g, w]];
+      if (flip) o = o.map(([x, y, ww]) => [tw - x - ww, y, ww]);
+    }
+    const L = (box.clientWidth - tw) / 2, T = Math.max(0, (H - th) / 2);
+    f.arts.forEach((a, k) => { a.b.style.cssText = `left:${L + o[k][0]}px;top:${T + o[k][1]}px;width:${o[k][2]}px;--r:${a.r}`; });
+  }
+  const rehang = () => { if (isFilm && !calm) frames.forEach(hang); };
+
   window.PA_TRIP = (works, film) => {
     isFilm = !!film;
     const all = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'image'));
     // รูปแรกของแต่ละผลงานมาก่อน แล้วค่อยรูปที่เหลือ ภาพหน้าจอเว็บใช้เติมเมื่อรูปจริงยังน้อย
     const first = (l) => { const seen = new Set(), a = [], b = []; l.forEach((x) => { (seen.has(x.w) ? b : a).push(x); seen.add(x.w); }); return [...a, ...b]; };
     const real = first(all.filter((x) => !x.w.url)), web = first(all.filter((x) => x.w.url));
-    // ภาพกิจกรรมเรียงตามวันของกิจกรรม งานละไม่เกิน 2 ภาพ ที่เหลือดูในอัลบั้มด้านล่าง
-    const use = isFilm ? all.filter((x) => x.k < 2) : (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
+    // ภาพกิจกรรม: ฉากละ 2–3 รูปของงานเดียวกัน แขวนเหมือนผนังนิทรรศการ
+    const use = isFilm ? works.flatMap((w) => scenes(w.files.length).map(([a, n], j, l) => ({ w, a, n, many: l.length > 1, files: w.files.slice(a, a + n) }))) : (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
     const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = [];
     trip.hidden = use.length < 2; if (use.length < 2) return;
     trip.classList.toggle('flat', calm); trip.classList.toggle('film', isFilm);
     trip.style.height = calm ? '' : `${100 + (use.length - 1) * 70}vh`;
-    frames = use.map((x, i) => {
+    if (isFilm) frames = use.map((x, i) => {
+      const room = document.createElement('div'); room.className = 'room'; box.append(room);
+      const f = { ...x, b: room, side: i % 2 ? 1 : -1, sharp: false };
+      f.arts = x.files.map((file, j) => {
+        const b = document.createElement('button'), m = document.createElement('span'), t = document.createElement('span'), im = pic(file.thumb), a = { f: file, b, im, r: 1.5 };
+        b.className = 'art'; m.className = 'mat'; t.className = 'plaque'; t.textContent = keep(file.name); m.append(im); b.append(m, t); b.setAttribute('aria-label', `เปิดรูป ${file.name}`);
+        im.addEventListener('load', () => { const n = im.naturalWidth / im.naturalHeight; if (n && Math.abs(n - a.r) > 0.01) { a.r = n; b.style.setProperty('--r', n); if (!calm) hang(f, i); } });
+        b.onclick = () => window.PA_VIEW.open(works, x.w, x.a + j);
+        b.onfocus = () => { if (!calm && b.matches(':focus-visible')) scrollTo({ top: trip.offsetTop + i * innerHeight * 0.7, behavior: 'instant' }); };
+        room.append(b); return a;
+      });
+      if (!calm) hang(f, i); return f;
+    });
+    else frames = use.map((x, i) => {
       const b = document.createElement('button'), im = pic(x.f.thumb);
       // กรอบตามสัดส่วนรูปจริง ทั้งแนวตั้งและแนวนอน
       im.addEventListener('load', () => { if (im.naturalHeight) b.style.setProperty('--r', Math.min(3, Math.max(0.5, im.naturalWidth / im.naturalHeight))); });
@@ -47,28 +89,34 @@
     const p = Math.max(0, Math.min(1, -r.top / (r.height - H))) * (frames.length - 1), n = Math.floor(p), x = p - n;
     const e = x < 0.25 ? 0 : x > 0.85 ? 1 : ((x - 0.25) / 0.6) ** 2 * (3 - 2 * (x - 0.25) / 0.6), t = n + e;      // หยุดให้ดูรูปสักพักก่อนไปรูปถัดไป
     frames.forEach((f, i) => {
-      const d = i - t, near = Math.max(0, d), gone = d < -0.62 || d > 4;
+      const d = i - t, near = Math.max(0, d), gone = f.arts ? Math.abs(d) > 0.98 : d < -0.62 || d > 4;
       f.b.style.visibility = gone ? 'hidden' : '';
-      if (gone) return;
+      if (gone && !(f.arts && d > 0 && d < 1.6)) return;
       f.b.style.transform = `translate3d(${f.side * (d > 0 ? Math.min(1, d) * 46 : d * -70)}vw,${d > 0 ? -Math.min(1, d) * 6 : 0}vh,${-d * 900}px) rotateY(${-f.side * Math.min(1, Math.abs(d)) * 28}deg)`;
       f.b.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.7) : Math.max(0, 1 - near * 0.24);
       f.b.style.zIndex = 100 - Math.round(d * 10); f.b.style.pointerEvents = Math.abs(d) < 0.5 ? '' : 'none';
-      if (d < 1.6 && !f.sharp) { f.sharp = true; const hi = pic(f.f.src); hi.decode().then(() => { f.im.src = hi.src; }).catch(() => {}); }   // โหลดภาพคมเมื่อใกล้ถึง
+      // ภาพกิจกรรม: เลื่อนไปตามผนังเหมือนเดินชมนิทรรศการ รูปในฉากเหลื่อมกันเล็กน้อยแล้วเข้าที่พอดี
+      if (f.arts) {
+        f.b.style.opacity = 1; f.b.style.transform = `translate3d(${d * 108}vw,0,0) rotateY(${d * -14}deg)`;
+        f.arts.forEach((a, k) => { a.b.style.transform = `translate3d(${d * k * 10}vw,0,0)`; });
+      }
+      if (d < 1.6 && !f.sharp) { f.sharp = true; (f.arts || [f]).forEach((a) => { const hi = pic(a.f.src); hi.decode().then(() => { a.im.src = hi.src; }).catch(() => {}); }); }   // โหลดภาพคมเมื่อใกล้ถึง
     });
     const c = Math.round(t);
     if (c !== seat) {
       seat = c; const w = frames[c].w, H2 = trip.style.height; trip.style.cssText = `${w.vars};height:${H2}`;
       const tag = document.createElement('p'), name = document.createElement('h2'), num = document.createElement('span');
       tag.textContent = w.tag; name.textContent = w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
-      if (isFilm) {   // ซ้าย: วันที่และชื่อกิจกรรม ขวา: คำบรรยายภาพและรายละเอียด
-        const l = document.createElement('div'), r = document.createElement('div'), say = document.createElement('p'), de = document.createElement('p');
-        tag.textContent = `${w.tag} · ภาพ ${c + 1} จาก ${frames.length}`; say.className = 'shot-say'; say.textContent = frames[c].f.name; de.textContent = w.detail || '';
-        l.append(tag, name); r.append(say); if (w.detail) r.append(de); cap.replaceChildren(l, r);
+      if (isFilm) {   // ซ้าย: วันที่และชื่อกิจกรรม ขวา: รายละเอียด (มือถือมีคำบรรยายทุกรูปด้วย)
+        const F = frames[c], l = document.createElement('div'), r = document.createElement('div'), de = document.createElement('p'), ul = document.createElement('ul');
+        tag.textContent = w.tag + (F.many ? ` · ภาพ ${F.a + 1}–${F.a + F.n} จาก ${w.files.length}` : ''); de.textContent = w.detail || '';
+        F.files.forEach((x) => { const li = document.createElement('li'); li.textContent = keep(x.name); ul.append(li); });
+        l.append(tag, name); if (w.detail) r.append(de); r.append(ul); cap.replaceChildren(l, r);
       }
     }
   }
   const ask = () => { if (!busy) { busy = true; requestAnimationFrame(fly); } };
-  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { rehang(); ask(); });
 
   /* ---------- ผนังรูป ---------- */
   let tiles = [], rows = 1, R = 0, ang = 0, v = 0, x0 = null, moved = false, hover = false, on = false, last = 0;
