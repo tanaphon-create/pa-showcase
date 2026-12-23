@@ -187,11 +187,11 @@
     PA_VIEW.open([w], w, n);
   }
   function duties(lead, rest, order) {
-    const X = window.PA_DUTY, P = [...lead, ...rest].map((x) => X.page(x.title, Y)); orderList = P.filter(Boolean).map((p) => p.file);
+    const X = window.PA_DUTY, gi = (x) => X.GROUPS.findIndex(([g]) => g === (X.of(x.title).g || 'kids')); rest.sort((p, q) => gi(p) - gi(q)); const P = [...lead, ...rest].map((x) => X.page(x.title, Y)); orderList = P.filter(Boolean).map((p) => p.file);
     const link = (i) => (P[i] ? `data-order="${orderList.indexOf(P[i].file)}"` : ''), say = (i) => `ดูชื่อในคำสั่ง หน้า ${P[i].no}${orderGo}`;
     return `${X.SCHOOL}<p class="lede">ปีการศึกษา ${esc(Y)} รับผิดชอบ ${lead.length + rest.length} งาน${lead.length ? ' <span class="nb">กดที่แผงเพื่อดูว่าทำอะไรบ้าง</span>' : ''}</p>
       <div class="panes">${lead.map((x, k) => { const o = X.of(x.title); return `<article class="pane ${k ? '' : 'on'}">${X.art(o.art)}${f3(o.m)}<h3><button data-pane aria-expanded="${!k}" aria-controls="pane-${k}"><mark>${esc(x.role)}</mark><span class="t">${esc(x.title)}</span><i aria-hidden="true"></i></button></h3><div class="body" id="pane-${k}"><div><p>${text(x.note)}</p>${o.list ? `<h4>${esc(o.head || 'สิ่งที่ทำ')}</h4><ul>${o.list.map((t, n) => `<li style="--k:${n}">${esc(t)}</li>`).join('')}</ul>` : ''}${P[k] ? `<button class="ord" ${link(k)}>${say(k)}</button>` : ''}</div></div></article>`; }).join('')}</div>
-      ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย</h3><ul class="jobs">${rest.map((x, j) => { const o = X.of(x.title), i = lead.length + j, el = P[i] ? 'button' : 'div'; return `<li><${el} class="job" ${link(i)}><span class="ic">${X.icon(o.icon)}${f3(o.m)}</span><span class="jt"><strong>${esc(x.title)}</strong><span>${esc(o.note || '')}</span><b>${esc(x.role)}</b>${P[i] ? `<em>${say(i)}</em>` : ''}</span></${el}></li>`; }).join('')}</ul>` : ''}
+      ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย <small>${rest.length} งาน</small></h3>${X.GROUPS.map(([g, h]) => { const L = rest.map((x, j) => ({ x, i: lead.length + j, o: X.of(x.title) })).filter((e) => (e.o.g || 'kids') === g); return L.length ? `<h4 class="grp">${h}<small>${L.length} งาน</small></h4><ul class="jobs" style="--n:${L.length > 5 ? 3 : Math.max(L.length, 3)}">${L.map(({ x, i, o }) => { const el = P[i] ? 'button' : 'div'; return `<li><${el} class="job" style="--c:${o.c || '#ffd35c'}" ${link(i)}><span class="ic">${X.icon(o.icon)}${f3(o.m)}<b>${esc(x.role)}</b></span><span class="jt"><strong>${esc(x.title)}</strong><span>${esc(o.note || '')}</span>${P[i] ? `<em>${say(i)}</em>` : ''}</span></${el}></li>`; }).join('')}</ul>` : ''; }).join('')}` : ''}
       ${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`;
   }
   function meParts() {
@@ -254,7 +254,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.grp,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
