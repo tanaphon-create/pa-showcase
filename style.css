@@ -637,6 +637,9 @@ button.job:hover{transform:translateY(-6px)}
 .intro{--ink:#fff;--acc:#ffd93b;--spring:cubic-bezier(.2,1.35,.4,1);--sq:.3;--R:min(38vw,66vh);--ic:min(11vw,17vh);--cy:47%;position:fixed;inset:0;z-index:100;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
 .in-bg{position:absolute;inset:0;--h:-40vmax;background:radial-gradient(circle at 50% 47%,transparent var(--h),#ffd93b 0 calc(var(--h) + 4vmax),#ea523b 0 calc(var(--h) + 8vmax),#1fa86d 0 calc(var(--h) + 12vmax),#a05bf0 0 calc(var(--h) + 16vmax),#f08218 0 calc(var(--h) + 20vmax),#5b63ea 0 calc(var(--h) + 24vmax),#12a5ab 0 calc(var(--h) + 28vmax),#ec4f8f 0 calc(var(--h) + 32vmax),transparent 0),radial-gradient(circle at 50% 47%,transparent var(--h),#2f8bf2 0,#0f58bf 50vmax,#0b459a 85vmax)}
 .in-ui{position:absolute;inset:0;opacity:0}.go .in-ui{opacity:1}
+/* แสงนุ่มหลังตัวครู: ดวงแสงหนึ่งดวงกับลำแสงจางที่หมุนช้า */
+.in-light{position:absolute;left:50%;top:var(--cy);width:min(150vw,150vh);aspect-ratio:1;translate:-50% -50%;opacity:0;background:radial-gradient(closest-side,rgba(255,248,214,.62),rgba(255,240,180,.26) 34%,rgba(255,240,180,.08) 62%,transparent)}
+.in-light i{position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,250,225,.2) 0deg,transparent 9deg 21deg,rgba(255,250,225,.2) 30deg);-webkit-mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%);mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%)}
 .in-ring{position:absolute;left:50%;top:var(--cy);width:min(92vw,88vh);aspect-ratio:1;translate:-50% -50%}
 .in-ring svg{position:absolute;inset:0;fill:none;stroke:rgba(253,246,232,.6)}
 .in-ring .r2{stroke:var(--acc);opacity:.75}
@@ -661,6 +664,8 @@ button.job:hover{transform:translateY(-6px)}
 .in-bar span{display:none}
 .in-skip{position:absolute;right:var(--pad);top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:4px 22px;border-radius:99px;background:rgba(8,38,92,.45);color:var(--ink);font:600 17px var(--head)}
 
+.go .in-light{animation:in-glow 1.6s ease-out 1.5s both}.go .in-light i{animation:in-turn 60s linear infinite}
+@keyframes in-glow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .go .in-ring{animation:in-pop 1.1s var(--out) both}
 .go .r1{animation:in-turn 26s linear infinite}.go .r2{animation:in-turn 15s linear infinite reverse}
 .go .in-word i{animation:in-let .75s var(--spring) calc(.12s + var(--n)*65ms) both}

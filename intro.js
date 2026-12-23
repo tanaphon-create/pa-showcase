@@ -14,6 +14,7 @@
   const el = document.createElement('div'); el.className = 'intro'; el.id = 'intro'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'ยินดีต้อนรับ');
   el.innerHTML = `<div class="in-bg"></div>
     <div class="in-ui">
+      <div class="in-light" aria-hidden="true"><i></i></div>
       <div class="in-ring" aria-hidden="true"><svg class="r1" viewBox="0 0 1000 1000">${tick(486, 0.16, 120, 14)}</svg><svg class="r2" viewBox="0 0 1000 1000">${tick(440, 0.86, 8, 5)}</svg></div>
       <p class="in-word" aria-label="ยินดีต้อนรับ"><span class="wa" aria-hidden="true">${word('ยินดี')}</span><span class="wb" aria-hidden="true">${word('ต้อนรับ')}</span></p>
       <div class="in-hero" aria-hidden="true">${orbit('back')}<div class="in-me"><img src="img/teacher-front.webp" alt="" width="600" height="1302"></div>${orbit('front')}</div>
