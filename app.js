@@ -8,14 +8,14 @@
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
   const THEMES = {
-    about:     { bg: '#12264f', bg2: '#2f5aa8', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#3c66b4', paper: '#eff3fa', deep: '#12264f', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
-    d1:        { bg: '#46151d', bg2: '#96343c', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#9c3c44', paper: '#faf1ef', deep: '#46151d', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
-    d2:        { bg: '#0f382e', bg2: '#25785f', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#297d63', paper: '#eef6f2', deep: '#0f382e', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
-    d3:        { bg: '#2a1b54', bg2: '#6546a8', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#6c4eb2', paper: '#f4f1fa', deep: '#2a1b54', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
-    challenge: { bg: '#48280f', bg2: '#9e5e22', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#a56428', paper: '#faf4ea', deep: '#48280f', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
-    gallery:   { bg: '#231d18', bg2: '#6b5433', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#725a38', paper: '#f6f2ea', deep: '#231d18', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
-    certs:     { bg: '#0b3742', bg2: '#217688', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#267b8c', paper: '#edf5f7', deep: '#0b3742', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
-    acts:      { bg: '#421836', bg2: '#91407a', ink: '#fdf6e8', acc: '#f0c65a', on: '#201703', word: '#964587', paper: '#f9f0f6', deep: '#421836', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
+    about:     { bg: '#0f58bf', bg2: '#2f8bf2', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#4a9bf6', paper: '#e8f2ff', deep: '#0c2f6e', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
+    d1:        { bg: '#b5211c', bg2: '#ea523b', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#dd4a38', paper: '#ffeee9', deep: '#6b1210', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
+    d2:        { bg: '#0a6b45', bg2: '#1fa86d', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#26a26c', paper: '#e6f7ee', deep: '#08402b', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
+    d3:        { bg: '#6a25b5', bg2: '#a05bf0', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#ad70f4', paper: '#f5edff', deep: '#3c127a', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
+    challenge: { bg: '#c24f00', bg2: '#fb8c1a', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#f58a26', paper: '#fff2e0', deep: '#5e2600', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
+    gallery:   { bg: '#2c2f9e', bg2: '#5b63ea', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#7179ef', paper: '#eeefff', deep: '#1a1c66', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
+    certs:     { bg: '#00747f', bg2: '#12a5ab', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#1ea3a9', paper: '#e4f7f7', deep: '#053f46', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
+    acts:      { bg: '#b41c60', bg2: '#ec4f8f', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#e3528c', paper: '#ffeef5', deep: '#6a0f39', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
   };
   /* 15 ตัวชี้วัดตามข้อตกลง PA: [ชื่อย่อในเมนู, ขอบข่ายงาน (ใช้กับปีเก่าหรือเมื่อชีตยังว่าง), เป้าหมายกับผู้เรียนในข้อตกลง PA ปีงบ 2570] */
   const SCOPE = {
@@ -35,7 +35,7 @@
     '3.2': ["แลกเปลี่ยนเรียนรู้ (PLC)", "แลกเปลี่ยนเรียนรู้กับเพื่อนครู ร่วมกันวิเคราะห์ปัญหา ออกแบบวิธีแก้ และสะท้อนผล", "ผู้เรียนร้อยละ 80 ที่มีปัญหาการเรียนหรือการมีส่วนร่วมได้รับการแก้ไข"],
     '3.3': ["นำความรู้ไปใช้", "นำสิ่งที่ได้จากการอบรมและ PLC มาใช้จริงในห้องเรียน แล้วติดตามผลที่เกิดกับผู้เรียน", "ผู้เรียนร้อยละ 80 มีผลการเรียนรู้สูงขึ้นจากเดิม"],
   };
-  const IND_C = { '1.1': '#234a92', '1.2': '#97402a', '1.3': '#1d674c', '1.4': '#5a3c97', '1.5': '#8f3159', '1.6': '#17616f', '1.7': '#7b5518', '1.8': '#8b2f35', '2.1': '#234a92', '2.2': '#8f3159', '2.3': '#7b5518', '2.4': '#1d674c', '3.1': '#5a3c97', '3.2': '#17616f', '3.3': '#97402a' };
+  const IND_C = { '1.1': '#1f5fd0', '1.2': '#c2431a', '1.3': '#15784a', '1.4': '#7a3cc4', '1.5': '#c02c68', '1.6': '#0a7282', '1.7': '#946000', '1.8': '#b3282d', '2.1': '#1f5fd0', '2.2': '#c02c68', '2.3': '#946000', '2.4': '#15784a', '3.1': '#7a3cc4', '3.2': '#0a7282', '3.3': '#c2431a' };
   const ORDER = Object.keys(THEMES);
   const themeOf = (id, i = 0) => THEMES[id] || THEMES[ORDER[i % ORDER.length]];
   const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word};--paper:${t.paper};--deep:${t.deep}`;
@@ -85,7 +85,7 @@
   const imgTag = (u, alt) => `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
 
   /* สองหัวข้อที่ไม่ขึ้นกับปีการศึกษาที่เลือก: ข้อมูลอยู่ใน certs.js และ acts.js */
-  const CK = { T: ['อบรม', 'อบรมและพัฒนาตนเอง', '#234a92'], C: ['แข่งขัน', 'แข่งขันและรางวัล', '#97402a'], S: ['วิทยากร', 'วิทยากรและกรรมการ', '#5a3c97'] };
+  const CK = { T: ['อบรม', 'อบรมและพัฒนาตนเอง', '#0a6fb8'], C: ['แข่งขัน', 'แข่งขันและรางวัล', '#b3541e'], S: ['วิทยากร', 'วิทยากรและกรรมการ', '#6a3fb5'] };
   const CERTS = (window.PA_CERTS || []).map((c, i) => ({ ...c, i })), ACTS = window.PA_ACTS || [];
   const EVER = {
     certs: { id: 'certs', title: 'เกียรติบัตร', subtitle: 'การอบรม การแข่งขัน และการเป็นวิทยากร เรียงตามปี พ.ศ. บนใบ' },
@@ -213,7 +213,7 @@
     const link = (i) => (P[i] ? `data-order="${orderList.indexOf(P[i].file)}"` : ''), say = (i) => `ดูชื่อในคำสั่ง หน้า ${P[i].no}${orderGo}`;
     return `${X.SCHOOL}<p class="lede">ปีการศึกษา ${esc(Y)} รับผิดชอบ ${lead.length + rest.length} งาน${lead.length ? ' <span class="nb">กดที่แผงเพื่อดูว่าทำอะไรบ้าง</span>' : ''}</p>
       <div class="panes">${lead.map((x, k) => { const o = X.of(x.title); return `<article class="pane ${k ? '' : 'on'}">${X.art(o.art)}${f3(o.m)}<h3><button data-pane aria-expanded="${!k}" aria-controls="pane-${k}"><mark>${esc(x.role)}</mark><span class="t">${esc(x.title)}</span><i aria-hidden="true"></i></button></h3><div class="body" id="pane-${k}"><div><p>${text(x.note)}</p>${o.list ? `<h4>${esc(o.head || 'สิ่งที่ทำ')}</h4><ul>${o.list.map((t, n) => `<li style="--k:${n}">${esc(t)}</li>`).join('')}</ul>` : ''}${P[k] ? `<button class="ord" ${link(k)}>${say(k)}</button>` : ''}</div></div></article>`; }).join('')}</div>
-      ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย <small>${rest.length} งาน</small></h3>${X.GROUPS.map(([g, h]) => { const L = rest.map((x, j) => ({ x, i: lead.length + j, o: X.of(x.title) })).filter((e) => (e.o.g || 'kids') === g); return L.length ? `<h4 class="grp">${h}<small>${L.length} งาน</small></h4><ul class="jobs" style="--n:${L.length > 5 ? 3 : Math.max(L.length, 3)}">${L.map(({ x, i, o }) => { const el = P[i] ? 'button' : 'div'; return `<li><${el} class="job" style="--c:${o.c || '#f0c65a'}" ${link(i)}><span class="ic">${X.icon(o.icon)}${f3(o.m)}<b>${esc(x.role)}</b></span><span class="jt"><strong>${esc(x.title)}</strong><span>${esc(o.note || '')}</span>${P[i] ? `<em>${say(i)}</em>` : ''}</span></${el}></li>`; }).join('')}</ul>` : ''; }).join('')}` : ''}
+      ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย <small>${rest.length} งาน</small></h3>${X.GROUPS.map(([g, h]) => { const L = rest.map((x, j) => ({ x, i: lead.length + j, o: X.of(x.title) })).filter((e) => (e.o.g || 'kids') === g); return L.length ? `<h4 class="grp">${h}<small>${L.length} งาน</small></h4><ul class="jobs" style="--n:${L.length > 5 ? 3 : Math.max(L.length, 3)}">${L.map(({ x, i, o }) => { const el = P[i] ? 'button' : 'div'; return `<li><${el} class="job" style="--c:${o.c || '#ffd93b'}" ${link(i)}><span class="ic">${X.icon(o.icon)}${f3(o.m)}<b>${esc(x.role)}</b></span><span class="jt"><strong>${esc(x.title)}</strong><span>${esc(o.note || '')}</span>${P[i] ? `<em>${say(i)}</em>` : ''}</span></${el}></li>`; }).join('')}</ul>` : ''; }).join('')}` : ''}
       ${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`;
   }
   function meParts() {
@@ -267,7 +267,7 @@
     document.querySelectorAll('.thumb').forEach((b, k) => b.setAttribute('aria-current', k === cur));
     document.querySelectorAll('#menu a').forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (dir) { term = 0; scrollTo({ top: 0, behavior: 'instant' }); try { history.replaceState(null, '', `#${s.id}`); } catch { /* เปิดจากไฟล์ในเครื่อง */ } }
-    document.documentElement.style.setProperty('--sc', t.bg2);   // สีฉากลายน้ำ
+    document.documentElement.style.setProperty('--sc', t.bg);   // สีฉากลายน้ำ
     document.body.classList.toggle('ever', !!EVER[s.id]);
     lower();
     stage3d?.show(t.obj, dir);
@@ -401,8 +401,8 @@
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = jump() + xs.map((x) => block(x, had(x))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
-      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? `<div class="stage3 free" style="--c:#9e5e22">${cards(list)}</div>` : '');
-    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#7b5518">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
+      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? `<div class="stage3 free" style="--c:#b85600">${cards(list)}</div>` : '');
+    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#8a5d0e">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */
