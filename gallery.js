@@ -5,10 +5,12 @@
 
   /* ---------- เลื่อนหน้าเว็บแล้วรูปพุ่งออกมาจากความลึกทีละรูป ---------- */
   const TRIP_MAX = 8, trip = $('#trip'), cap = $('#trip-cap');
-  let isFilm = false, frames = [], seat = -1, busy = false;
+  let isFilm = false, frames = [], seat = -1, busy = false, pos = null, then = 0;
   // แถบเมนูใช้สีเดียวกับรูปที่อยู่ใต้มัน
+  let tinted = '';
   const tint = () => {
     const nav = $('.nav'), r = trip.getBoundingClientRect(), on = !trip.hidden && r.top <= 32 && r.bottom > 32;
+    const key = on ? trip.style.cssText : ''; if (key === tinted) return; tinted = key;
     ['bg', 'bg2', 'ink', 'acc'].forEach((k) => {
       const v = on && trip.style.getPropertyValue('--' + k);
       if (v) nav.style.setProperty('--' + k, v); else nav.style.removeProperty('--' + k);
@@ -53,7 +55,7 @@
     const real = first(all.filter((x) => !x.w.url)), web = first(all.filter((x) => x.w.url));
     // ภาพกิจกรรม: กิจกรรมละฉากเดียว คัดมา 1–3 รูป ดูครบทุกรูปในอัลบั้มด้านล่าง
     const use = isFilm ? works.map((w) => ({ w, files: w.top.map((k) => w.files[k]) })) : (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
-    const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = [];
+    const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = []; pos = null; tinted = '-';
     trip.hidden = use.length < 2; if (use.length < 2) return;
     trip.classList.toggle('flat', calm); trip.classList.toggle('film', isFilm);
     trip.style.height = calm ? '' : `${100 + (use.length - 1) * 70}vh`;
@@ -82,11 +84,15 @@
     if (calm) { trip.style.cssText = frames[0].w.vars; return; }
     fly();
   };
-  function fly() {
+  // รูปไหลตามตำแหน่งเลื่อนแบบหน่วงเล็กน้อย ล้อเมาส์ที่กระโดดทีละขั้นจึงดูต่อเนื่อง จอสัมผัสลื่นอยู่แล้วจึงหน่วงน้อยกว่า
+  const LAG = matchMedia('(pointer:coarse)').matches ? 55 : 120;
+  function fly(now = performance.now()) {
     busy = false; if (!frames.length || trip.hidden || calm) return;
-    const r = trip.getBoundingClientRect(), H = innerHeight; if (r.bottom < -H || r.top > H * 1.5) return;
-    const p = Math.max(0, Math.min(1, -r.top / (r.height - H))) * (frames.length - 1), n = Math.floor(p), x = p - n;
-    const e = x < 0.25 ? 0 : x > 0.85 ? 1 : ((x - 0.25) / 0.6) ** 2 * (3 - 2 * (x - 0.25) / 0.6), t = n + e;      // หยุดให้ดูรูปสักพักก่อนไปรูปถัดไป
+    const r = trip.getBoundingClientRect(), H = innerHeight; if (r.bottom < -H || r.top > H * 1.5) { pos = null; return; }
+    const goal = Math.max(0, Math.min(1, -r.top / (r.height - H))) * (frames.length - 1), dt = Math.min(50, Math.max(1, now - then)); then = now;
+    if (pos === null || Math.abs(goal - pos) > 2.5) pos = goal; else pos += (goal - pos) * (1 - Math.exp(-dt / LAG));   // กระโดดไกล เช่น กดเมนู ไปถึงทันที
+    const rest = Math.abs(goal - pos) < 0.0008; if (rest) pos = goal; else ask();
+    const p = pos, n = Math.floor(p), x = p - n, u = Math.max(0, Math.min(1, (x - 0.12) / 0.76)), t = n + u * u * (3 - 2 * u);      // หยุดให้ดูรูปสักพักก่อนไปรูปถัดไป
     frames.forEach((f, i) => {
       const d = i - t, near = Math.max(0, d), gone = f.arts ? d < -0.52 || d > 1.3 : d < -0.62 || d > 4;
       f.b.style.visibility = gone ? 'hidden' : '';
@@ -101,7 +107,8 @@
         f.b.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.9) : 1 - near * 0.3;
         f.arts.forEach((a, k) => { a.b.style.transform = `translate3d(0,${Math.min(1, Math.abs(d)) * k * 7}vh,${-Math.min(1, Math.abs(d)) * k * 120}px)`; });
       }
-      if (d < 1.6 && d > -1.6 && !f.sharp) { f.sharp = true; (f.arts || [f]).forEach((a) => { const hi = pic(a.f.src); hi.decode().then(() => { a.im.src = hi.src; }).catch(() => {}); }); }   // โหลดภาพคมเมื่อใกล้ถึง
+      if (d < 1.6 && d > -1.6 && !f.sharp) { f.sharp = true; (f.arts || [f]).forEach((a) => { const hi = pic(a.f.src); hi.decode().then(() => { a.hi = hi; ask(); }).catch(() => {}); }); }   // โหลดภาพคมเมื่อใกล้ถึง
+      if (rest) (f.arts || [f]).forEach((a) => { if (a.hi) { a.im.replaceWith(a.hi); a.im = a.hi; a.hi = null; } });   // เปลี่ยนเป็นภาพคมตอนหยุดนิ่ง ไม่ให้สะดุดระหว่างเลื่อน
     });
     const c = Math.round(t);
     if (c !== seat) {
@@ -116,7 +123,7 @@
       }
     }
   }
-  const ask = () => { if (!busy) { busy = true; requestAnimationFrame(fly); } };
+  function ask() { if (!busy) { busy = true; requestAnimationFrame(fly); } }
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { rehang(); ask(); });
 
   /* ---------- ผนังรูป ---------- */
@@ -229,7 +236,7 @@
     }
     [...strip.children].forEach((b, n) => b.setAttribute('aria-current', n === k));
     const c = strip.children[k]; if (c) strip.scrollTo({ left: c.offsetLeft - strip.clientWidth / 2 + 40, behavior: calm ? 'auto' : 'smooth' });
-    const nx = list[(at + 1) % list.length].f; if (nx.kind === 'image') pic(nx.src);        // โหลดรูปถัดไปรอไว้
+    [1, -1].forEach((q) => { const nx = list[(at + q + list.length) % list.length].f; if (nx.kind === 'image') pic(nx.src).decode().catch(() => {}); });        // โหลดรูปถัดไปรอไว้
     arm();
   }
   function arm() {
@@ -247,8 +254,11 @@
   V.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); else if (e.key === ' ' && e.target === V) { e.preventDefault(); play(!playing); } });
   let sx = null, dragged = false;
   stage.addEventListener('pointerdown', (e) => { dragged = false; sx = stage.querySelector('.zoom') ? null : e.clientX; });
-  stage.addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) { dragged = true; move(d < 0 ? 1 : -1); } });
-  stage.addEventListener('pointercancel', () => { sx = null; });
+  const held = () => stage.querySelector('.shot-item:not(.bye)');
+  const slip = (d) => { const el = held(); if (!el) return; el.style.transition = d ? 'none' : ''; el.style.transform = d ? `translateX(${d}px)` : ''; };
+  stage.addEventListener('pointermove', (e) => { if (sx !== null && e.buttons && list.length > 1 && Math.abs(e.clientX - sx) > 6) { dragged = true; slip(e.clientX - sx); } });
+  stage.addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx, el = held(); sx = null; if (Math.abs(d) > 50) { dragged = true; if (el) { el.style.transition = ''; el.getBoundingClientRect(); } move(d < 0 ? 1 : -1); } else slip(0); });
+  stage.addEventListener('pointercancel', () => { sx = null; slip(0); });
 
   window.PA_VIEW = {
     open(works, w, k = 0, auto = false) {
