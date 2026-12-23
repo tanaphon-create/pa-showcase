@@ -23,7 +23,8 @@
     // รูปแรกของแต่ละผลงานมาก่อน แล้วค่อยรูปที่เหลือ ภาพหน้าจอเว็บใช้เติมเมื่อรูปจริงยังน้อย
     const first = (l) => { const seen = new Set(), a = [], b = []; l.forEach((x) => { (seen.has(x.w) ? b : a).push(x); seen.add(x.w); }); return [...a, ...b]; };
     const real = first(all.filter((x) => !x.w.url)), web = first(all.filter((x) => x.w.url));
-    const use = (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
+    // ภาพกิจกรรมเรียงตามวันของกิจกรรม งานละไม่เกิน 2 ภาพ ที่เหลือดูในอัลบั้มด้านล่าง
+    const use = isFilm ? all.filter((x) => x.k < 2) : (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
     const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = [];
     trip.hidden = use.length < 2; if (use.length < 2) return;
     trip.classList.toggle('flat', calm); trip.classList.toggle('film', isFilm);
