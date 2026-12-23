@@ -84,11 +84,14 @@
   }
   const imgTag = (u, alt) => `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
 
-  /* สองหัวข้อที่ไม่ขึ้นกับปีการศึกษาที่เลือก: ข้อมูลอยู่ใน certs.js และ acts.js */
+  /* เกียรติบัตรและภาพกิจกรรม: ข้อมูลอยู่ใน certs.js และ acts.js ขึ้นตามปีการศึกษาที่เลือก (พ.ค.–เม.ย. คิดจากวันที่) */
+  const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.'];
+  const ayear = (d) => { const y = +(/25\d\d/.exec(d) || [])[0]; return String(MON.some((m) => d.includes(m)) ? y - 1 : y); };
   const CK = { T: ['อบรม', 'อบรมและพัฒนาตนเอง', '#0a6fb8'], C: ['แข่งขัน', 'แข่งขันและรางวัล', '#b3541e'], S: ['วิทยากร', 'วิทยากรและกรรมการ', '#6a3fb5'] };
-  const CERTS = (window.PA_CERTS || []).map((c, i) => ({ ...c, i })), ACTS = window.PA_ACTS || [];
+  const CERT_ALL = (window.PA_CERTS || []).map((c, i) => ({ ...c, i, ay: ayear(c.d) })), ACT_ALL = (window.PA_ACTS || []).map((a) => ({ ...a, ay: ayear(a.date) }));
+  let CERTS = [], ACTS = [];                                    // เฉพาะปีที่เลือก
   const EVER = {
-    certs: { id: 'certs', title: 'เกียรติบัตร', subtitle: 'การอบรม การแข่งขัน และการเป็นวิทยากร เรียงตามปี พ.ศ. บนใบ' },
+    certs: { id: 'certs', title: 'เกียรติบัตร', subtitle: 'การอบรม การแข่งขัน และการเป็นวิทยากร' },
     acts: { id: 'acts', title: 'ภาพกิจกรรม', subtitle: 'ภาพจากห้องเรียนและงานของโรงเรียน พร้อมคำบรรยาย' },
   };
   const shotsN = () => ACTS.reduce((n, a) => n + a.shots.length, 0);
@@ -116,11 +119,11 @@
     NOW = String(dr.current || schoolYear);
     all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัลที่ได้รับ', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
     all.sort((a, b) => String(a.code || '9').localeCompare(String(b.code || '9'), 'en', { numeric: true }) || (a.term || 9) - (b.term || 9) || String(a.title).localeCompare(String(b.title), 'th', { numeric: true }));   // ตามตัวชี้วัด แล้วเทอม 1 ก่อนเทอม 2 (งานทั้งปีไว้ท้าย)
-    years = [...new Set([NOW, ...all.map((w) => w.year)])].sort().reverse();
+    years = [...new Set([NOW, ...[...all, ...CERT_ALL, ...ACT_ALL].map((w) => w.ay || w.year)])].sort().reverse();
     const ask = new URLSearchParams(location.search).get('year');
     pick(years.includes(ask) ? ask : NOW);
   }
-  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; }
+  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; ckind = ''; CERTS = CERT_ALL.filter((c) => c.ay === y); ACTS = ACT_ALL.filter((a) => a.ay === y); }
   // ข้อความประเด็นท้าทายในชีตเป็นของปีปัจจุบัน ปีอื่นใช้คำอธิบายจากข้อตกลง PA ของปีนั้น
   const itemsOf = (id) => D.items.filter((x) => x.section === id).map((x) => (id !== 'challenge' || Y === NOW ? x : { ...x, detail: (works.find((w) => w.dom === id && !isTodo(w.detail))?.detail || '').replace(/^ประเด็นท้าทาย:\s*/, '') }));
   const worksOf = (code) => works.filter((w) => w.code === code);
@@ -151,15 +154,17 @@
     const p = D.profile;
     if (s.id === 'about') return `<p class="dom">ปีการศึกษา ${esc(Y)}</p><h1>${esc(p.name).split(' ').map((w) => `<span class="nb">${w}</span>`).join(' ')}</h1><p class="sub">${esc([p.position, p.school].filter(Boolean).join(' '))}<br>${esc(p.group)}</p>${p.motto ? `<p class="motto">${esc(p.motto.replace(/\s*ดั่งคบเพลิง.*/, ''))}</p>` : ''}`;
     if (EVER[s.id]) { const st = s.id === 'certs' ? Object.entries(CK).map(([k, c]) => [CERTS.filter((x) => x.k === k).length, c[0]]) : [[ACTS.length, 'กิจกรรม'], [shotsN(), 'ภาพ']];
-      return `<p class="dom">${s.id === 'certs' ? `รวมทุกปี ${CERTS.length} ใบ` : 'รวมทุกปี'}</p><h1>${esc(s.title)}</h1><p class="sub">${esc(s.subtitle)}</p><dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`; }
+      return `<p class="dom">ปีการศึกษา ${esc(Y)}${s.id === 'certs' ? ` รวม ${CERTS.length} ใบ` : ''}</p><h1>${esc(s.title)}</h1><p class="sub">${esc(s.subtitle)}</p><dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`; }
     const mine = inds.filter((x) => x.dom === s.id), w = works.filter((x) => x.dom === s.id).length;
     const fs = ofDom(s.id).flatMap((x) => x.files), st = mine.length ? [[mine.length, 'ตัวชี้วัด'], [w, 'ผลงาน'], [fs.length, 'ไฟล์']] : s.id === 'gallery' && w ? [[w, 'รางวัล'], [fs.length, 'ไฟล์']] : [];
     return `<p class="dom">${domNo(s) ? `ด้านที่ ${domNo(s)}` : `ปีการศึกษา ${esc(Y)}`}</p><h1>${esc(short(s))}</h1><p class="sub">${esc(s.subtitle)}</p>${st.length ? `<dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>` : ''}`;
   }
-  const cyears = () => [...new Set(CERTS.map((c) => c.y))];
+  /* ปีที่เลือกยังว่าง: บอกตรง ๆ แล้วให้กดไปปีที่มี */
+  const elsewhere = (A, what) => `<div class="none"><p>ยังไม่มี${what}ในปีการศึกษา ${esc(Y)}</p><p class="gos">${[...new Set(A.map((x) => x.ay))].sort().reverse().map((y) => `<button class="btn" data-year="${y}">ดูปี ${y}</button>`).join('')}</p></div>`;
   const ofDom = (id) => works.filter((w) => w.dom === id);
   function panel(s) {
-    if (s.id === 'certs') return `<ul>${cyears().map((y) => { const L = CERTS.filter((c) => c.y === y); return `<li><button class="row go" data-to="cy-${y}"><span><strong>พ.ศ. ${y}</strong><small>${Object.keys(CK).map((k) => [L.filter((c) => c.k === k).length, CK[k][0]]).filter((x) => x[0]).map(([n, l]) => `${l} ${n}`).join(' · ')}</small></span>${cnt(L.length)}</button></li>`; }).join('')}</ul>`;
+    if (s.id === 'certs' && CERTS.length) return `<ul>${Object.entries(CK).map(([k, c]) => { const L = CERTS.filter((x) => x.k === k); return L.length ? `<li><button class="row go" data-to="kind-${k}"><span><strong>${c[1]}</strong><small>ล่าสุด ${esc(L[0].d)}</small></span>${cnt(L.length)}</button></li>` : ''; }).join('')}</ul>`;
+    if (EVER[s.id] && !(s.id === 'certs' ? CERTS : ACTS).length) return `<ul><li class="fact"><strong>ยังไม่มี${esc(s.title)}ในปี ${esc(Y)}</strong></li></ul>`;
     if (s.id === 'acts') return `<ul class="tight">${ACTS.slice(0, 6).map((a, i) => `<li><button class="row go" data-to="act-${i}"><span><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small></span>${cnt(a.shots.length)}</button></li>`).join('')}</ul>`;
     const mine = inds.filter((x) => x.dom === s.id);
     if (mine.length) {
@@ -220,7 +225,8 @@
     const p = D.profile, t = ttNow(), duty = rowsOf('duty').filter((x) => (x.year || NOW) === Y).map((x) => { const [role, note] = cut(x.detail); return { title: x.title, role, note }; });
     const lead = duty.filter((x) => x.note), rest = duty.filter((x) => !x.note);   // มีคำอธิบาย = งานเด่น
     const order = (window.PA_FALLBACK.orders || {})[Y];
-    const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
+    const since = fact1(/^บรรจุ/) || window.PA_FALLBACK.profile.since;
+    const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['บรรจุแต่งตั้งรับราชการเมื่อ', since], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
     return [
       ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
       ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li><figure class="then">${x.photo ? `<img src="${esc(x.photo)}" width="560" height="700" loading="lazy" alt="ครูธนพล สมัยเรียน${esc(x.title.split(' ')[0])}">` : ''}${logo(x.image)}</figure><div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
@@ -360,10 +366,10 @@
     $('#me').hidden = !about; $('#facts').hidden = about; $('#me').innerHTML = about ? me() : '';
     $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
-    $('#works-h').textContent = EVER[s.id] ? (s.id === 'certs' ? 'เกียรติบัตรทั้งหมด' : 'อัลบั้มกิจกรรม') : s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
+    $('#works-h').textContent = EVER[s.id] ? `${s.id === 'certs' ? 'เกียรติบัตร' : 'อัลบั้มกิจกรรม'}ปี ${Y}` : s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
     $('#works-3').innerHTML = PA_SCENE(s.id);
     const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
-    $('#present').hidden = !EVER[s.id] && !own.some((w) => w.files.length);
+    $('#present').hidden = EVER[s.id] ? !(s.id === 'certs' ? CERTS : ACTS).length : !own.some((w) => w.files.length);
     const film = s.id === 'acts';                               // ภาพกิจกรรม: เลื่อนดูภาพเด่นก่อน แล้วค่อยถึงอัลบั้ม
     $('#works')[film ? 'before' : 'after']($('#trip'));
     grid(); PA_TRIP(film ? actWorks() : own.filter((w) => !w.page), film); PA_WALL(own); PA_SHELF(own, inds.filter((x) => x.dom === s.id).map((x) => ({ code: x.code, name: SCOPE[x.code]?.[0] || x.name, c: IND_C[x.code] })), short(s)); reveal();
@@ -375,15 +381,16 @@
     const pc = t && /ร้อยละ\s*(\d+)/.exec(t), up = t && /จาก ([\d.]+) เป็น ([\d.]+)/.exec(t);
     return t ? `<div class="out ${done ? 'done' : ''}">${up ? `<b class="up"><small>${up[1]}</small>${up[2]}</b>` : pc ? `<b>${pc[1]}%</b>` : ''}<p><strong>${done ? 'ผลที่เกิดกับผู้เรียน' : 'เป้าหมายกับผู้เรียน'}</strong>${esc(t)}</p></div>` : '';
   }
-  /* เกียรติบัตร: ปีใหม่ไปเก่า ในปีเดียวกันแยก อบรม / แข่งขัน / วิทยากร */
+  /* เกียรติบัตรของปีที่เลือก แยก อบรม / แข่งขัน / วิทยากร */
   function certs() {
-    const L = CERTS.filter((c) => !ckind || c.k === ckind), ys = [...new Set(L.map((c) => c.y))];
+    if (!CERTS.length) return elsewhere(CERT_ALL, 'เกียรติบัตร');
+    const L = CERTS.filter((c) => !ckind || c.k === ckind);
     const one = (c) => `<li><button class="cf" data-cert="${c.i}"><span class="fr ${c.p ? 'tall' : ''}"><img src="img/cert/${c.id}-s.webp" alt="" loading="lazy" width="${c.p ? 453 : 640}" height="${c.p ? 640 : 453}"></span>${c.l ? `<em>${esc(c.l)}</em>` : ''}<strong>${esc(c.t)}</strong><span class="by">${esc(c.o)}</span><time>${esc(c.d)}</time></button></li>`;
-    return `<div class="ctools"><div class="seg" role="group" aria-label="เลือกประเภทเกียรติบัตร">${[['', 'ทั้งหมด', CERTS.length], ...Object.entries(CK).map(([k, c]) => [k, c[0], CERTS.filter((x) => x.k === k).length])].map(([k, l, n]) => `<button data-ck="${k}" aria-pressed="${k === ckind}">${l} <small>${n}</small></button>`).join('')}</div><nav class="cy" aria-label="ไปยังปี">${ys.map((y) => `<button data-to="cy-${y}">${y}</button>`).join('')}</nav></div>`
-      + ys.map((y) => { const G = L.filter((c) => c.y === y); return `<section class="yr" id="cy-${y}"><h3 class="yr-h">พ.ศ. ${y}<small>${G.length} ใบ</small></h3>${Object.entries(CK).map(([k, c]) => { const g = G.filter((x) => x.k === k); return g.length ? `<section class="kind" style="--c:${c[2]}"><h4 class="kind-h">${c[1]}<small>${g.length} ใบ</small></h4><ul class="cfs">${g.map(one).join('')}</ul></section>` : ''; }).join('')}</section>`; }).join('');
+    return `<div class="ctools"><div class="seg" role="group" aria-label="เลือกประเภทเกียรติบัตร">${[['', 'ทั้งหมด', CERTS.length], ...Object.entries(CK).map(([k, c]) => [k, c[0], CERTS.filter((x) => x.k === k).length])].filter((x) => x[2]).map(([k, l, n]) => `<button data-ck="${k}" aria-pressed="${k === ckind}">${l} <small>${n}</small></button>`).join('')}</div></div>`
+      + Object.entries(CK).map(([k, c]) => { const g = L.filter((x) => x.k === k); return g.length ? `<section class="kind" id="kind-${k}" style="--c:${c[2]}"><h3 class="kind-h">${c[1]}<small>${g.length} ใบ</small></h3><ul class="cfs">${g.map(one).join('')}</ul></section>` : ''; }).join('');
   }
   /* อัลบั้มกิจกรรม: แต่ละกิจกรรมเป็นแถวภาพเลื่อนซ้ายขวา มีคำบรรยายใต้ภาพ */
-  const albums = () => ACTS.map((a, i) => `<section class="act" id="act-${i}"><header class="act-h"><p>${esc(a.date)} · ${a.shots.length > 1 ? `ทั้งหมด ${a.shots.length} รูป` : '1 รูป'}</p><h3>${esc(a.title)}</h3><p class="de">${esc(a.text)}</p></header><div class="rail-w"><ul class="rail" tabindex="0" aria-label="ภาพกิจกรรม ${esc(a.title)} เลื่อนซ้ายขวา">${a.shots.map(([f, cap], k) => `<li><button data-act="${i}" data-k="${k}"><img src="img/act/${f}-s.webp?v=40" alt="" loading="lazy" width="900" height="675"><span>${a.shots.length > 1 ? `<b>${k + 1}/${a.shots.length}</b>` : ''}${esc(cap)}</span></button></li>`).join('')}</ul>${a.shots.length > 2 ? `<button class="arrow rl" data-rail="-1" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow rr" data-rail="1" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div></section>`).join('');
+  const albums = () => !ACTS.length ? elsewhere(ACT_ALL, 'ภาพกิจกรรม') : ACTS.map((a, i) => `<section class="act" id="act-${i}"><header class="act-h"><p>${esc(a.date)} · ${a.shots.length > 1 ? `ทั้งหมด ${a.shots.length} รูป` : '1 รูป'}</p><h3>${esc(a.title)}</h3><p class="de">${esc(a.text)}</p></header><div class="rail-w"><ul class="rail" tabindex="0" aria-label="ภาพกิจกรรม ${esc(a.title)} เลื่อนซ้ายขวา">${a.shots.map(([f, cap], k) => `<li><button data-act="${i}" data-k="${k}"><img src="img/act/${f}-s.webp?v=40" alt="" loading="lazy" width="900" height="675"><span>${a.shots.length > 1 ? `<b>${k + 1}/${a.shots.length}</b>` : ''}${esc(cap)}</span></button></li>`).join('')}</ul>${a.shots.length > 2 ? `<button class="arrow rl" data-rail="-1" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow rr" data-rail="1" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div></section>`).join('');
   function grid() {
     const ev = secs[cur].id; if (EVER[ev]) { $('#terms').hidden = true; $('#grid').innerHTML = ev === 'certs' ? certs() : albums(); return; }
     const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
@@ -431,7 +438,7 @@
       const ac = e.target.closest('[data-act]'); if (ac) { const L = actWorks(); return PA_VIEW.open(L, L[ac.dataset.act], +ac.dataset.k); }
       const rl = e.target.closest('[data-rail]'); if (rl) { const r = rl.parentNode.querySelector('.rail'); r.scrollBy({ left: +rl.dataset.rail * r.firstElementChild.offsetWidth, behavior: still ? 'auto' : 'smooth' }); return; }
       const od = e.target.closest('[data-order]'); if (od) return openOrder(+od.dataset.order);
-      const to = e.target.closest('[data-to]'); if (to) { $('#' + to.dataset.to).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return; }
+      const to = e.target.closest('[data-to]'); if (to) { if (ckind && /^kind-/.test(to.dataset.to)) { ckind = ''; grid(); } $('#' + to.dataset.to)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); return; }
       const b = e.target.closest('[data-ind],[data-work],[data-t],[data-year],.x');
       if (e.target === $('#dlg')) return $('#dlg').close();
       if (!b) return;
