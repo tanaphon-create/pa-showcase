@@ -99,6 +99,7 @@
       } else if (it.section === 'gallery') all.push({ ...it, ...filesOf(it), dom: 'gallery', code: '' });
     });
     (dr.works || []).forEach((w) => all.push({ ...w, code: w.code === '4.1' ? '' : w.code, url: href(w.url), dom: w.code === '4.1' ? 'challenge' : w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
+    (window.PA_LOCAL || []).forEach((w) => all.push({ ...w, dom: `d${w.code[0]}`, files: w.files.map((f) => ({ ...f })) }));
     NOW = String(dr.current || schoolYear);
     all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัลที่ได้รับ', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
     all.sort((a, b) => String(a.code || '9').localeCompare(String(b.code || '9'), 'en', { numeric: true }) || (a.term || 9) - (b.term || 9) || String(a.title).localeCompare(String(b.title), 'th', { numeric: true }));   // ตามตัวชี้วัด แล้วเทอม 1 ก่อนเทอม 2 (งานทั้งปีไว้ท้าย)
@@ -328,7 +329,7 @@
   const card = (w) => {
     const t = theme(w.dom), th = stage3d?.thumbs[t.obj], n = counts(w);
     const pile = w.files.slice(0, 3).reverse().map((f, k, a) => `<span class="sheet ${f.kind}" style="--k:${a.length - 1 - k}">${imgTag(f.thumb, '')}</span>`).join('');
-    const go = w.files.length ? `เปิดดู${n ? ` ${n}` : ''}` : 'ดูรายละเอียด';
+    const go = w.page ? 'ดูรายละเอียดทั้งหมด' : w.files.length ? `เปิดดู${n ? ` ${n}` : ''}` : 'ดูรายละเอียด';
     return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic ${w.files[0]?.kind || ''}">${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx">${w.term || w.tag ? `<span class="tag">${w.term ? `เทอม ${w.term}` : esc(w.tag)}</span>` : ''}<strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}<span class="go">${go}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`;
   };
   const none = (t) => `<p class="none">${waiting ? 'กำลังโหลดผลงาน' : t}</p>`;
@@ -342,7 +343,7 @@
     $('#works-3').innerHTML = PA_SCENE(s.id);
     const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
     $('#present').hidden = !own.some((w) => w.files.length);
-    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own, inds.filter((x) => x.dom === s.id).map((x) => ({ code: x.code, name: SCOPE[x.code]?.[0] || x.name, c: IND_C[x.code] })), short(s)); reveal();
+    grid(); PA_TRIP(own.filter((w) => !w.page)); PA_WALL(own); PA_SHELF(own, inds.filter((x) => x.dom === s.id).map((x) => ({ code: x.code, name: SCOPE[x.code]?.[0] || x.name, c: IND_C[x.code] })), short(s)); reveal();
   }
   // ผลจริงขึ้นก่อน ถ้ายังไม่มีให้บอกตรง ๆ ว่าเป็นเป้าหมาย
   function outcome(x) {
@@ -395,7 +396,7 @@
       if (b.matches('.x')) $('#dlg').close();
       else if (b.dataset.year) toYear(b.dataset.year);
       else if (b.dataset.t) { term = +b.dataset.t; grid(); reveal(); document.querySelector(`[data-t="${term}"]`).focus(); }
-      else if (b.dataset.work) { const w = works[b.dataset.work]; $('#dlg').close(); const pool = b.closest('.grid') ? listed() : ofDom(w.dom); if (w.files.length) PA_VIEW.open(pool, w, +b.dataset.k || 0); else open(w.dom, w.tag, w.title, evid({ ...w, self: true })); }
+      else if (b.dataset.work) { const w = works[b.dataset.work]; $('#dlg').close(); if (w.page) { location.href = w.page; return; } const pool = b.closest('.grid') ? listed() : ofDom(w.dom); if (w.files.length) PA_VIEW.open(pool, w, +b.dataset.k || 0); else open(w.dom, w.tag, w.title, evid({ ...w, self: true })); }
       else {                                                     // กดตัวชี้วัด: เลื่อนลงไปที่ตัวชี้วัดนั้นในหน้าเดียวกัน
         if (term) { term = 0; grid(); reveal(); }
         document.getElementById(`ind-${b.dataset.ind}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
