@@ -8,13 +8,13 @@
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
   const THEMES = {
-    about:     { bg: '#1d6ad0', bg2: '#62acff', ink: '#ffffff', acc: '#ffd23f', on: '#0a2653', word: '#9fcfff', paper: '#e8f2ff', deep: '#0a2653', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
-    d1:        { bg: '#7d120f', bg2: '#c02b1f', ink: '#fff1df', acc: '#ffb52e', on: '#3a0705', word: '#d9412b', paper: '#fdebe4', deep: '#5c0d0a', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
-    d2:        { bg: '#0b3a29', bg2: '#1d7350', ink: '#ecfbe6', acc: '#b7ee4a', on: '#0b2a1e', word: '#23885e', paper: '#e5f5e6', deep: '#0b3a29', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
-    d3:        { bg: '#c9b3fa', bg2: '#f1e9ff', ink: '#2b0e66', acc: '#6225cf', on: '#ffffff', word: '#ffffff', paper: '#f4eeff', deep: '#2b0e66', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
-    challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', paper: '#fff1da', deep: '#5a2100', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
-    gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
-    certs:     { bg: '#0d5c63', bg2: '#1f9aa0', ink: '#f1fffb', acc: '#ffd45e', on: '#06363b', word: '#2fb1b3', paper: '#e6f6f4', deep: '#073f45', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
+    about:     { bg: '#cfe0f7', bg2: '#f0f6ff', ink: '#12305e', acc: '#1f5fc0', on: '#ffffff', word: '#ffffff', paper: '#f1f6fe', deep: '#12305e', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
+    d1:        { bg: '#f6d0bd', bg2: '#fff0e7', ink: '#551c10', acc: '#a03a24', on: '#ffffff', word: '#ffffff', paper: '#fef5f0', deep: '#551c10', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
+    d2:        { bg: '#c6e4d1', bg2: '#edf8f0', ink: '#123f2b', acc: '#17693f', on: '#ffffff', word: '#ffffff', paper: '#f1f9f3', deep: '#123f2b', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
+    d3:        { bg: '#d8cff5', bg2: '#f4effe', ink: '#2f1b66', acc: '#6238c4', on: '#ffffff', word: '#ffffff', paper: '#f7f4fe', deep: '#2f1b66', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
+    challenge: { bg: '#f9dd9b', bg2: '#fff5d9', ink: '#4a2b00', acc: '#985200', on: '#ffffff', word: '#ffffff', paper: '#fef8e9', deep: '#4a2b00', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
+    gallery:   { bg: '#1e2b50', bg2: '#50659f', ink: '#fdf3da', acc: '#f0c65a', on: '#1b2444', word: '#3f5389', paper: '#f4f3ee', deep: '#1a2547', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
+    certs:     { bg: '#bee2e2', bg2: '#eaf7f6', ink: '#0c3e44', acc: '#08656c', on: '#ffffff', word: '#ffffff', paper: '#f0f8f8', deep: '#0c3e44', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
     acts:      { bg: '#f2d0d3', bg2: '#fdeeea', ink: '#4f1a2c', acc: '#b23a5c', on: '#ffffff', word: '#ffffff', paper: '#fdf5f4', deep: '#4f1a2c', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
   };
   /* 15 ตัวชี้วัดตามข้อตกลง PA: [ชื่อย่อในเมนู, ขอบข่ายงาน (ใช้กับปีเก่าหรือเมื่อชีตยังว่าง), เป้าหมายกับผู้เรียนในข้อตกลง PA ปีงบ 2570] */
@@ -267,7 +267,7 @@
     document.querySelectorAll('.thumb').forEach((b, k) => b.setAttribute('aria-current', k === cur));
     document.querySelectorAll('#menu a').forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (dir) { term = 0; scrollTo({ top: 0, behavior: 'instant' }); try { history.replaceState(null, '', `#${s.id}`); } catch { /* เปิดจากไฟล์ในเครื่อง */ } }
-    document.documentElement.style.setProperty('--sc', { d3: t.acc, gallery: '#a8741a', acts: '#b23a5c', challenge: '#d26400' }[s.id] || t.bg);   // สีฉากลายน้ำ
+    document.documentElement.style.setProperty('--sc', { gallery: '#8f6512' }[s.id] || t.acc);   // สีฉากลายน้ำ
     document.body.classList.toggle('ever', !!EVER[s.id]);
     lower();
     stage3d?.show(t.obj, dir);
@@ -473,10 +473,15 @@
     d.fresh?.then((n) => { if (n) refresh(n); }).catch((e) => { console.warn('อ่านข้อมูลจาก Drive ไม่ได้:', e.message); if (waiting) refresh(window.PA_FALLBACK); });
     $('#present').onclick = () => EVER[secs[cur].id] ? PA_VIEW.open(secs[cur].id === 'certs' ? certWorks() : actWorks(), null, 0, true) : PA_VIEW.open(listed().filter((w) => w.files.length), null, 0, true);
     // โมเดล 3D โหลดตามมาทีหลัง ถ้าโหลดไม่ได้ เว็บส่วนอื่นยังใช้ได้ครบ
-    window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id))).then((s3) => {
+    window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id))).then(async (s3) => {
       stage3d = s3;
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
+      if (window.PA_INTRO) { grid(); reveal(); PA_INTRO.ready(); await PA_INTRO.open; s3.show(theme(secs[cur].id).obj, 1); return; }
       s3.show(theme(secs[cur].id).obj, 1); grid(); reveal();
-    }).catch((e) => console.warn('แสดง 3D ไม่ได้:', e));
+    }).catch((e) => { console.warn('แสดง 3D ไม่ได้:', e); window.PA_INTRO?.ready(); });
+    window.PA_INTRO?.open.then(() => {                            // ม่านอินโทรเปิด: ข้อความหน้าแรกเลื่อนเข้าพร้อมโมเดล
+      ['#info', '#panel'].forEach((q) => { $(q).style.setProperty('--d', 1); $(q).classList.remove('still'); });
+      const w = $('#ghost').lastElementChild; if (w) { w.style.setProperty('--d', 1); w.className = 'hey'; }
+    });
   });
 })();
