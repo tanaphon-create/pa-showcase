@@ -181,6 +181,8 @@
   }
   /* หน้าที่พิเศษ: งานเด่นเป็นแผงกดขยาย งานอื่นเป็นรายการพร้อมไอคอน (ภาพและรายละเอียดอยู่ใน duties.js) */
   const f3 = (m, cls = '') => (m ? `<span class="f3 ${cls}" data-m="${m}" aria-hidden="true"></span>` : '');
+  const BIG = { 1.1: 'หลักสูตร', 1.2: 'ออกแบบ', 1.3: 'กิจกรรม', 1.4: 'สื่อ', 1.5: 'วัดผล', 1.6: 'วิจัย', 1.7: 'บรรยากาศ', 1.8: 'คุณธรรม', 2.1: 'ข้อมูล', 2.2: 'ดูแล', 2.3: 'โรงเรียน', 2.4: 'เครือข่าย', 3.1: 'พัฒนา', 3.2: 'แลกเปลี่ยน', 3.3: 'ต่อยอด' };   // คำใหญ่หลังโมเดล
+  const BITS3 = { 1.1: ['clip', 'pencil', 'lens', 'star'], 1.2: ['bulb', 'clip', 'clock', 'chat'], 1.3: ['team', 'clock', 'bulb', 'star'], 1.4: ['bulb', 'camera', 'gear', 'chat'], 1.5: ['pencil', 'chart', 'clock', 'star'], 1.6: ['chart', 'clip', 'bulb', 'pencil'], 1.7: ['heart', 'star', 'chat', 'bulb'], 1.8: ['heart', 'medal', 'shield', 'team'], 2.1: ['clip', 'laptop', 'calendar', 'team'], 2.2: ['house', 'chat', 'shield', 'team'], 2.3: ['calendar', 'gear', 'flag', 'clip'], 2.4: ['team', 'chat', 'heart', 'school'], 3.1: ['cert', 'laptop', 'star', 'bulb'], 3.2: ['chat', 'bulb', 'clip', 'clock'], 3.3: ['gear', 'laptop', 'star', 'pencil'] };
   const IND3 = { 1.1: 'books', 1.2: 'pencil', 1.3: 'chat', 1.4: 'laptop', 1.5: 'clip', 1.6: 'lens', 1.7: 'plant', 1.8: 'star', 2.1: 'chart', 2.2: 'heart', 2.3: 'school', 2.4: 'house', 3.1: 'cap', 3.2: 'team', 3.3: 'bulb' };
   let orderList = [];                                           // งานพิเศษที่เปิดดูในคำสั่งได้ เรียงตามหน้าเว็บ
   const orderGo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>';
@@ -357,14 +359,19 @@
     $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
     $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
     const hue = (x) => `--c:${IND_C[x.code] || '#33507a'}`, had = (x) => list.filter((w) => w.code === x.code);
-    const block = (x, l) => `<section class="ind ${l.length ? '' : 'nil'}" id="ind-${esc(x.code)}" style="${hue(x)}"><header><b class="no">${esc(x.code)}</b><div class="hd"><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p></div>${outcome(x)}${f3(IND3[x.code])}</header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
+    /* ฉากของตัวชี้วัด: โมเดลบนแท่น ของชิ้นเล็กลอยรอบ และคำใหญ่ด้านหลัง แบบเดียวกับหน้าแรกของหัวข้อ */
+    const show = (x) => {
+      const word = BIG[x.code] || x.name, len = letters(word).length;
+      return `<header class="show"><span class="big" style="--len:${len}" aria-hidden="true">${esc(word)}</span><div class="say0"><b class="no">${esc(x.code)}</b><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p>${outcome(x)}</div><div class="pod" aria-hidden="true"><span class="f3 main" data-m="${IND3[x.code]}" data-pod="${IND_C[x.code]}"></span>${(BITS3[x.code] || []).map((m, i) => `<span class="f3 bit b${i}" data-m="${m}" data-once></span>`).join('')}</div></header>`;
+    };
+    const block = (x, l) => l.length && IND3[x.code] ? `<section class="ind stage3" id="ind-${esc(x.code)}" style="${hue(x)}">${show(x)}${cards(l)}</section>` : `<section class="ind ${l.length ? '' : 'nil'}" id="ind-${esc(x.code)}" style="${hue(x)}"><header><b class="no">${esc(x.code)}</b><div class="hd"><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p></div>${outcome(x)}${f3(IND3[x.code])}</header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
     const jump = () => `<nav class="jump" aria-label="ไปยังตัวชี้วัด">${xs.map((x) => { const n = had(x).length; return `<button data-ind="${esc(x.code)}" style="${hue(x)}" class="${n ? '' : 'nil'}"><b>${esc(x.code)}</b>${esc(SCOPE[x.code]?.[0] || x.name)}${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}</nav>`;
     if (xs.length) {
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = jump() + xs.map((x) => block(x, had(x))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
-      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
-    } else $('#grid').innerHTML = list.length ? cards(list) : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
+      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? `<div class="stage3 free" style="--c:#b85600">${cards(list)}</div>` : '');
+    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#8a5d0e">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */

@@ -307,27 +307,40 @@ window.PA_STAGE = async (host, themes) => {
   }
   /* ---------- ของ 3D ในส่วนเนื้อหา ----------
      ตัววาดตัวเดียวนอกจอ วาดทีละชิ้นแล้วคัดลอกลง canvas เล็กของแต่ละจุด จึงเลื่อนไปกับหน้าเว็บพอดี และวาดเฉพาะชิ้นที่อยู่ในจอ */
+  const white0 = new T.Color('#fff');
+  document.addEventListener('click', (e) => { const p = e.target.closest?.('.pod'), m = p?.querySelector('.main'); if (m?.f3 && !calm) { m.f3.sp = 1; p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop'); } });
   const F = { live: new Set(), kit: {}, on: false, n: 0 };
   const f3eye = new IntersectionObserver((es) => { es.forEach(({ target: t, isIntersecting: v }) => { F.live[v ? 'add' : 'delete'](t); }); f3run(); }, { rootMargin: '60px' });
   function f3init() {
     F.R = new T.WebGLRenderer({ antialias: true, alpha: true }); F.R.toneMapping = T.NeutralToneMapping; F.R.toneMappingExposure = 0.98; F.R.setPixelRatio(1);
     F.S = new T.Scene(); F.S.environment = new T.PMREMGenerator(F.R).fromScene(new RoomEnvironment(), 0.03).texture; F.S.environmentIntensity = 0.65;
     const a = new T.DirectionalLight('#fff4e2', 2.5), b = new T.DirectionalLight('#ffffff', 1.6); a.position.set(-3, 5, 5); b.position.set(4, 2, -4); F.S.add(a, b);
-    F.C = new T.PerspectiveCamera(24, 1, 0.1, 30); F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); F.x = F.y = 0; F.max = 420; F.R.setSize(F.max, F.max, false);
+    F.C = new T.PerspectiveCamera(24, 1, 0.1, 30); F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); F.x = F.y = 0; F.max = narrow ? 560 : 760;
+    const pm = gloss('#fff', { roughness: 0.3 }), pd = group(mesh(lathe2([[0, 0], [1.02, 0], [1.06, -0.02], [1.07, -0.05], [1.07, -0.17], [1.05, -0.2], [0, -0.2]]), pm), mesh(new T.TorusGeometry(1.073, 0.014, 12, 140).rotateX(Math.PI / 2), M('#ffd84a', { emissive: '#ffd84a', emissiveIntensity: 0.6 }), 0, -0.115, 0));
+    const sd = new T.Mesh(new T.PlaneGeometry(2, 1.7), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })); sd.rotation.x = -Math.PI / 2; sd.position.y = 0.006; pd.add(sd);
+    pd.traverse((m) => { m.castShadow = m.receiveShadow = false; }); pd.position.y = -0.9; pd.visible = false; F.S.add(pd); F.pod = { pd, pm, sd }; F.R.setSize(F.max, F.max, false);
   }
   function f3model(n) {
     if (F.kit[n]) return F.kit[n];
     const raw = (bits[n] || make[n])(), o = unit(raw, 1.78, raw.userData.ry ?? 0);
     o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = false; if (m.material.envMap) m.material.envMap = F.S.environment; } });
+    o.userData.h = new T.Box3().setFromObject(o).getSize(new T.Vector3()).y;
     F.S.add(o); F.R.compile(F.S, F.C); o.visible = false; return (F.kit[n] = o);
   }
   function f3draw(el, s) {
     const u = el.f3, o = f3model(el.dataset.m), c = u.c, px = c.width, bob = calm ? 0 : Math.sin(s * 1.15 + u.i * 1.9);
     u.h += ((u.host?.matches(':hover') ? 1 : 0) - u.h) * 0.09;
     o.rotation.set(0.1 + F.y * 0.12, (calm ? -0.25 : Math.sin(s * 0.6 + u.i * 1.3) * 0.42) + F.x * 0.22 + u.h * 0.75, bob * 0.035); o.position.y = 0.06 + bob * 0.07; o.scale.setScalar(1 + u.h * 0.1);
+    const pod = el.dataset.pod;                                    // ยืนเหนือแท่นสีของตัวชี้วัด กดแล้วหมุนหนึ่งรอบ
+    if (pod) {
+      const k = 0.86 + u.h * 0.05; u.sp = (u.sp || 0) * 0.94; if (u.sp < 0.004) u.sp = 0;
+      o.scale.setScalar(k); o.rotation.y += u.sp * Math.PI * 2; o.position.y = -0.84 + o.userData.h * k / 2 + (calm ? 0.03 : 0.07 + bob * 0.035) + Math.sin(Math.min(1, u.sp) * Math.PI) * 0.12;
+      F.pod.pd.visible = true; F.pod.pm.color.set(pod).multiplyScalar(0.72).lerp(white0, 0.03); F.pod.sd.scale.setScalar(1 - bob * 0.04); F.C.position.set(0, 1.2, 6.25); F.C.lookAt(0, -0.14, 0);
+    }
     o.visible = true; F.R.setViewport(0, 0, px, px); F.R.clear(); F.R.render(F.S, F.C); o.visible = false;
+    if (pod) { F.pod.pd.visible = false; F.C.position.set(0, 0.5, 6.1); F.C.lookAt(0, 0, 0); }
     const g = u.g; g.clearRect(0, 0, px, px);
-    g.save(); g.translate(px / 2, px * 0.93); g.scale(1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore();
+    if (!el.dataset.pod && !('once' in el.dataset)) { g.save(); g.translate(px / 2, px * 0.93); g.scale(1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore(); }
     g.drawImage(F.R.domElement, 0, F.max - px, px, px, 0, 0, px, px);
     if (!u.ok) { u.ok = true; el.classList.add('on'); }
   }
@@ -335,7 +348,7 @@ window.PA_STAGE = async (host, themes) => {
     if (!F.live.size || document.querySelector('dialog[open]')) { F.on = false; return; }
     requestAnimationFrame(f3tick); if (narrow && F.n++ % 2) return;       // มือถือวาดครึ่งหนึ่งของเฟรม ประหยัดแบต
     F.x += (mx - F.x) * 0.06; F.y += (my - F.y) * 0.06;
-    F.live.forEach((el) => (el.isConnected ? f3draw(el, now / 1000) : F.live.delete(el)));
+    F.live.forEach((el) => { if (!el.isConnected) return F.live.delete(el); f3draw(el, now / 1000); if ('once' in el.dataset) { F.live.delete(el); f3eye.unobserve(el); } });   // ชิ้นเล็กวาดครั้งเดียว แล้วให้ CSS ขยับ
   }
   function f3run() { if (calm) { F.live.forEach((el) => el.isConnected && f3draw(el, 0)); return; } if (!F.on && F.live.size) { F.on = true; requestAnimationFrame(f3tick); } }
   function float() {
