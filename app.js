@@ -160,16 +160,21 @@
   let ttTerm = 0;                                               // เทอมของตารางสอนที่กำลังดู
   const ttOf = () => (window.PA_TIMETABLE || []).filter((t) => t.year === Y).sort((a, b) => a.term - b.term);
   const ttNow = () => { const L = ttOf(); return L.find((t) => t.term === ttTerm) || L[L.length - 1]; };
+  const TT_ICO = [[/สากล/, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'],
+    [/ไทย/, '<path d="M12 2v3M5 11l7-6 7 6M3 11h18M6 11v8M10 11v8M14 11v8M18 11v8M3 20h18"/>'], [/ทุจริต/, '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>'],
+    [/EEC/, '<path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19c3-5 6-8 10-10"/>'], [/สังคม/, '<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>'],
+    [/./, '<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/>']];
+  const ttIco = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${TT_ICO.find(([re]) => re.test(n))[1]}</svg>`;
   function timetable() {
     const L = ttOf(), t = ttNow(); if (!t) return '';
     const last = Math.max(...t.rows.flatMap((r) => r.slots.map((x) => x.n))), ns = t.hours.slice(0, last).map((_, k) => k + 1);
     const used = (n) => t.rows.some((r) => r.slots.some((x) => x.n === n));
-    const cell = (x) => `<div class="cls t${x.tone}"><b>${esc(x.cls || x.name)}</b>${x.cls ? `<span>${esc(x.name)}</span>` : ''}${x.at ? `<small>${esc(x.at)}</small>` : ''}</div>`;
+    const cell = (x) => `<div class="cls t${x.tone}">${ttIco(x.key.startsWith('กิจ') ? '-' : x.name)}<b>${esc(x.cls || x.name)}</b>${x.cls ? `<span>${esc(x.name)}</span>` : ''}${x.at ? `<small>${esc(x.at)}</small>` : ''}</div>`;
     return `<div class="tt-top">${L.length > 1 ? `<div class="seg" role="group" aria-label="เลือกเทอมของตารางสอน">${L.map((x) => `<button data-tt="${x.term}" aria-pressed="${x === t}">เทอม ${x.term}</button>`).join('')}</div>` : `<p class="only">เทอม ${t.term}</p>`}<p class="sum"><b>${t.sum}</b> ${t.unit}ต่อสัปดาห์</p></div>
-      <ul class="subj">${t.list.map((x) => `<li><i class="t${x.tone}"></i><span>${esc(x.name)}${x.code ? ` <small>${esc(x.code)}</small>` : ''}</span><b>${x.n} ${t.unit}</b></li>`).join('')}</ul>
-      <table class="tt"><caption class="vh">ตารางสอนเทอม ${t.term} ปีการศึกษา ${esc(Y)}</caption><thead><tr><th scope="col">วัน</th>${ns.map((n) => `<th scope="col" class="${used(n) ? '' : 'free'}"><b>คาบ ${n}</b><small>${t.hours[n - 1].replace('–', '–<wbr>')}</small></th>`).join('')}</tr></thead>
-      <tbody>${t.rows.map((r) => `<tr><th scope="row">${r.day}</th>${ns.map((n) => { const x = r.slots.find((y) => y.n === n); return `<td>${x ? cell(x) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
-      <div class="days">${t.rows.map((r) => `<section><h4>วัน${r.day}<small>${r.slots.length} ${t.unit}</small></h4><ol>${r.slots.map((x) => `<li><time>${t.hours[x.n - 1]}</time>${cell(x)}</li>`).join('')}</ol></section>`).join('')}</div>
+      <ul class="subj" aria-label="กดวิชาเพื่อดูเฉพาะคาบของวิชานั้น">${t.list.map((x) => `<li><button class="t${x.tone}" data-tone="${x.tone}" aria-pressed="false">${ttIco(x.act ? '-' : x.name)}<span>${esc(x.name)}${x.code ? `<small>${esc(x.code)}</small>` : ''}</span><b>${x.n}<small>${t.unit}</small></b></button></li>`).join('')}</ul>
+      <div class="tt-box"><table class="tt"><caption class="vh">ตารางสอนเทอม ${t.term} ปีการศึกษา ${esc(Y)}</caption><thead><tr><th scope="col">คาบ</th>${ns.map((n) => `<th scope="col" class="${used(n) ? '' : 'free'}"><b>${n}</b><small>${t.hours[n - 1].replace('–', '–<wbr>')}</small></th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map((r, i) => `<tr class="d${i}"><th scope="row"><span>${r.day}</span></th>${ns.map((n) => { const x = r.slots.find((y) => y.n === n); return `<td>${x ? cell(x) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="days">${t.rows.map((r, i) => `<section class="d${i}"><h4>วัน${r.day}<small>${r.slots.length} ${t.unit}</small></h4><ol>${r.slots.map((x) => `<li><time>${t.hours[x.n - 1].replace("–", "–<wbr>")}</time>${cell(x)}</li>`).join('')}</ol></section>`).join('')}</div>
       <p class="src"><a href="${t.img}" target="_blank" rel="noopener">ดูภาพตารางสอนฉบับของโรงเรียน</a></p>`;
   }
   /* หน้าที่พิเศษ: งานเด่นเป็นแผงกดขยาย งานอื่นเป็นรายการพร้อมไอคอน (ภาพและรายละเอียดอยู่ใน duties.js) */
@@ -360,7 +365,9 @@
     }, { passive: true });
     $('#go-next').addEventListener('click', (e) => go(+e.currentTarget.dataset.next, 1));
     document.addEventListener('click', (e) => {
-      const tt = e.target.closest('[data-tt]'); if (tt) { ttTerm = +tt.dataset.tt; $('#tt').innerHTML = timetable(); $(`#tt [data-tt="${ttTerm}"]`)?.focus({ preventScroll: true }); return; }
+      const sj = e.target.closest('[data-tone]');             // กดวิชา = เน้นเฉพาะคาบของวิชานั้น กดซ้ำ = ดูทั้งหมด
+      if (sj) { const o = $('#tt'), on = o.dataset.f !== sj.dataset.tone; if (on) o.dataset.f = sj.dataset.tone; else delete o.dataset.f; o.querySelectorAll('[data-tone]').forEach((b) => b.setAttribute('aria-pressed', on && b === sj)); return; }
+      const tt = e.target.closest('[data-tt]'); if (tt) { delete $('#tt').dataset.f; ttTerm = +tt.dataset.tt; $('#tt').innerHTML = timetable(); $(`#tt [data-tt="${ttTerm}"]`)?.focus({ preventScroll: true }); return; }
       const pn = e.target.closest('[data-pane]'); if (pn) {
         const me = pn.closest('.pane'), shut = me.classList.contains('on') && getComputedStyle(me.parentNode).flexDirection === 'column';   // มือถือกดซ้ำเพื่อปิด จอใหญ่เปิดไว้หนึ่งแผงเสมอ
         me.parentNode.querySelectorAll('.pane').forEach((p) => { const on = p === me && !shut; p.classList.toggle('on', on); p.classList.toggle('play', on); p.querySelector('button').setAttribute('aria-expanded', on); }); return;

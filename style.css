@@ -103,19 +103,7 @@ a{color:inherit}
 .edu li>div{margin-top:28px}.edu p{font-size:18px;line-height:1.6}.edu .yr{font:600 17px/1.6 var(--head)}.edu .sub{font-size:16px}
 .tt-top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}.tt-top .seg{margin:0}.tt-top .only{font:600 20px var(--head)}
 .tt-top .sum{font-size:19px}.tt-top .sum b{font:800 40px/1.3 var(--head)}
-.t0{--t:#fff}.t1{--t:#ffdf85}.t2{--t:#a9ccff}.t3{--t:#b4e6c2}.t4{--t:#f7c3b4}
-.subj{list-style:none;padding:0;margin:16px 0 24px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px}
-.subj li{display:flex;align-items:center;gap:10px}.subj i{flex:none;width:22px;height:22px;border-radius:6px;background:var(--t);border:1.5px solid var(--line)}.subj small{font-size:15px}.subj b{font-weight:700;white-space:nowrap}
-.tt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px;margin:0 -6px;width:calc(100% + 12px)}
-.tt thead th{font-weight:500;text-align:left;padding:0 4px 6px;vertical-align:bottom}.tt thead b{display:block;font:600 16px/1.5 var(--head)}.tt thead small{font-size:14px;white-space:nowrap}
-.tt thead th:first-child{width:104px}.tt .free{width:92px}
-.tt tbody th{text-align:left;font:600 18px var(--head)}
-.tt td{height:88px;padding:0;border-radius:10px;background:color-mix(in srgb,var(--deep) 5%,transparent)}
-.cls{background:var(--t);color:#14214d;border-radius:10px;line-height:1.5}
-.tt .cls{height:100%;padding:8px 10px;display:flex;flex-direction:column}
-.cls b{font:700 19px/1.4 var(--head)}.cls span{font-size:14.5px}.cls small{font-size:14px;margin-top:auto}
 .days{display:none}
-@media (max-width:1240px){.tt{border-spacing:4px}.tt .cls{padding:8px 6px}.tt .cls span{font-size:13.5px}.tt thead small{font-size:13px}.tt thead th:first-child{width:84px}}
 #me-duty{position:relative;isolation:isolate;color:#fff;border:0;padding:84px 0 clamp(150px,17vw,250px);margin-top:clamp(16px,2vw,32px);scroll-margin-top:0;--line:rgba(255,255,255,.28)}
 #me-duty::before{content:'';position:absolute;z-index:-2;inset:0 -50vw;background:var(--deep)}
 .me:has(#me-duty){padding-bottom:0}
@@ -410,12 +398,6 @@ dialog[open]{animation:rise .35s var(--out)}
   .edu{grid-template-columns:1fr;gap:28px}.edu li{display:flex;gap:30px}.edu li>div{margin:0}
   .then{flex:none;width:116px}.then>img{border-radius:14px}.then>img+.crest{width:56px;height:56px;right:-14px;bottom:auto;top:98px;border-width:4px}
   .edu li:not(:last-child)::before{left:57px;right:auto;top:145px;bottom:-28px;width:2px;height:auto}
-  .subj{display:grid}.subj li span{flex:1}
-  .tt{display:none}.days{display:grid;gap:24px}
-  .days h4{display:flex;justify-content:space-between;align-items:baseline;font-size:21px}.days h4 small{font:500 16px var(--body,inherit)}
-  .days ol{list-style:none;padding:0;margin-top:8px;display:grid;gap:8px}.days li{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center}
-  .days time{font-size:16px;font-variant-numeric:tabular-nums}
-  .days .cls{padding:10px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}.days .cls span{grid-row:2;grid-column:1/-1;font-size:16px}.days .cls small{font-size:16px;margin:0}
   .jobs{grid-template-columns:1fr;gap:12px}.school{height:170px}
 }
 @media (min-width:901px) and (max-width:1240px){.nav{gap:10px}.nav nav{gap:14px}.nav nav a{font-size:15px}.info,.panel{bottom:112px}.info h1{font-size:32px}.info .sub{font-size:16px}}
@@ -439,3 +421,39 @@ dialog[open]{animation:rise .35s var(--out)}
 .works{padding-top:0;overflow-x:clip}.works-top.band{justify-content:flex-start}.works-top.band .btn{margin-top:16px}#works-3{display:contents}
 .end-go{display:flex;flex-wrap:wrap;gap:12px}.end-go .line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
 @media (max-width:900px){.band{min-height:230px;align-items:flex-start;padding-top:24px}.works-top.band{min-height:400px;align-content:flex-start}.bgs{height:170px}.works-top .bgs{height:180px}.end-go{width:100%}.end-go .btn{flex:1 1 100%}}
+
+/* ---------- ตารางสอน: สีการ์ด = วิชา, สีป้ายวัน = สีประจำวันของไทย ---------- */
+.t0{--t:#a84a00}.t1{--t:#1c5fd1}.t2{--t:#c42a52}.t3{--t:#0c7a62}.t4{--t:#7439c2}
+.d0{--d:#ffd23f}.d1{--d:#ff9fc4}.d2{--d:#7ed492}.d3{--d:#ffa552}.d4{--d:#7cc4ff}
+.tt-top .sum{font-size:20px}.tt-top .sum b{font-size:52px;color:#1c5fd1}
+.subj{list-style:none;padding:0;margin:16px 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.subj button{width:100%;height:100%;min-height:84px;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:18px;background:var(--t);color:#fff;text-align:left;transition:transform .2s var(--out),opacity .25s}
+.subj button:hover{transform:translateY(-3px)}.subj button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.subj svg{flex:none;width:34px}.subj svg,.cls svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.subj span{flex:1;font:600 17px/1.5 var(--head)}.subj small{display:block;font:500 15px/1.5 var(--body,inherit)}
+.subj b{font:800 36px/1.2 var(--head);text-align:center}.subj b small{font-weight:500}
+.tt-box{background:#fff;border-radius:24px;padding:18px 14px 14px}
+.tt{table-layout:fixed;border-collapse:separate;border-spacing:0 8px;width:100%}
+.tt thead th{padding:0 4px 4px;font-weight:500;text-align:center;vertical-align:top}.tt thead th:first-child{vertical-align:middle;width:118px;font:600 16px var(--head)}
+.tt thead b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--deep);color:#fff;font:700 18px/1 var(--head)}
+.tt thead small{font-size:14.5px;white-space:nowrap}.tt .free{width:112px}.tt .free b{background:color-mix(in srgb,var(--deep) 16%,#fff);color:var(--deep)}
+.tt tbody th,.tt td{background:color-mix(in srgb,var(--d) 24%,#fff)}
+.tt tbody th{padding:6px;border-radius:18px 0 0 18px}.tt tbody th span{display:grid;place-items:center;height:108px;border-radius:14px;background:var(--d);color:#14214d;font:700 19px/1.4 var(--head)}
+.tt td{height:120px;padding:6px 4px}.tt td:last-child{border-radius:0 18px 18px 0;padding-right:6px}
+.cls{position:relative;background:var(--t);color:#fff;border-radius:14px;line-height:1.5;transition:opacity .25s}
+.tt .cls{height:108px;padding:8px 10px;display:flex;flex-direction:column;overflow:hidden}
+.cls svg{position:absolute;right:8px;top:9px;width:22px;opacity:.85}
+.cls b{font:700 21px/1.35 var(--head);padding-right:26px}.cls span{font-size:14.5px;line-height:1.4}.cls small{font-size:14.5px;margin-top:auto}
+#tt[data-f] .cls,#tt[data-f] .subj button{opacity:.2}
+#tt[data-f="0"] .t0.cls,#tt[data-f="0"] .subj .t0,#tt[data-f="1"] .t1.cls,#tt[data-f="1"] .subj .t1,#tt[data-f="2"] .t2.cls,#tt[data-f="2"] .subj .t2,#tt[data-f="3"] .t3.cls,#tt[data-f="3"] .subj .t3,#tt[data-f="4"] .t4.cls,#tt[data-f="4"] .subj .t4{opacity:1}
+@media (min-width:901px) and (max-width:1240px){.tt .cls{padding:8px 7px}.tt .cls svg{display:none}.cls b{padding:0;font-size:19px}.tt .cls span,.tt .cls small{font-size:13px}.tt .cls span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}.tt thead small{font-size:12.5px}.tt thead th:first-child{width:92px}.tt .free{width:86px}.tt-box{padding:14px 8px 8px}}
+@media (max-width:900px){
+  .subj{grid-template-columns:1fr;gap:8px}.subj button{min-height:68px;padding:8px 16px}.subj b{font-size:30px}
+  .tt-box{display:none}.days{display:grid;gap:16px}
+  .days section{background:color-mix(in srgb,var(--d) 26%,#fff);border-radius:20px;padding:8px}
+  .days h4{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-radius:14px;background:var(--d);color:#14214d;font-size:21px}.days h4 small{font-size:16px;font-weight:500}
+  .days ol{list-style:none;padding:0;margin-top:8px;display:grid;gap:8px}.days li{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center}
+  .days time{font:600 16px/1.5 var(--head);text-align:center;font-variant-numeric:tabular-nums}
+  .days .cls{padding:10px 14px 10px 50px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}.days .cls svg{left:14px;right:auto;top:50%;width:26px;transform:translateY(-50%)}
+  .days .cls b{padding:0}.days .cls span{grid-row:2;grid-column:1/-1;font-size:16px;line-height:1.5}.days .cls small{font-size:16px;margin:0}
+}
