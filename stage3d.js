@@ -67,7 +67,7 @@ window.PA_STAGE = async (host, themes) => {
       const man = mesh(new T.PlaneGeometry(H * im.width / im.height, H), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, toneMapped: false }), 0, -1.72 + H / 2, -0.12);
       man.receiveShadow = false;
       // ของหนึ่งชิ้นแทนหนึ่งหัวข้อ กดแล้วไปหัวข้อนั้น
-      const ring = [['globe', 0.8], ['books', 0.76], ['desk', 0.82], ['cap', 0.8], ['target', 0.8], ['trophy', 0.8]].map(([n, k]) => { const m = make[n](), o = unit(m, k, m.userData.ry ?? -0.3); o.userData.to = n === 'globe' ? 'teacher' : n; o.userData.ready = m.userData.ready; return o; });
+      const ring = [['globe', 0.8], ['books', 0.76], ['desk', 0.82], ['cap', 0.8], ['target', 0.8], ['trophy', 0.8], ['cert', 0.84], ['camera', 0.78]].map(([n, k]) => { const m = make[n](), o = unit(m, k, m.userData.ry ?? -0.3); o.userData.to = n === 'globe' ? 'teacher' : n; o.userData.ready = m.userData.ready; return o; });
       const g = group(man, openBook()); g.userData = { ry: 0, sway: 0, ring, ready: ring[0].userData.ready }; return g;
     },
     globe() {
@@ -188,7 +188,7 @@ window.PA_STAGE = async (host, themes) => {
   const disc = (r, h, m, z = 0) => { const o = mesh(cyl(r, r, h, 80), m, 0, 0, z); o.rotation.x = Math.PI / 2; return o; };
   const at = (o, x, y, z = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.z = rz; return o; };
   const white = (o) => gloss('#fffdf6', o);
-  const BITS = { books: ['pencil', 'bulb', 'laptop', 'lens', 'clip'], desk: ['clock', 'chat', 'clip', 'chart', 'pencil'], cap: ['medal', 'bulb', 'chat', 'cert', 'star'], target: ['flag', 'gear', 'bulb', 'chart', 'lens'], trophy: ['medal', 'camera', 'cert', 'star', 'clip'] };
+  const BITS = { books: ['pencil', 'bulb', 'laptop', 'lens', 'clip'], desk: ['clock', 'chat', 'clip', 'chart', 'pencil'], cap: ['medal', 'bulb', 'chat', 'cert', 'star'], target: ['flag', 'gear', 'bulb', 'chart', 'lens'], trophy: ['medal', 'camera', 'cert', 'star', 'clip'], cert: ['medal', 'star', 'cap3', 'bulb', 'pencil'], camera: ['heart', 'flag', 'team', 'star', 'chat'] };
   const bits = {
     pencil: () => { const p = pencil(); p.scale.set(1.5, 1, 1.5); p.rotation.z = -0.6; return group(p); },
     bulb: () => group(mesh(lathe([[0.001, 0.95], [0.4, 0.86], [0.64, 0.5], [0.6, 0.12], [0.4, -0.2], [0.27, -0.46]]), gloss('#ffd84a', { emissive: '#ffb300', emissiveIntensity: 0.35 })), ...[-0.54, -0.68, -0.82].map((y) => mesh(new T.TorusGeometry(0.24, 0.075, 14, 48).rotateX(Math.PI / 2), steel(), 0, y, 0)), mesh(cyl(0.22, 0.22, 0.4), steel(), 0, -0.66, 0), mesh(new T.SphereGeometry(0.14, 24, 16), M('#333'), 0, -0.92, 0)),
@@ -220,6 +220,11 @@ window.PA_STAGE = async (host, themes) => {
   };
 
   const shadowTex = canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(0.45, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
+  bits.cap3 = () => bits.calendar();
+  // โมเดลหลักของหน้าเกียรติบัตรและภาพกิจกรรม ขยายจากชิ้นเล็กให้ยืนบนแท่น
+  const tall = (o, k, y, ry) => { o.scale.setScalar(k); o.position.y = y; const g = group(o); g.userData.ry = ry; return g; };
+  make.cert = () => { const c = bits.cert(), m = bits.medal(); m.scale.setScalar(0.42); m.position.set(-0.78, -0.42, 0.3); return tall(group(c, m), 1.75, -0.28, -0.32); };
+  make.camera = () => tall(bits.camera(), 1.62, -0.55, -0.42);
   const objs = {};
   /* วงโคจรเอียงรอบตัว: ช่วงหน้าผ่านต่ำกว่ารูป (หน้าแท่น) ช่วงหลังอ้อมเหนือศีรษะ จึงวนรอบจริงแต่ไม่บังรูป */
   const phone = matchMedia('(max-width:900px),(max-height:500px)'), small = () => phone.matches;

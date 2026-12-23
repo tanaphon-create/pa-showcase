@@ -5,7 +5,7 @@
 
   /* ---------- เลื่อนหน้าเว็บแล้วรูปพุ่งออกมาจากความลึกทีละรูป ---------- */
   const TRIP_MAX = 8, trip = $('#trip'), cap = $('#trip-cap');
-  let frames = [], seat = -1, busy = false;
+  let isFilm = false, frames = [], seat = -1, busy = false;
   // แถบเมนูใช้สีเดียวกับรูปที่อยู่ใต้มัน
   const tint = () => {
     const nav = $('.nav'), r = trip.getBoundingClientRect(), on = !trip.hidden && r.top <= 32 && r.bottom > 32;
@@ -17,7 +17,8 @@
   // สองเฟรม: ให้ช่วงเลื่อนรูปเปลี่ยนสีเสร็จก่อน
   addEventListener('scroll', () => requestAnimationFrame(() => requestAnimationFrame(tint)), { passive: true });
 
-  window.PA_TRIP = (works) => {
+  window.PA_TRIP = (works, film) => {
+    isFilm = !!film;
     const all = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'image'));
     // รูปแรกของแต่ละผลงานมาก่อน แล้วค่อยรูปที่เหลือ ภาพหน้าจอเว็บใช้เติมเมื่อรูปจริงยังน้อย
     const first = (l) => { const seen = new Set(), a = [], b = []; l.forEach((x) => { (seen.has(x.w) ? b : a).push(x); seen.add(x.w); }); return [...a, ...b]; };
@@ -57,7 +58,7 @@
     if (c !== seat) {
       seat = c; const w = frames[c].w, H2 = trip.style.height; trip.style.cssText = `${w.vars};height:${H2}`;
       const tag = document.createElement('p'), name = document.createElement('h2'), num = document.createElement('span');
-      tag.textContent = w.tag; name.textContent = w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
+      tag.textContent = isFilm ? `${w.title} · ${w.tag}` : w.tag; name.textContent = isFilm ? frames[c].f.name : w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
     }
   }
   const ask = () => { if (!busy) { busy = true; requestAnimationFrame(fly); } };
@@ -151,7 +152,7 @@
     const { w, f, k } = list[at], old = stage.querySelector('.shot-item:not(.bye)'), el = document.createElement('div');
     V.style.cssText = w.vars; V.style.setProperty('--dir', dir);
     $('#v-tag').textContent = w.tag; $('#v-title').textContent = w.title;
-    $('#v-cap').textContent = [`${k + 1} จาก ${w.files.length}`, f.name].filter(Boolean).join('  ');
+    $('#v-cap').textContent = [w.files.length > 1 && `${k + 1} จาก ${w.files.length}`, f.name].filter(Boolean).join('  ');
     const o = $('#v-open'), url = w.url || (f.kind === 'image' ? w.full || '' : f.open);
     o.hidden = !url; o.style.display = url ? '' : 'none'; if (url) { o.href = url; o.textContent = w.url ? 'เปิดเว็บไซต์' : 'เปิดไฟล์'; }
     el.className = 'shot-item';
