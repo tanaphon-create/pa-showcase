@@ -18,7 +18,7 @@
   addEventListener('scroll', () => requestAnimationFrame(() => requestAnimationFrame(tint)), { passive: true });
 
   // แบ่งรูปเป็นฉากละ 3 ถ้าเหลือเศษ 1 ให้สองฉากท้ายเป็นฉากละ 2
-  const keep = (t) => t.replace(/\([^)]*\)/g, (m) => m.replace(/ /g, '\u00a0'));   // วันที่ในวงเล็บไม่แยกบรรทัด
+  const keep = (t) => t.replace(/\([^)]*\)/g, (m) => m.replace(/ /g, '\u00a0')).replace(/ยาเสพติด/g, 'ยา\u2060เสพติด');   // วันที่ในวงเล็บไม่แยกบรรทัด
   const scenes = (n) => { const o = []; let a = 0; while (a < n) { const left = n - a, c = left === 4 || left === 2 ? 2 : Math.min(3, left); o.push([a, c]); a += c; } return o; };
   // คำนวณตำแหน่งแขวนรูปจากสัดส่วนรูปจริง ให้เต็มผนังโดยไม่ซ้อนกัน
   function hang(f, i) {
@@ -109,7 +109,7 @@
       tag.textContent = w.tag; name.textContent = w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
       if (isFilm) {   // ซ้าย: วันที่และชื่อกิจกรรม ขวา: รายละเอียด (มือถือมีคำบรรยายทุกรูปด้วย)
         const F = frames[c], l = document.createElement('div'), r = document.createElement('div'), de = document.createElement('p'), ul = document.createElement('ul');
-        tag.textContent = w.tag + (F.many ? ` · ภาพ ${F.a + 1}–${F.a + F.n} จาก ${w.files.length}` : ''); de.textContent = w.detail || '';
+        tag.textContent = w.tag + (F.many ? ` · ภาพ ${F.a + 1}–${F.a + F.n} จาก ${w.files.length}` : ''); de.textContent = keep(w.detail || '');
         F.files.forEach((x) => { const li = document.createElement('li'); li.textContent = keep(x.name); ul.append(li); });
         l.append(tag, name); if (w.detail) r.append(de); r.append(ul); cap.replaceChildren(l, r);
       }
