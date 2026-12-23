@@ -627,4 +627,6 @@ button.job:hover{transform:translateY(-6px)}
 .trip.flat.film .trip-stage{height:auto}.flat .room{display:contents}.flat .art{position:static}
 @media (min-width:540px) and (max-width:760px){.film .trip-stage{height:calc(100dvh - 340px)}.film .trip-cap{grid-template-columns:1fr 1fr;gap:0 28px;top:calc(100% - 254px)}}
 /* รายชื่อกิจกรรมข้างกล้อง: บรรทัดเดียว ไม่ชนของที่ลอยและปุ่มเลื่อน */
-@media (min-width:901px){.stage .panel:has(.tight){bottom:clamp(92px,13vh,120px)}.stage .tight .row>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.stage .tight small{white-space:nowrap}.stage .tight .row{grid-template-columns:1fr auto;padding:8px 0}}
+@media (min-width:901px){.stage .panel:has(.tight){bottom:clamp(92px,13vh,120px)}.stage .tight .row>span:first-child{min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.stage .tight small{white-space:nowrap}.stage .tight .row{grid-template-columns:1fr auto;padding:8px 0}}
+@media (min-width:901px){.stage .tight strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage .tight .row{align-items:center}}
+@media (min-width:901px) and (max-width:1300px){.stage .tight small{display:none}}
