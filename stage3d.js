@@ -231,16 +231,43 @@ window.PA_STAGE = async (host, themes) => {
   const path = (a) => { const z = Math.sin(a); return [Math.cos(a) * (small() ? 1.66 : 1.84), 0.3 - z * 1.55, z * 1.9]; };
   // หน้าหัวข้อ: ของชิ้นเล็กลอยอยู่ประจำที่สองข้าง ไม่บังโมเดลหลักและไม่หลบไปข้างหลัง
   const slots = [[-1.95, 1.5], [2.0, 1.42], [-2.4, 0.42], [2.42, 0.36], [-2.0, -0.62]], slotsS = [[-1.62, 1.72], [1.62, 1.68], [-1.86, 0.62], [1.86, 0.52], [-1.72, -0.5]];
-  function orbit(o, s, now, e) {
-    const list = o.ring.length ? o.ring : o.planes, big = !o.ring.length;
+  /* ท่าเข้าฉากของแต่ละหน้า: [โมเดลหลัก, ของชิ้นเล็ก] */
+  const ENTER = { books: ['drop', 'rain'], desk: ['flip', 'rise'], cap: ['toss', 'swirl'], target: ['wheel', 'burst'], trophy: ['grow', 'rain'], cert: ['swing', 'slide'], camera: ['snap', 'burst'] };
+  const c01 = (v) => Math.max(0, Math.min(1, v)), out3 = (t) => 1 - (1 - t) ** 3, back = (t) => 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2;
+  const bounce = (t) => { const n = 7.5625, d = 2.75; return t < 1 / d ? n * t * t : t < 2 / d ? n * (t -= 1.5 / d) * t + 0.75 : t < 2.5 / d ? n * (t -= 2.25 / d) * t + 0.9375 : n * (t -= 2.625 / d) * t + 0.984375; };
+  // ms = เวลาตั้งแต่เริ่มเข้าฉาก ของชิ้นเล็กทยอยเข้าทีละชิ้น แล้วผลัดกันกระโดดหมุนระหว่างที่ดูอยู่
+  function orbit(o, s, now, e, ms = 1e9) {
+    const list = o.ring.length ? o.ring : o.planes, big = !o.ring.length, L = list.length;
     list.forEach((b, i) => {
-      const u = b.userData, k = Math.min(1, (now - (u.pop ?? -1e9)) / 450);
-      b.position.set(...(big ? [...(small() ? slotsS : slots)[i], 0] : path(o.ph + i / list.length * Math.PI * 2 - (1 - e) * 1.8)));
-      const far = 1 + (1 - e) * (big ? 1.1 : 0.7); b.position.x *= far; b.position.y = 0.3 + (b.position.y - 0.3) * far; b.position.y += Math.sin(s * 0.9 + i * 2) * (big ? 0.07 : 0.035);
+      const u = b.userData, k = Math.min(1, (now - (u.pop ?? -1e9)) / 450), q = c01((ms - i * (big ? 120 : 70)) / 850), f = back(q);
+      let [x, y, z] = big ? [...(small() ? slotsS : slots)[i], 0] : path(o.ph + i / L * Math.PI * 2 - (1 - e) * 1.8);
+      if (big) {
+        const way = o.enter?.[1], g = 1 - f;
+        if (way === 'rain') y += g * 4;
+        else if (way === 'rise') y -= g * 4;
+        else if (way === 'slide') x *= 1 + g * 1.5;
+        else if (way === 'burst') { x *= f; y = -0.2 + (y + 0.2) * f; z = g * 0.9; }
+        else { const a = g * 2.6, w = 1 + (1 - q) * 0.8, X = x; x = (X * Math.cos(a) - y * Math.sin(a)) * w; y = (X * Math.sin(a) + y * Math.cos(a)) * w; }
+      } else { const far = 1 + (1 - e) * 0.7; x *= far; y = 0.3 + (y - 0.3) * far; }
+      const beat = s / 1.5, hop = ms > 3000 && Math.floor(beat) % L === i ? c01((beat % 1) / 0.6) : 0;
+      b.position.set(x, y + Math.sin(s * 0.9 + i * 2) * (big ? 0.07 : 0.035) + Math.sin(hop * Math.PI) * (big ? 0.2 : 0.09), z);
       u.hov = (u.hov || 0) + ((b === hot ? 1 : 0) - (u.hov || 0)) * 0.15;
-      b.scale.setScalar(Math.max(0.001, Math.min(1, e * 1.6) * (1 + u.hov * 0.22 - Math.sin(k * Math.PI) * 0.12)));
-      b.rotation.set(0.06, Math.sin(s * 0.55 + i * 1.7) * 0.32, 0);
+      b.scale.setScalar(Math.max(0.001, (big ? Math.min(1, q * 3) : Math.max(0, f)) * (1 + u.hov * 0.22 - Math.sin(k * Math.PI) * 0.12)));
+      b.rotation.set(0.06, Math.sin(s * 0.55 + i * 1.7) * 0.32 + (big ? (1 - out3(q)) * Math.PI * 2 : 0) + hop * hop * (3 - 2 * hop) * Math.PI * 2, big ? (1 - f) * (i % 2 ? 0.7 : -0.7) : 0);
     });
+  }
+  // โมเดลหลักมีท่าเข้าของตัวเอง จบแล้วกลับมายืนบนแท่นพอดี
+  function pose(o, m, way) {
+    const t = o.turn, a = out3(m), b = back(m), arc = Math.sin(m * Math.PI), wob = (1 - m) ** 1.5; let sc = 1, sq = 0;
+    t.rotation.x = 0;
+    if (way === 'drop') { t.position.y += 3.4 * (1 - bounce(m)); sq = Math.exp(-(((m - 0.4) / 0.07) ** 2)) * 0.12; }
+    else if (way === 'flip') { t.rotation.z = (1 - a) * dir * -Math.PI * 2; t.position.y += arc * 1.1; }
+    else if (way === 'toss') { t.rotation.x = (1 - a) * -Math.PI * 2; t.position.y += arc * 0.95; }
+    else if (way === 'wheel') { t.rotation.z = (1 - a) * dir * -Math.PI * 3; sc = Math.max(0.05, b); }
+    else if (way === 'grow') { t.rotation.y += (1 - a) * Math.PI * 3; sc = Math.max(0.05, b); t.position.y -= (1 - sc) * 1.4; }
+    else if (way === 'swing') { t.rotation.y += (1 - a) * Math.PI * 1.5; t.rotation.z = Math.sin(m * 12) * wob * 0.35; }
+    else if (way === 'snap') { sc = Math.max(0.05, b); t.position.y += arc * 0.5; t.rotation.z = Math.sin(m * 15) * wob * 0.3; sq = Math.exp(-(((m - 0.8) / 0.05) ** 2)) * 0.07; }
+    t.position.y -= sq * 1.4; t.scale.set(sc * (1 + sq), sc * (1 - sq), sc * (1 + sq));
   }
   // จัดของให้กึ่งกลางและใหญ่เท่ากันทุกชิ้น ไม่ว่าโมเดลเดิมจะขนาดเท่าไร
   function unit(o, size, ry = 0) {
@@ -259,7 +286,7 @@ window.PA_STAGE = async (host, themes) => {
     const turn = group(body), fl = n === 'teacher' ? [] : BITS[n].map((k) => { const b = unit(bits[k](), 0.66); b.traverse((o) => { o.castShadow = false; }); return b; });
     const root = group(turn, podium, sh, ...fl); root.visible = false; scene.add(root);
     const ring = body.userData.ring || []; if (ring.length) { root.add(...ring); fl.splice(0).forEach((f) => root.remove(f)); }
-    objs[n] = { podium, sh, acc: th.acc, root, turn, fl: [...fl, ...ring], planes: fl, ring, ph: 0.4, sway: body.userData.sway ?? 1, ry, body };
+    objs[n] = { enter: ENTER[n], podium, sh, acc: th.acc, root, turn, fl: [...fl, ...ring], planes: fl, ring, ph: 0.4, sway: body.userData.sway ?? 1, ry, body };
     orbit(objs[n], 0, 0, 1);
   }
   await Promise.race([Promise.all(Object.values(objs).map((o) => o.body.userData.ready)), new Promise((r) => setTimeout(r, 3000))]);
@@ -288,8 +315,9 @@ window.PA_STAGE = async (host, themes) => {
   /* ---------- การเคลื่อนไหว ---------- */
   let curN = null, outN = null, t0 = -1e9, dir = 1, dragX = 0, from = 0, last = 0, seen = true;
   const outE = (t) => t * t * t, inE = (t) => { const c = 1.35; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
-  let rush = 1;
+  let rush = 1, slack = 0;
   function frame(now, once) {
+    if (slack > 0 && now - last > 120 && now > t0) { const w = Math.min(slack, now - Math.max(last, t0)); slack -= w; t0 += w; }   // เครื่องสะดุดตอนเปิดหน้า: เลื่อนเวลาออกไป (ไม่เกิน 1.5 วินาที) ท่าเข้าฉากจะได้ไม่ถูกข้าม
     const dt = Math.min(60, Math.max(0, now - last)) / 1000; last = now; const s = now / 1000, k = Math.min(1, (now - t0) / 850), off = half + 2.6;
     if (outN && outN !== curN) {
       const o = objs[outN], p = Math.min(1, k / 0.45);
@@ -301,8 +329,8 @@ window.PA_STAGE = async (host, themes) => {
       o.turn.rotation.y = o.ry + (dir * (1 - e) * 2 + dragX * 1.8) * o.sway + (calm ? 0 : Math.sin(s * 0.55) * 0.2 * (o.sway ? 1 : 0));
       o.turn.rotation.z = 0; o.turn.position.y = calm || !o.sway ? 0 : Math.sin(s * 1.1) * 0.035;
       if (!calm) {
-        const g = Math.max(0, Math.min(1, (now - t0 - 320) / 950)), grow = 1 - (1 - g) ** 3;
-        rush += ((hot ? 0.12 : 1) - rush) * 0.06; o.ph += dt * 0.26 * rush; orbit(o, s, now, grow);
+        const grow = out3(c01((now - t0 - 320) / 950)); if (o.enter) pose(o, c01((now - t0 - 240) / 1250), o.enter[0]);
+        rush += ((hot ? 0.12 : 1) - rush) * 0.06; o.ph += dt * 0.26 * rush; orbit(o, s, now, grow, now - t0 - 420);
         o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; });
       }
       if (!holding) dragX *= 0.85;
@@ -347,7 +375,7 @@ window.PA_STAGE = async (host, themes) => {
     const g = u.g; g.clearRect(0, 0, px, px);
     if (!el.dataset.pod && !('once' in el.dataset)) { g.save(); g.translate(px / 2, px * 0.93); g.scale(1 - bob * 0.09, 0.13); const k = g.createRadialGradient(0, 0, 0, 0, 0, px * 0.33); k.addColorStop(0, `rgba(0,0,0,${0.3 - bob * 0.05})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-px / 2, -px / 2, px, px); g.restore(); }
     g.drawImage(F.R.domElement, 0, F.max - px, px, px, 0, 0, px, px);
-    if (!u.ok) { u.ok = true; el.classList.add('on'); }
+    if (!u.ok) { u.ok = true; if (pod && !calm) u.sp = 1; el.classList.add('on'); }
   }
   function f3tick(now) {
     if (!F.live.size || document.querySelector('dialog[open]')) { F.on = false; return; }
@@ -389,7 +417,7 @@ window.PA_STAGE = async (host, themes) => {
       holding = false;
       if (outN && outN !== n) objs[outN].root.visible = false;
       if (curN === n) return;
-      from = curN ? objs[curN].root.position.x : 0; outN = curN; curN = n; dir = d || 1; dragX = 0; t0 = performance.now();
+      from = curN ? objs[curN].root.position.x : 0; outN = curN; curN = n; dir = d || 1; dragX = 0; t0 = performance.now(); slack = 1500;
       const o = objs[n]; glow.color.set(o.acc); o.root.visible = true; o.root.position.x = dir * (half + 3); hot = null; tip.classList.remove('on');
     },
     hover(x, y) {                                               // ชี้แล้วของขยาย วงช้าลง และขึ้นชื่อหัวข้อ

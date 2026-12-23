@@ -15,7 +15,7 @@
     challenge: { bg: '#f58a12', bg2: '#ffb947', ink: '#331200', acc: '#7d2300', on: '#fff3e0', word: '#ffd98f', paper: '#fff1da', deep: '#5a2100', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
     gallery:   { bg: '#100e0a', bg2: '#4a3c22', ink: '#f8ecd0', acc: '#e9bd4f', on: '#1d1503', word: '#5f4b22', paper: '#f6eedb', deep: '#241b0a', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
     certs:     { bg: '#0d5c63', bg2: '#1f9aa0', ink: '#f1fffb', acc: '#ffd45e', on: '#06363b', word: '#2fb1b3', paper: '#e6f6f4', deep: '#073f45', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
-    acts:      { bg: '#d8457a', bg2: '#ff8fb0', ink: '#ffffff', acc: '#fff0a3', on: '#5c0f30', word: '#ffb3c9', paper: '#ffeef3', deep: '#5c0f30', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
+    acts:      { bg: '#f2d0d3', bg2: '#fdeeea', ink: '#4f1a2c', acc: '#b23a5c', on: '#ffffff', word: '#ffffff', paper: '#fdf5f4', deep: '#4f1a2c', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
   };
   /* 15 ตัวชี้วัดตามข้อตกลง PA: [ชื่อย่อในเมนู, ขอบข่ายงาน (ใช้กับปีเก่าหรือเมื่อชีตยังว่าง), เป้าหมายกับผู้เรียนในข้อตกลง PA ปีงบ 2570] */
   const SCOPE = {
@@ -160,7 +160,7 @@
   const ofDom = (id) => works.filter((w) => w.dom === id);
   function panel(s) {
     if (s.id === 'certs') return `<ul>${cyears().map((y) => { const L = CERTS.filter((c) => c.y === y); return `<li><button class="row go" data-to="cy-${y}"><span><strong>พ.ศ. ${y}</strong><small>${Object.keys(CK).map((k) => [L.filter((c) => c.k === k).length, CK[k][0]]).filter((x) => x[0]).map(([n, l]) => `${l} ${n}`).join(' · ')}</small></span>${cnt(L.length)}</button></li>`; }).join('')}</ul>`;
-    if (s.id === 'acts') return `<ul>${ACTS.slice(0, 6).map((a, i) => `<li><button class="row go" data-to="act-${i}"><span><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small></span>${cnt(a.shots.length)}</button></li>`).join('')}</ul>`;
+    if (s.id === 'acts') return `<ul class="tight">${ACTS.slice(0, 6).map((a, i) => `<li><button class="row go" data-to="act-${i}"><span><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small></span>${cnt(a.shots.length)}</button></li>`).join('')}</ul>`;
     const mine = inds.filter((x) => x.dom === s.id);
     if (mine.length) {
       const ok = mine.filter((x) => worksOf(x.code).length).length;
@@ -267,7 +267,7 @@
     document.querySelectorAll('.thumb').forEach((b, k) => b.setAttribute('aria-current', k === cur));
     document.querySelectorAll('#menu a').forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (dir) { term = 0; scrollTo({ top: 0, behavior: 'instant' }); try { history.replaceState(null, '', `#${s.id}`); } catch { /* เปิดจากไฟล์ในเครื่อง */ } }
-    document.documentElement.style.setProperty('--sc', { d3: t.acc, gallery: '#a8741a', acts: '#c22f66', challenge: '#d26400' }[s.id] || t.bg);   // สีฉากลายน้ำ
+    document.documentElement.style.setProperty('--sc', { d3: t.acc, gallery: '#a8741a', acts: '#b23a5c', challenge: '#d26400' }[s.id] || t.bg);   // สีฉากลายน้ำ
     document.body.classList.toggle('ever', !!EVER[s.id]);
     lower();
     stage3d?.show(t.obj, dir);
