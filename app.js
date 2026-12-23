@@ -94,7 +94,7 @@
   const shotsN = () => ACTS.reduce((n, a) => n + a.shots.length, 0);
   let ckind = '';                                               // ประเภทเกียรติบัตรที่กำลังกรองอยู่
   const certWorks = () => CERTS.filter((c) => !ckind || c.k === ckind).map((c) => ({ i: c.i, vars: vars(THEMES.certs), tag: `${CK[c.k][1]} · ${c.d}`, title: [c.l, c.t].filter(Boolean).join(' '), files: [{ kind: 'image', name: c.o, thumb: `img/cert/${c.id}-s.webp`, src: `img/cert/${c.id}.webp` }] }));
-  const actWorks = () => ACTS.map((a, i) => ({ i, vars: vars(THEMES.acts), tag: a.date, title: a.title, files: a.shots.map(([f, cap]) => ({ kind: 'image', name: cap, thumb: `img/act/${f}-s.webp`, src: `img/act/${f}.webp` })) }));
+  const actWorks = () => ACTS.map((a, i) => ({ i, vars: vars(THEMES.acts), tag: a.date, title: a.title, detail: a.text, files: a.shots.map(([f, cap]) => ({ kind: 'image', name: cap, thumb: `img/act/${f}-s.webp`, src: `img/act/${f}.webp` })) }));
   let D, secs, inds, all, works, Y, NOW, years, cur = 0, term = 0, stage3d = null;
 
   function model(d) {

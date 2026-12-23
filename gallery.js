@@ -26,7 +26,7 @@
     const use = (real.length < 3 ? [...real, ...web] : real).slice(0, TRIP_MAX);
     const box = $('#trip-stage'); box.innerHTML = ''; cap.innerHTML = ''; seat = -1; frames = [];
     trip.hidden = use.length < 2; if (use.length < 2) return;
-    trip.classList.toggle('flat', calm);
+    trip.classList.toggle('flat', calm); trip.classList.toggle('film', isFilm);
     trip.style.height = calm ? '' : `${100 + (use.length - 1) * 70}vh`;
     frames = use.map((x, i) => {
       const b = document.createElement('button'), im = pic(x.f.thumb);
@@ -58,7 +58,12 @@
     if (c !== seat) {
       seat = c; const w = frames[c].w, H2 = trip.style.height; trip.style.cssText = `${w.vars};height:${H2}`;
       const tag = document.createElement('p'), name = document.createElement('h2'), num = document.createElement('span');
-      tag.textContent = isFilm ? `${w.title} · ${w.tag}` : w.tag; name.textContent = isFilm ? frames[c].f.name : w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
+      tag.textContent = w.tag; name.textContent = w.title; num.textContent = `${c + 1} จาก ${frames.length}`; cap.replaceChildren(tag, name, num);
+      if (isFilm) {   // ซ้าย: วันที่และชื่อกิจกรรม ขวา: คำบรรยายภาพและรายละเอียด
+        const l = document.createElement('div'), r = document.createElement('div'), say = document.createElement('p'), de = document.createElement('p');
+        tag.textContent = `${w.tag} · ภาพ ${c + 1} จาก ${frames.length}`; say.className = 'shot-say'; say.textContent = frames[c].f.name; de.textContent = w.detail || '';
+        l.append(tag, name); r.append(say); if (w.detail) r.append(de); cap.replaceChildren(l, r);
+      }
     }
   }
   const ask = () => { if (!busy) { busy = true; requestAnimationFrame(fly); } };
@@ -153,6 +158,7 @@
     V.style.cssText = w.vars; V.style.setProperty('--dir', dir);
     $('#v-tag').textContent = w.tag; $('#v-title').textContent = w.title;
     $('#v-cap').textContent = [w.files.length > 1 && `${k + 1} จาก ${w.files.length}`, f.name].filter(Boolean).join('  ');
+    $('#v-de').textContent = w.detail || ''; $('#v-de').hidden = !w.detail;
     const o = $('#v-open'), url = w.url || (f.kind === 'image' ? w.full || '' : f.open);
     o.hidden = !url; o.style.display = url ? '' : 'none'; if (url) { o.href = url; o.textContent = w.url ? 'เปิดเว็บไซต์' : 'เปิดไฟล์'; }
     el.className = 'shot-item';
