@@ -597,3 +597,6 @@ button.job:hover{transform:translateY(-6px)}
 @media (max-width:640px){.cfs{grid-template-columns:1fr 1fr;gap:26px 14px}.cf .fr img{border-width:3px}.cf .fr{margin-bottom:8px}.cf strong{font-size:16px}.cf em{font-size:15px;padding:0 9px}.cf .by,.cf time{font-size:15px}.kind-h{font-size:18px}}
 @media (max-width:900px){.thumbs{gap:4px}.thumb{width:min(40px,calc((100vw - 150px)/8.6));height:auto;aspect-ratio:1}.thumb[aria-current=true]{margin:0 2px}}
 @media (min-width:901px) and (max-width:1500px){.nav nav{gap:clamp(8px,1.2vw,18px)}.nav nav a{font-size:15px}}
+
+/* คำบรรยายและชื่อในตัวดูภาพ แสดงได้ถึง 3 บรรทัดบนจอแคบ */
+@media (max-width:760px){.v-bot p,.v-top h2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance}.v-bot p{padding:0 60px;line-height:1.6}}
