@@ -697,3 +697,6 @@ button.job:hover{transform:translateY(-6px)}
 .kind{scroll-margin-top:140px}
 .ever .yearbar{display:none}
 @media (min-width:901px){.inst dl{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px}}
+.months~.act{scroll-margin-top:148px}
+.months .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}.months .seg button{flex:none;white-space:nowrap}
+@media (max-width:900px){.months .seg button{padding:6px 14px}}

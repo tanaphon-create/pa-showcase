@@ -44,6 +44,7 @@
   }
   const rehang = () => { if (isFilm && !calm) frames.forEach(hang); };
 
+  const NIL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // ยังไม่โหลดรูปของฉากที่อยู่ไกล
   window.PA_TRIP = (works, film) => {
     isFilm = !!film;
     const all = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'image'));
@@ -60,9 +61,9 @@
       const room = document.createElement('div'); room.className = 'room'; box.append(room);
       const f = { ...x, b: room, side: i % 2 ? 1 : -1, sharp: false };
       f.arts = x.files.map((file, j) => {
-        const b = document.createElement('button'), im = pic(file.thumb), a = { f: file, b, im, r: 1.5 };
+        const b = document.createElement('button'), im = pic(calm || i < 3 ? file.thumb : NIL), a = { f: file, b, im, r: 1.5 };
         b.className = 'art'; b.append(im); b.setAttribute('aria-label', `เปิดรูป ${file.name}`);
-        im.addEventListener('load', () => { const n = im.naturalWidth / im.naturalHeight; if (n && Math.abs(n - a.r) > 0.01) { a.r = n; b.style.setProperty('--r', n); if (!calm) hang(f, i); } });
+        im.addEventListener('load', () => { const n = im.naturalWidth / im.naturalHeight; if (n && !im.src.startsWith('data:') && Math.abs(n - a.r) > 0.01) { a.r = n; b.style.setProperty('--r', n); if (!calm) hang(f, i); } });
         b.onclick = () => window.PA_VIEW.open(works, x.w, x.w.top[j]);
         b.onfocus = () => { if (!calm && b.matches(':focus-visible')) scrollTo({ top: trip.offsetTop + i * innerHeight * 0.7, behavior: 'instant' }); };
         room.append(b); return a;
@@ -89,6 +90,7 @@
     frames.forEach((f, i) => {
       const d = i - t, near = Math.max(0, d), gone = f.arts ? d < -0.52 || d > 1.3 : d < -0.62 || d > 4;
       f.b.style.visibility = gone ? 'hidden' : '';
+      if (f.arts && Math.abs(d) < 3.2 && !f.lo) { f.lo = true; f.arts.forEach((a) => { if (a.im.src.startsWith('data:')) a.im.src = a.f.thumb; }); }
       if (gone && !(f.arts && d > 0 && d < 1.6)) return;
       f.b.style.transform = `translate3d(${f.side * (d > 0 ? Math.min(1, d) * 46 : d * -70)}vw,${d > 0 ? -Math.min(1, d) * 6 : 0}vh,${-d * 900}px) rotateY(${-f.side * Math.min(1, Math.abs(d)) * 28}deg)`;
       f.b.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.7) : Math.max(0, 1 - near * 0.24);
@@ -99,7 +101,7 @@
         f.b.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.9) : 1 - near * 0.3;
         f.arts.forEach((a, k) => { a.b.style.transform = `translate3d(0,${Math.min(1, Math.abs(d)) * k * 7}vh,${-Math.min(1, Math.abs(d)) * k * 120}px)`; });
       }
-      if (d < 1.6 && !f.sharp) { f.sharp = true; (f.arts || [f]).forEach((a) => { const hi = pic(a.f.src); hi.decode().then(() => { a.im.src = hi.src; }).catch(() => {}); }); }   // โหลดภาพคมเมื่อใกล้ถึง
+      if (d < 1.6 && d > -1.6 && !f.sharp) { f.sharp = true; (f.arts || [f]).forEach((a) => { const hi = pic(a.f.src); hi.decode().then(() => { a.im.src = hi.src; }).catch(() => {}); }); }   // โหลดภาพคมเมื่อใกล้ถึง
     });
     const c = Math.round(t);
     if (c !== seat) {
