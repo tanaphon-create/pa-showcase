@@ -101,7 +101,7 @@
     (dr.works || []).forEach((w) => all.push({ ...w, code: w.code === '4.1' ? '' : w.code, url: href(w.url), dom: w.code === '4.1' ? 'challenge' : w.code ? `d${w.code[0]}` : 'gallery', files: w.files.map((f) => (f.id && !f.kind ? driveFile(f.id, f.mime, f.name) : f)) }));
     NOW = String(dr.current || schoolYear);
     all.forEach((w) => { w.year = String(w.year || NOW); w.term = +w.term || 0; w.tag = [w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัลที่ได้รับ', w.term && `เทอม ${w.term}`].filter(Boolean).join(' · '); w.vars = vars(theme(w.dom)); });
-    all.sort((a, b) => b.term - a.term);                       // เทอมล่าสุดขึ้นก่อน
+    all.sort((a, b) => String(a.code || '9').localeCompare(String(b.code || '9'), 'en', { numeric: true }) || (a.term || 9) - (b.term || 9) || String(a.title).localeCompare(String(b.title), 'th', { numeric: true }));   // ตามตัวชี้วัด แล้วเทอม 1 ก่อนเทอม 2 (งานทั้งปีไว้ท้าย)
     years = [...new Set([NOW, ...all.map((w) => w.year)])].sort().reverse();
     const ask = new URLSearchParams(location.search).get('year');
     pick(years.includes(ask) ? ask : NOW);
@@ -255,7 +255,7 @@
     $('#stage').style.setProperty('--sc', still ? 0 : Math.min(1, scrollY / innerHeight).toFixed(3));   // เวทีค่อย ๆ เลื่อนออกตามการเลื่อน
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
-  const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.grp,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.grp,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.topic,.end>*,.mega,.foot-row>p';
   /* แถบตัวชี้วัด: เน้นข้อที่กำลังอ่านอยู่ */
   let onInd = null, tick = 0;
   const follow = () => {
@@ -342,7 +342,7 @@
     $('#works-3').innerHTML = PA_SCENE(s.id);
     const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
     $('#present').hidden = !own.some((w) => w.files.length);
-    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(s.id === 'gallery' ? own : []); reveal();
+    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own, inds.filter((x) => x.dom === s.id).map((x) => ({ code: x.code, name: SCOPE[x.code]?.[0] || x.name, c: IND_C[x.code] })), short(s)); reveal();
   }
   // ผลจริงขึ้นก่อน ถ้ายังไม่มีให้บอกตรง ๆ ว่าเป็นเป้าหมาย
   function outcome(x) {

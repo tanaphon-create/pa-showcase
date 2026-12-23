@@ -113,30 +113,34 @@
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   host.addEventListener('focusin', (e) => { const t = tiles.find((k) => k.b === e.target); if (t && e.target.matches(':focus-visible')) { ang = -t.a; host.scrollLeft = 0; draw(); } });
 
-  /* ---------- ชั้นวางเอกสาร ---------- */
-  window.PA_SHELF = (works) => {
-    const docs = works.flatMap((w) => w.files.map((f, k) => ({ w, f, k })).filter((x) => x.f.kind === 'doc'));
+  /* ---------- สารบัญเอกสาร: หนึ่งแถวต่อหนึ่งหัวข้องาน แยกช่องเทอม 1 แล้วเทอม 2 ---------- */
+  window.PA_SHELF = (works, topics, title) => {
+    const docs = works.flatMap((w) => w.files.filter((f) => f.kind === 'doc').map((f) => ({ w, f })));
     const box = $('#shelves'); box.innerHTML = '';
     $('#docs').hidden = !docs.length; if (!docs.length) return;
-    $('#docs-n').textContent = `ปีการศึกษา ${docs[0].w.year} มี ${docs.length} ฉบับ กดที่ปกเพื่ออ่าน`;
-    // เปิดจากชั้นนี้ เลื่อนซ้ายขวาจะไปเอกสารฉบับถัดไป ไม่ปนกับรูป
+    $('#docs-n').textContent = `ปีการศึกษา ${docs[0].w.year} มี ${docs.length} ฉบับ เรียงตามหัวข้องานและเทอม`;
+    // เปิดจากตรงนี้ เลื่อนซ้ายขวาจะไปเอกสารฉบับถัดไป ไม่ปนกับรูป
     const only = works.map((w) => ({ ...w, files: w.files.filter((f) => f.kind === 'doc') })).filter((w) => w.files.length);
-    const shelf = (label, list) => {                                     // หนึ่งชั้นต่อหนึ่งเทอม
-      box.insertAdjacentHTML('beforeend', `<h3 class="term">${label}<span>${list.length} ฉบับ</span></h3>`);
-      const row = document.createElement('div'); row.className = 'shelf'; box.append(row);
-      if (!list.length) row.innerHTML = '<p>ยังไม่มีเอกสารในเทอมนี้</p>';
-      list.forEach((x) => row.append(book(x)));
-    };
+    const make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
     const book = ({ w, f }) => {
-      const b = document.createElement('button'), page = document.createElement('span'), name = document.createElement('strong'), tag = document.createElement('small');
-      b.className = 'bk'; page.className = 'page'; page.append(pic(f.thumb));
-      name.textContent = (f.name || w.title).replace(/\.[a-z0-9]{2,5}$/i, ''); tag.textContent = w.code ? `ตัวชี้วัด ${w.code}` : w.dom === 'challenge' ? 'ประเด็นท้าทาย' : 'รางวัล';
-      b.append(page, name, tag);
-      b.onclick = () => { const o = only.find((x) => x.i === w.i); window.PA_VIEW.open(only, o, o.files.indexOf(f)); };
+      const b = make('button', 'bk'), page = make('span', 'page'), o = only.find((x) => x.i === w.i);
+      page.append(pic(f.thumb));
+      b.append(page, make('strong', '', o.files.length > 1 && f.name ? f.name.replace(/\.[a-z0-9]{2,5}$/i, '') : w.title));
+      b.onclick = () => window.PA_VIEW.open(only, o, o.files.indexOf(f));
       return b;
     };
-    [1, 2].forEach((t) => shelf(`เทอม ${t}`, docs.filter((x) => x.w.term === t)));
-    const whole = docs.filter((x) => !x.w.term); if (whole.length) shelf('ใช้ทั้งปี', whole);
+    const row = (t, list) => {
+      if (!list.length) return;
+      const el = make('section', 'topic'), h = make('h3'), cols = make('div', 'terms2');
+      el.style.setProperty('--c', t.c || 'var(--deep)');
+      if (t.code) h.append(make('b', '', t.code)); h.append(make('span', '', t.name), make('small', '', `${list.length} ฉบับ`));
+      const col = (label, l, c = '') => { const d = make('div', c); d.append(make('h4', '', label), ...(l.length ? l.map(book) : [make('p', '', 'ยังไม่มีเอกสาร')])); cols.append(d); };
+      [1, 2].forEach((n) => { const l = list.filter((x) => x.w.term === n); col(`เทอม ${n}`, l, l.length ? '' : 'nil'); });
+      const whole = list.filter((x) => !x.w.term); if (whole.length) col('ใช้ทั้งปี', whole, 'whole');
+      el.append(h, cols); box.append(el);
+    };
+    topics.forEach((t) => row(t, docs.filter((x) => x.w.code === t.code)));
+    row({ name: topics.length ? 'อื่น ๆ' : title }, docs.filter((x) => !topics.some((t) => t.code === x.w.code)));
   };
 
   /* ---------- ตัวเปิดดูเต็มจอ ---------- */
