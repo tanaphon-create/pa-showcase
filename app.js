@@ -33,6 +33,7 @@
     '3.2': ["แลกเปลี่ยนเรียนรู้ (PLC)", "แลกเปลี่ยนเรียนรู้กับเพื่อนครู ร่วมกันวิเคราะห์ปัญหา ออกแบบวิธีแก้ และสะท้อนผล", "ผู้เรียนร้อยละ 80 ที่มีปัญหาการเรียนหรือการมีส่วนร่วมได้รับการแก้ไข"],
     '3.3': ["นำความรู้ไปใช้", "นำสิ่งที่ได้จากการอบรมและ PLC มาใช้จริงในห้องเรียน แล้วติดตามผลที่เกิดกับผู้เรียน", "ผู้เรียนร้อยละ 80 มีผลการเรียนรู้สูงขึ้นจากเดิม"],
   };
+  const IND_C = { '1.1': '#1f5fd0', '1.2': '#c2431a', '1.3': '#15784a', '1.4': '#7a3cc4', '1.5': '#c02c68', '1.6': '#0a7282', '1.7': '#946000', '1.8': '#b3282d', '2.1': '#1f5fd0', '2.2': '#c02c68', '2.3': '#946000', '2.4': '#15784a', '3.1': '#7a3cc4', '3.2': '#0a7282', '3.3': '#c2431a' };
   const ORDER = Object.keys(THEMES);
   const themeOf = (id, i = 0) => THEMES[id] || THEMES[ORDER[i % ORDER.length]];
   const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word};--paper:${t.paper};--deep:${t.deep}`;
@@ -255,6 +256,16 @@
   }, { passive: true });
   /* เลื่อนเข้าเมื่อถึงจอ เลื่อนออกเมื่อพ้นจอ ทั้งขาขึ้นและขาลง */
   const SHOW = '.part>h2,.inst,.edu li,#tt,.lede,.pane,.more-h,.grp,.jobs li,.works-top,.ind>header,.ind>.none,#grid>.none,.card,.say,.facts h2,.facts .prog,.facts li,.wall h2,.docs-top,.bk,.end>*,.mega,.foot-row>p';
+  /* แถบตัวชี้วัด: เน้นข้อที่กำลังอ่านอยู่ */
+  let onInd = null, tick = 0;
+  const follow = () => {
+    tick = 0; const bar = $('.jump'); if (!bar) return;
+    let c = ''; document.querySelectorAll('.ind').forEach((e) => { if (e.getBoundingClientRect().top < 220) c = e.id.slice(4); });
+    const b = c && bar.querySelector(`[data-ind="${c}"]`); if (b === onInd && (!b || b.isConnected)) return;
+    bar.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); onInd = b;
+    if (b) { b.classList.add('on'); bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); }
+  };
+  addEventListener('scroll', () => { tick ||= requestAnimationFrame(follow); }, { passive: true });
   const eye = still ? null : new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on, boundingClientRect: b }) => {
     t.classList.toggle('off', !on); t.style.setProperty('--y', b.top > innerHeight / 2 ? 1 : -1);
   }), { rootMargin: '-7% 0px 0px 0px' });
@@ -317,7 +328,8 @@
   const card = (w) => {
     const t = theme(w.dom), th = stage3d?.thumbs[t.obj], n = counts(w);
     const pile = w.files.slice(0, 3).reverse().map((f, k, a) => `<span class="sheet ${f.kind}" style="--k:${a.length - 1 - k}">${imgTag(f.thumb, '')}</span>`).join('');
-    return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic">${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx"><span class="tag">${w.term ? `เทอม ${w.term}` : esc(w.tag)}${n ? `<span class="n">${n}</span>` : ''}</span><strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}</span></button>`;
+    const go = w.files.length ? `เปิดดู${n ? ` ${n}` : ''}` : 'ดูรายละเอียด';
+    return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic ${w.files[0]?.kind || ''}">${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx">${w.term || w.tag ? `<span class="tag">${w.term ? `เทอม ${w.term}` : esc(w.tag)}</span>` : ''}<strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}<span class="go">${go}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`;
   };
   const none = (t) => `<p class="none">${waiting ? 'กำลังโหลดผลงาน' : t}</p>`;
   /* ส่วนล่างของหน้า: มีเฉพาะเนื้อหาของหัวข้อที่เลือกอยู่ ไม่ปนหัวข้ออื่น */
@@ -330,22 +342,25 @@
     $('#works-3').innerHTML = PA_SCENE(s.id);
     const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
     $('#present').hidden = !own.some((w) => w.files.length);
-    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(own); reveal();
+    grid(); PA_TRIP(own); PA_WALL(own); PA_SHELF(s.id === 'gallery' ? own : []); reveal();
   }
   // ผลจริงขึ้นก่อน ถ้ายังไม่มีให้บอกตรง ๆ ว่าเป็นเป้าหมาย
   function outcome(x) {
     if (Y !== NOW) return '';
     const done = !isTodo(x.result), t = done ? x.result : NOW === '2569' && SCOPE[x.code]?.[2];
-    return t ? `<p class="out ${done ? 'done' : ''}"><strong>${done ? 'ผลที่เกิดกับผู้เรียน' : 'เป้าหมายกับผู้เรียน'}</strong>${esc(t)}</p>` : '';
+    const pc = t && /ร้อยละ\s*(\d+)/.exec(t), up = t && /จาก ([\d.]+) เป็น ([\d.]+)/.exec(t);
+    return t ? `<div class="out ${done ? 'done' : ''}">${up ? `<b class="up"><small>${up[1]}</small>${up[2]}</b>` : pc ? `<b>${pc[1]}%</b>` : ''}<p><strong>${done ? 'ผลที่เกิดกับผู้เรียน' : 'เป้าหมายกับผู้เรียน'}</strong>${esc(t)}</p></div>` : '';
   }
   function grid() {
     const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
     $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
     $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
-    const block = (x, l) => `<section class="ind" id="ind-${esc(x.code)}"><header><b>${esc(x.code)}</b>${f3(IND3[x.code])}<div><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p>${outcome(x)}${l.length ? `<p class="sum">${l.length} ผลงาน${tally(l) ? ` · ${tally(l)}` : ''}</p>` : ''}</div></header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
+    const hue = (x) => `--c:${IND_C[x.code] || '#33507a'}`, had = (x) => list.filter((w) => w.code === x.code);
+    const block = (x, l) => `<section class="ind ${l.length ? '' : 'nil'}" id="ind-${esc(x.code)}" style="${hue(x)}"><header><b class="no">${esc(x.code)}</b><div class="hd"><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p></div>${outcome(x)}${f3(IND3[x.code])}</header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
+    const jump = () => `<nav class="jump" aria-label="ไปยังตัวชี้วัด">${xs.map((x) => { const n = had(x).length; return `<button data-ind="${esc(x.code)}" style="${hue(x)}" class="${n ? '' : 'nil'}"><b>${esc(x.code)}</b>${esc(SCOPE[x.code]?.[0] || x.name)}${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}</nav>`;
     if (xs.length) {
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
-      $('#grid').innerHTML = xs.map((x) => block(x, list.filter((w) => w.code === x.code))).join('') + (rest.length ? cards(rest) : '');
+      $('#grid').innerHTML = jump() + xs.map((x) => block(x, had(x))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
       $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? cards(list) : '');
     } else $('#grid').innerHTML = list.length ? cards(list) : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);

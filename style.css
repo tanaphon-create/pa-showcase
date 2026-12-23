@@ -471,3 +471,52 @@ button.job:hover{transform:translateY(-6px)}
   .jobs{grid-template-columns:1fr;gap:12px}.job{flex-direction:row}.ic{flex:none;width:116px;height:auto;min-height:132px}
   .ic::before{width:92px}.ic .f3{width:104px;left:6px;top:calc(50% - 44px)}.ic b{left:8px;top:8px;font-size:14px;padding:1px 10px}.jt{padding:12px 14px}
 }
+
+/* ---------- ตัวชี้วัดและการ์ดผลงาน: หัวสีประจำข้อ + การ์ดขาวเห็นปกเต็ม ---------- */
+.jump{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1) 16px;padding:10px var(--pad);background:var(--paper)}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 6px;border-radius:99px;background:#fff;color:#20283a;font:500 16px var(--head);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 28%,#fff);transition:background .25s,color .25s}
+.jump b{padding:3px 10px;border-radius:99px;background:var(--c);color:#fff;font-weight:700}
+.jump i{font:600 15px var(--head);color:var(--c)}
+.jump .nil b{background:#fff;color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.jump button:hover,.jump .on{background:var(--c);color:#fff}.jump button:hover i,.jump .on i{color:#fff}.jump button:hover b,.jump .on b{background:#fff;color:var(--c)}
+.jump button:focus-visible{outline-color:var(--c);border-radius:99px}
+.ind{display:block;padding:0;overflow:clip;background:#fff;color:#20283a;scroll-margin-top:140px}.ind+.ind{margin-top:28px}
+.ind header{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,330px) 132px;gap:12px clamp(20px,2.6vw,40px);align-items:center;padding:20px clamp(20px,2.6vw,36px);background:var(--c);color:#fff}
+.ind header .no{font:800 clamp(56px,5.4vw,80px)/1.2 var(--head);color:#fff}
+.ind h3{font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.45}.ind header .hd p{margin-top:4px;line-height:1.65;max-width:58ch}
+.ind header .f3{position:relative;right:auto;top:auto;width:132px;grid-column:4}
+.ind .out,.ind .out.done{display:flex;align-items:center;gap:14px;margin:0;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.15);line-height:1.55}
+.ind .out b{font:800 38px/1.2 var(--head);color:#ffe07a}.ind .out p{margin:0;font-size:16px}.ind .out strong{font:600 16px/1.6 var(--head)}
+.ind .grid{padding:clamp(16px,2vw,28px)}.ind .none{margin:20px clamp(16px,2vw,28px);background:#f3f5f9;color:#4a5468}
+.ind.nil header{background:color-mix(in srgb,var(--c) 12%,#fff);color:#20283a}.ind.nil .no{color:var(--c)}.ind.nil .out{background:#fff}.ind.nil .out b{color:var(--c)}
+.grid,.grid:has(>.card:only-child){grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:18px}
+.ind .grid:has(>.card:only-child){grid-template-columns:minmax(0,1fr)}
+.card,.grid>.card:only-child{display:grid;grid-template-columns:168px minmax(0,1fr);align-items:stretch;background:#fff;color:#20283a;border-radius:20px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,var(--deep)) 20%,#fff);transition:transform .35s var(--out),box-shadow .35s}
+.card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--c,var(--deep)),0 16px 28px -16px color-mix(in srgb,var(--c,var(--deep)) 60%,transparent)}
+.card .pic,.grid>.card:only-child .pic{aspect-ratio:auto;height:auto;min-height:216px;background:color-mix(in srgb,var(--c,var(--deep)) 12%,#fff);perspective:1000px}
+.card:has(.pic.image),.card:has(.pic.video),.grid>.card:only-child:has(.pic.image){grid-template-columns:minmax(168px,42%) minmax(0,1fr)}
+.card .sheet,.card .sheet.doc{width:122px;margin:0;border-radius:6px;transform:translate(calc(var(--k)*8px),calc(var(--k)*-8px)) rotateY(-9deg);box-shadow:0 0 0 1px rgba(20,30,50,.1),0 12px 20px -8px rgba(20,30,50,.45)}
+.card .sheet.image,.card .sheet.video{width:84%}
+.card:hover .sheet,.card:focus-visible .sheet{transform:translate(calc(var(--k)*13px),calc(var(--k)*-11px)) rotateY(0) scale(1.05)}
+.card .obj{height:auto;width:80%}
+.card .tx,.grid>.card:only-child .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 22px}
+.card .tag{padding:1px 12px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--deep)) 12%,#fff);color:var(--c,var(--deep));font:600 16px/1.7 var(--head)}
+.card strong{margin:0;font:600 20px/1.5 var(--head)}
+.card .de{font-size:16px;line-height:1.65;color:#4a5468;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.card .go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;font:600 17px var(--head);color:var(--c,var(--deep))}
+.card .go svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--out)}.card:hover .go svg{transform:translateX(5px)}
+@media (max-width:1100px){.ind header{grid-template-columns:auto minmax(0,1fr) 112px}.ind header .f3{width:112px;grid-column:3;grid-row:1}.ind header .out{grid-column:1/-1}}
+@media (max-width:640px){
+  .ind header{grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px;padding:14px 18px 18px}.ind header .no{font-size:52px}.ind header .f3{width:92px;grid-column:2}.ind header>.hd{grid-column:1/-1}.ind header .out{margin-top:10px;padding:10px 14px}.ind .out b{font-size:32px}
+  .ind .grid{padding:12px;gap:12px}.card,.grid>.card:only-child{grid-template-columns:112px minmax(0,1fr);border-radius:16px}
+  .card .pic,.grid>.card:only-child .pic{min-height:176px}.card .sheet,.card .sheet.doc{width:84px}
+  .card .tx,.grid>.card:only-child .tx{padding:14px}.card strong{font-size:18px}.card .de{-webkit-line-clamp:2}
+  .card:has(.pic.image),.card:has(.pic.video),.grid>.card:only-child:has(.pic.image){grid-template-columns:minmax(0,1fr)}
+}
+.ind.nil{display:flow-root}.ind.nil .none{margin:14px clamp(16px,2vw,28px);padding:10px 18px}
+.ind .out .up{white-space:nowrap}.ind .out .up small{display:block;font-size:20px;line-height:1.2;color:#fff;opacity:.85}.ind .out .up small::after{content:" →"}
+@media (min-width:1300px){.jump button{font-size:15px;gap:6px;padding:4px 10px 4px 5px}.jump{gap:6px;justify-content:space-between}.jump:not(:has(:nth-child(6))){justify-content:flex-start}.jump b{padding:3px 8px}}
+/* ประเด็นท้าทาย: กล่องข้อความนำ แยกจากการ์ดเอกสารชัดเจน */
+.say{max-width:none;padding:clamp(20px,2.6vw,36px);border-radius:28px;background:var(--deep);color:#fff}.say+.say{margin-top:18px}.say+.grid{margin-top:20px}
+.say h3{font-size:clamp(22px,2vw,28px);color:#ffe07a}.say p{margin-top:6px;font-size:clamp(17px,1.5vw,20px);max-width:75ch}
