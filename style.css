@@ -430,26 +430,12 @@ dialog[open]{animation:rise .35s var(--out)}
 @media (max-width:1240px){.pane>.f3,.pane.on>.f3{width:92px;right:60px;top:8px;bottom:auto}.pane h3 button,.pane:not(.on) h3 button{padding-right:160px}.jobs{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.jobs{grid-template-columns:1fr}.f3.corner{width:104px;top:14px}#me-duty>.f3.corner{width:78px;top:58px}.works-top>.three{flex:none;position:absolute;right:0;bottom:-20px}.three .f3:not(:nth-child(2)){display:none}.ic{width:92px;height:92px}}
 
-/* ---------- ตัวการ์ตูนครู ---------- */
-.f3.corner{width:clamp(150px,16vw,230px)}.part>h2{padding-right:clamp(150px,18vw,260px)}
-.three .f3:nth-child(2){position:relative;width:clamp(170px,19vw,290px);margin:-24px -10px}.three .f3{width:clamp(80px,8.6vw,132px)}
-.three .f3:nth-child(2) canvas,.fin .f3 canvas,.foot-in .f3 canvas{position:relative}
-.three .f3:nth-child(2)::before,.fin .f3::before{content:"";position:absolute;inset:12% 12% 12%;border-radius:50%;background:color-mix(in srgb,var(--acc) 34%,var(--paper));box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 14%,transparent)}
-.fin{display:flex;align-items:center;gap:20px;min-width:0}.fin .f3{position:relative;flex:none;width:clamp(120px,13vw,190px);margin:-24px 0}
-.fin .f3::before{background:color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:none}
-.fin p{position:relative;max-width:26em;padding:16px 22px;border-radius:20px;background:var(--paper);color:var(--deep);font-size:clamp(18px,1.6vw,22px);line-height:1.6}
-.fin p::before{content:"";position:absolute;left:-9px;top:50%;width:20px;height:20px;margin-top:-10px;background:inherit;border-radius:4px;transform:rotate(45deg)}
+/* ---------- ฉากลายน้ำหลังหัวเรื่อง ---------- */
+.bgs{position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:100%;transform:translateX(-50%);fill:var(--sc,var(--bg));opacity:.24;pointer-events:none}
+.bgs .k,.bgs .k path{fill:var(--sky);opacity:1}.bgs .l{fill:none;stroke:var(--sc,var(--bg));stroke-linecap:round;stroke-linejoin:round}.bgs .kl{stroke:var(--sky)}
+.band{--sky:color-mix(in srgb,var(--sc,var(--bg)) 9%,var(--paper));position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(230px,25vw,360px);margin-bottom:clamp(24px,3vw,40px)}
+.band::before{content:"";position:absolute;z-index:-2;inset:0 -50vw;background:var(--sky)}
+.part .band h2{margin:0;font-size:clamp(34px,4vw,60px)}.part:has(>.band){padding-top:0}.part+.part:has(>.band){border-top:0}
+.works{padding-top:0;overflow-x:clip}.works-top.band{justify-content:flex-start}.works-top.band .btn{margin-top:16px}#works-3{display:contents}
 .end-go{display:flex;flex-wrap:wrap;gap:12px}.end-go .line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
-.foot-in{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.foot-in .f3{flex:none;width:clamp(220px,26vw,380px);margin:-60px 0 -30px}
-@media (max-width:900px){
-  .f3.corner,#me-duty>.f3.corner{width:128px;top:4px}#me-duty>.f3.corner{top:36px}.part>h2{padding-right:130px}
-  .three .f3:nth-child(2){width:150px;margin:0}.works-top>.three{bottom:-34px}
-  .fin{width:100%;gap:14px}.fin .f3{width:112px;margin:0}.fin p{padding:14px 16px}.end-go{width:100%}.end-go .btn{flex:1 1 100%}
-  .foot-in{flex-direction:column;align-items:stretch}.foot-in .f3{width:min(300px,86%);margin:0 auto -16px}
-}
-@media (min-width:901px){.subj{padding-right:clamp(170px,18vw,260px)}}
-@media (max-width:900px){
-  .part>h2{min-height:112px;display:flex;align-items:flex-end}.f3.corner{width:132px;top:12px}#me-duty>.f3.corner{width:132px;top:44px}
-  .works-top>.three{position:static;order:-1;flex:1 1 100%}.three .f3:not(:nth-child(2)){display:block;width:88px}.three .f3:nth-child(2){width:190px;margin:-8px -6px 0}
-}
-@media (min-width:901px){#me-edu>h2{min-height:clamp(120px,13vw,190px);display:flex;align-items:center}#me-edu>.f3.corner{width:clamp(140px,15vw,215px)}}
+@media (max-width:900px){.band{min-height:230px;align-items:flex-start;padding-top:24px}.works-top.band{min-height:400px;align-content:flex-start}.bgs{height:170px}.works-top .bgs{height:180px}.end-go{width:100%}.end-go .btn{flex:1 1 100%}}
