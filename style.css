@@ -637,7 +637,7 @@ button.job:hover{transform:translateY(-6px)}
 /* ---------- อินโทรต้อนรับ (intro.js) ---------- */
 @property --h{syntax:'<length>';inherits:false;initial-value:0px}
 .intro-on{overflow:hidden}
-.intro{--ink:#1b1f45;--acc:#ffd93b;--spring:cubic-bezier(.2,1.35,.4,1);--sq:.17;--oy:61%;--R:min(38vw,66vh);--ic:min(11vw,17vh);--cy:47%;position:fixed;inset:0;z-index:100;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
+.intro{--ink:#1b1f45;--acc:#ffd93b;--spring:cubic-bezier(.2,1.35,.4,1);--sq:.14;--oy:57%;--R:min(38vw,66vh);--ic:min(11vw,17vh);--cy:47%;position:fixed;inset:0;z-index:100;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
 .in-bg{position:absolute;inset:0;--h:-40vmax;background:radial-gradient(circle at 50% 47%,transparent var(--h),#ffd93b 0 calc(var(--h) + 4vmax),#ea523b 0 calc(var(--h) + 8vmax),#1fa86d 0 calc(var(--h) + 12vmax),#a05bf0 0 calc(var(--h) + 16vmax),#f08218 0 calc(var(--h) + 20vmax),#5b63ea 0 calc(var(--h) + 24vmax),#12a5ab 0 calc(var(--h) + 28vmax),#ec4f8f 0 calc(var(--h) + 32vmax),transparent 0),radial-gradient(circle at 50% 47%,transparent var(--h),#ffe15a 0,#ffcf24 70vmax)}
 .in-ui{position:absolute;inset:0;opacity:0}.go .in-ui{opacity:1}
 /* แสงนุ่มหลังตัวครู: ดวงแสงหนึ่งดวงกับลำแสงจางที่หมุนช้า */
