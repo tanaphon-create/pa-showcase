@@ -176,6 +176,60 @@
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   host.addEventListener('focusin', (e) => { const t = tiles.find((k) => k.b === e.target); if (t && e.target.matches(':focus-visible')) { ang = -t.a; host.scrollLeft = 0; draw(); } });
 
+  /* ---------- อัลบั้มกิจกรรม: รูปเรียงบนวงโค้ง คลี่ออกจากกองเมื่อเลื่อนมาถึง ปัดหรือลากให้วงหมุน ---------- */
+  let arcs = [], arcEye = null, drag = null, dragEnd = 0;
+  const mid = (a, i) => { const l = a.li[i]; return l.offsetLeft + l.offsetWidth / 2 - a.el.clientWidth / 2; };
+  function bend(a) {
+    a.wait = 0; const w = a.li[0].offsetWidth; if (!w) return;
+    const gap = a.li[1] ? a.li[1].offsetLeft - a.li[0].offsetLeft : w, R = gap * 3.4, at = (a.el.scrollLeft - mid(a, 0)) / gap, s = a.s;
+    a.li.forEach((l, i) => {
+      const d = i - at, th = Math.max(-1.35, Math.min(1.35, d * gap / R)) * s, far = Math.abs(d) > 4.4;
+      l.style.visibility = far ? 'hidden' : ''; if (far) return;
+      const x = R * Math.sin(th) - d * gap, y = R * (1 - Math.cos(th)), k = 1 + 0.2 * Math.max(0, 1 - Math.abs(d)) * s;
+      l.style.zIndex = 50 - Math.round(Math.abs(d) * 5);
+      a.b[i].style.transform = `translate3d(${x.toFixed(2)}px,${(y + (1 - s) * 60).toFixed(2)}px,0) rotate(${(th + d * 0.07 * (1 - s)).toFixed(4)}rad) scale(${(k * (0.7 + 0.3 * s)).toFixed(4)})`;
+    });
+    const n = Math.max(0, Math.min(a.li.length - 1, Math.round(at)));
+    if (n !== a.n) {
+      a.n = n; const b = document.createElement('b'); b.textContent = `${n + 1}/${a.li.length}`;
+      a.cap.replaceChildren(...(a.li.length > 1 ? [b] : []), keep(a.names[n]));
+    }
+  }
+  const askBend = (a) => { a.wait ||= requestAnimationFrame(() => bend(a)); };
+  function fan(a) {
+    if (a.open) return; a.open = true; a.b.forEach((b) => { b.firstElementChild.loading = 'eager'; }); if (calm) { a.s = 1; return bend(a); }
+    const t0 = performance.now(), go = (t) => { const u = Math.min(1, Math.max(0, t - t0) / 1100); a.s = 1 - (1 - u) ** 4; bend(a); if (u < 1 && a.el.isConnected) requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  }
+  const slide = (a, i) => { a.el.scrollTo({ left: mid(a, Math.max(0, Math.min(a.li.length - 1, i))), behavior: calm ? 'auto' : 'smooth' }); };
+  window.PA_ARC = (names) => {
+    arcEye?.disconnect(); arcs = []; drag = null; if (!names.length) return;
+    arcEye = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fan(arcs.find((a) => a.el === e.target)); arcEye.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
+    arcs = [...document.querySelectorAll('.rail')].map((el, i) => {
+      const li = [...el.children], a = { el, li, b: li.map((l) => l.firstElementChild), cap: el.parentNode.querySelector('.rcap'), names: names[i], s: calm ? 1 : 0, n: -1, wait: 0, open: false };
+      el.scrollLeft = mid(a, li.length - 1 >> 1);      // เริ่มจากรูปกลาง ให้วงโค้งเต็มทั้งสองข้าง
+      el.addEventListener('scroll', () => askBend(a), { passive: true });
+      el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.button && li.length > 1) drag = { a, x: e.clientX, from: el.scrollLeft, v: 0, px: e.clientX, t: e.timeStamp, on: false }; });
+      // รูปข้าง ๆ กดแล้วหมุนมาตรงกลาง รูปกลางกดแล้วเปิดเต็มจอ (คีย์บอร์ดเปิดได้เลย)
+      el.addEventListener('click', (e) => { const k = a.b.indexOf(e.target.closest('button')); if (e.timeStamp - dragEnd < 60) e.stopPropagation(); else if (k >= 0 && k !== a.n && e.detail) { e.stopPropagation(); slide(a, k); } });
+      bend(a); arcEye.observe(el); return a;
+    });
+  };
+  window.PA_ARC.step = (el, d) => { const a = arcs.find((x) => x.el === el); if (a) slide(a, a.n + d); };
+  addEventListener('pointermove', (e) => {
+    if (!drag) return; const d = e.clientX - drag.x; if (!drag.on && Math.abs(d) < 6) return;
+    if (!drag.on) { drag.on = true; drag.a.el.classList.add('drag'); }
+    const dt = Math.max(1, e.timeStamp - drag.t); drag.v = drag.v * 0.6 + (e.clientX - drag.px) / dt * 0.4; drag.px = e.clientX; drag.t = e.timeStamp;
+    drag.a.el.scrollLeft = drag.from - d;
+  });
+  const letGo = (e) => {
+    if (!drag) return; const { a, on, v } = drag; drag = null; if (!on) return; dragEnd = e.timeStamp;
+    const gap = a.li[1].offsetLeft - a.li[0].offsetLeft; slide(a, Math.round((a.el.scrollLeft - mid(a, 0)) / gap - Math.max(-1.2, Math.min(1.2, v * 180 / gap))));
+    clearTimeout(a.snap); a.snap = setTimeout(() => a.el.classList.remove('drag'), 700);   // เปิดการหยุดตรงรูปหลังเลื่อนเข้าที่แล้ว
+  };
+  addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+  addEventListener('resize', () => arcs.forEach((a) => { const n = a.n; if (n >= 0) a.el.scrollLeft = mid(a, n); askBend(a); }));
+
   /* ---------- สารบัญเอกสาร: หนึ่งแถวต่อหนึ่งหัวข้องาน แยกช่องเทอม 1 แล้วเทอม 2 ---------- */
   window.PA_SHELF = (works, topics, title) => {
     const docs = works.flatMap((w) => w.files.filter((f) => f.kind === 'doc').map((f) => ({ w, f })));
