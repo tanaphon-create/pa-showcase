@@ -656,6 +656,7 @@ button.job:hover{transform:translateY(-6px)}
 .in-spin img{position:absolute;width:var(--ic);height:var(--ic);left:calc(var(--ic)/-2);top:calc(var(--ic)/-2);transform:scaleY(calc(1/var(--sq)))}
 .in-cap{position:absolute;inset:auto 0 calc(7% + env(safe-area-inset-bottom));text-align:center;font-size:clamp(16px,1.4vw,20px);line-height:1.6}
 .in-cap strong{display:block;color:#c2261c;font:800 clamp(30px,3.6vw,54px)/1.4 var(--head)}
+.in-cap .to{font:600 clamp(20px,2vw,30px)/1.5 var(--head)}
 .in-cap>*{opacity:0}
 /* ค่า .01 แทน 0 ให้เบราว์เซอร์วาดฉากต้อนรับเตรียมไว้หลังแผ่นสี ม่านเปิดแล้วไม่สะดุด */
 .in-light,.in-me,.in-word i,.in-cap>*{opacity:.01;will-change:transform,opacity}
