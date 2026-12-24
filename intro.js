@@ -1,11 +1,11 @@
 /* อินโทรต้อนรับ: เล่นครั้งเดียวต่อการเปิดลิงก์หนึ่งครั้ง (รีเฟรชหน้าไม่เล่นซ้ำ) เปิดดูซ้ำได้ที่ ?intro
-   ระหว่างเล่น โมเดล 3D ของเว็บโหลดอยู่ข้างหลัง ภาพทั้งหมดขยับด้วย transform/opacity จึงลื่นแม้เครื่องกำลังโหลด */
+   โมเดล 3D ของเว็บเริ่มสร้างตอนฉากต้อนรับนิ่งแล้ว (PA_INTRO.quiet) ภาพทั้งหมดขยับด้วย transform/opacity จึงลื่นแม้เครื่องกำลังโหลด */
 (() => {
   const again = /[?&]intro\b/.test(location.search); let seen = false;
   try { seen = !!sessionStorage.getItem('pa-intro'); sessionStorage.setItem('pa-intro', '1'); } catch { /* โหมดส่วนตัว */ }
   if ((seen && !again) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
 
-  const MIN = 6000, MAX = 9800, root = document.documentElement;
+  const MIN = 6000, MAX = 13000, CALM = 4900, root = document.documentElement;
   const ICON = ['books', 'desk', 'cap', 'target', 'trophy', 'cert', 'camera'];
   const NAV = ['ข้อมูลครู', 'จัดการเรียนรู้', 'สนับสนุนการสอน', 'พัฒนาตนเอง', 'ประเด็นท้าทาย', 'รางวัล', 'เกียรติบัตร', 'ภาพกิจกรรม'];
   let n = 0; const word = (w) => w.match(/[ก-ฮ][\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]*|./g).map((c) => `<i style="--n:${n++}">${c}</i>`).join('');
@@ -29,10 +29,10 @@
     </div>`;
   document.body.prepend(el); root.classList.add('intro-on');
 
-  let open, lifted = false, ready = false, t0 = 0;
-  const api = window.PA_INTRO = { open: new Promise((r) => { open = r; }), ready() { ready = true; if (t0) setTimeout(lift, Math.max(0, MIN - (performance.now() - t0))); } };
+  let open, calm, lifted = false, ready = false, t0 = 0;
+  const api = window.PA_INTRO = { open: new Promise((r) => { open = r; }), quiet: new Promise((r) => { calm = r; }), ready() { ready = true; if (t0) setTimeout(lift, Math.max(0, MIN - (performance.now() - t0))); } };
   function lift() {
-    if (lifted) return; lifted = true;
+    if (lifted) return; lifted = true; calm();
     el.classList.add('lift'); setTimeout(open, 330);
     setTimeout(() => { root.classList.remove('intro-on'); }, 900);
     setTimeout(() => el.remove(), 1700);
@@ -40,10 +40,16 @@
   function start() {
     if (t0) return; t0 = performance.now();
     el.classList.add('go');
+    setTimeout(calm, CALM);                       // ฉากต้อนรับนิ่งแล้ว จึงให้หน้าเว็บเริ่มสร้างโมเดล 3D (งานหนัก ถ้าทำระหว่างเล่น ภาพจะค้างและบางฉากหาย)
     setTimeout(lift, MAX); if (ready) api.ready();
+  }
+  // รอให้หน้าเว็บวาดครั้งแรกเสร็จ (ได้เฟรมลื่นติดกัน 4 เฟรม) แล้วค่อยเริ่ม จังหวะแรกจึงไม่หลุด
+  function settle() {
+    let ok = 0, last = performance.now(); const until = last + 2500;
+    requestAnimationFrame(function f(t) { ok = t - last < 45 ? ok + 1 : 0; last = t; if (ok >= 4 || t > until) start(); else requestAnimationFrame(f); });
   }
   el.querySelector('.in-skip').onclick = lift;
   addEventListener('keydown', (e) => { if (e.key === 'Escape') lift(); });
   const pic = el.querySelector('.in-me img');
-  Promise.race([Promise.all([document.fonts?.load("800 100px Prompt", 'ยินดี'), pic.decode?.().catch(() => {}), ...[...el.querySelectorAll('.bt img')].map((m) => m.decode().catch(() => {}))]), new Promise((r) => setTimeout(r, 1800))]).then(start, start);
+  Promise.race([Promise.all([document.fonts?.load("800 100px Prompt", 'ยินดี'), pic.decode?.().catch(() => {}), ...[...el.querySelectorAll('.bt img')].map((m) => m.decode().catch(() => {}))]), new Promise((r) => setTimeout(r, 2500))]).then(settle, settle);
 })();

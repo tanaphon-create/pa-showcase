@@ -657,6 +657,8 @@ button.job:hover{transform:translateY(-6px)}
 .in-cap{position:absolute;inset:auto 0 calc(7% + env(safe-area-inset-bottom));text-align:center;font-size:clamp(16px,1.4vw,20px);line-height:1.6}
 .in-cap strong{display:block;color:#c2261c;font:800 clamp(30px,3.6vw,54px)/1.4 var(--head)}
 .in-cap>*{opacity:0}
+/* ค่า .01 แทน 0 ให้เบราว์เซอร์วาดฉากต้อนรับเตรียมไว้หลังแผ่นสี ม่านเปิดแล้วไม่สะดุด */
+.in-light,.in-me,.in-word i,.in-cap>*{opacity:.01;will-change:transform,opacity}
 .in-bar{position:absolute;inset:auto var(--pad) calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,1fr);gap:6px;list-style:none;padding:0}
 .in-bar li{height:5px;border-radius:9px;background:rgba(20,22,60,.22);overflow:hidden}
 .in-bar li::after{content:'';display:block;height:100%;border-radius:9px;background:#fff;transform:translateX(-101%)}
@@ -664,23 +666,23 @@ button.job:hover{transform:translateY(-6px)}
 .in-skip{position:absolute;right:var(--pad);top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:4px 22px;border-radius:99px;background:#1b1f45;color:#fff;font:600 17px var(--head)}
 
 .go .in-light{animation:in-glow 1.4s ease-out 3.2s both}.go .in-light i{animation:in-turn 60s linear infinite}
-@keyframes in-glow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes in-glow{from{opacity:.01;transform:scale(.6)}to{opacity:1;transform:none}}
 .go .in-word i{animation:in-let .75s var(--spring) calc(3.7s + var(--n)*55ms) both}
-.go .in-me{animation:in-rise .95s var(--out) 3.35s both}
+.go .in-me{animation:in-rise .95s var(--out) 3.5s both}
 .go .in-orbit{animation:in-wide 1.2s var(--out) 3.65s both}
 .go .in-spin{animation:in-turn 13s linear infinite}.go .in-spin em{animation:in-turn 13s linear infinite reverse}
 .go .in-cap>*{animation:in-up .7s var(--out) 4s both}.go .in-cap strong{animation-delay:4.1s}.go .in-cap p:last-child{animation-delay:4.2s}
 .go .in-bar li::after{animation:in-fill .72s linear calc(var(--i)*.72s) both}
 @keyframes in-turn{to{transform:rotate(360deg)}}
-@keyframes in-let{from{opacity:0;transform:translateY(70%) rotate(9deg) scale(.6)}40%{opacity:1}to{opacity:1;transform:none}}
-@keyframes in-rise{from{opacity:0;transform:translateY(46%) scale(.86)}45%{opacity:1}to{opacity:1;transform:none}}
+@keyframes in-let{from{opacity:.01;transform:translateY(70%) rotate(9deg) scale(.6)}40%{opacity:1}to{opacity:1;transform:none}}
+@keyframes in-rise{from{opacity:.01;transform:translateY(46%) scale(.86)}45%{opacity:1}to{opacity:1;transform:none}}
 @keyframes in-wide{from{transform:scale(0,0) rotate(-70deg)}to{transform:scale(1,var(--sq)) rotate(0)}}
-@keyframes in-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes in-up{from{opacity:.01;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes in-fill{to{transform:none}}
 
 /* จังหวะสีสด: แผ่นสีพุ่งเข้าทีละแผ่น คำใหญ่กับโมเดลเด้งตาม แล้วม่าน 8 สีกวาดปิดและแยกออก */
 .in-beats,.in-strips{position:absolute;inset:0;overflow:hidden}
-.go .in-beats{animation:in-hide .01s linear 3.12s both}
+.go .in-beats{animation:in-hide .08s linear 3.2s forwards}
 .bt{--fz:min(calc(96vw/var(--len)),58vh);--t:calc(.05s + var(--i)*.52s);position:absolute;inset:-9vmax;background:var(--c);clip-path:polygon(calc(var(--dx)*var(--dx)*9vmax) 0,100% 0,calc(100% - var(--dx)*var(--dx)*9vmax) 100%,0 100%);transform:translate(calc(var(--dx)*125vw),calc(var(--dy)*135vh));will-change:transform}
 .bt-in{position:absolute;inset:9vmax;color:#fff}
 .bw,.gh{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;font:800 var(--fz)/1.5 var(--head);translate:0 -50%;white-space:nowrap}
@@ -690,14 +692,14 @@ button.job:hover{transform:translateY(-6px)}
 .go .bw{animation:in-word .62s cubic-bezier(.16,1,.3,1) var(--t) both}
 .go .gh{animation:in-run 1.5s linear var(--t) both}.go .gh.lo{animation-direction:reverse}
 .go .bt img{animation:in-toss .6s var(--spring) calc(var(--t) + .08s) both}
-@keyframes in-hide{to{visibility:hidden}}
+@keyframes in-hide{to{opacity:0}}
 @keyframes in-slam{to{transform:none}}
 @keyframes in-word{from{transform:translate(calc(var(--dx)*-55vw),calc(var(--dy)*-60vh)) scale(1.35)}to{transform:none}}
 @keyframes in-run{from{transform:none}to{transform:translateX(-16vw)}}
 @keyframes in-toss{from{opacity:0;transform:translateY(38vh) rotate(-50deg) scale(.4)}35%{opacity:1}to{opacity:1;transform:rotate(6deg)}}
 .in-strips{display:grid;grid-template-columns:repeat(8,1fr)}
 .in-strips i{background:var(--c);margin-right:-1px;transform:translateY(calc(var(--s)*102%));will-change:transform}
-.go .in-strips i{animation:in-shut .42s cubic-bezier(.7,0,.2,1) calc(2.62s + var(--i)*18ms) forwards,in-part .62s cubic-bezier(.7,0,.2,1) calc(3.2s + var(--i)*45ms) forwards}
+.go .in-strips i{animation:in-shut .42s cubic-bezier(.7,0,.2,1) calc(2.62s + var(--i)*18ms) forwards,in-part .62s cubic-bezier(.7,0,.2,1) calc(3.32s + var(--i)*45ms) forwards}
 @keyframes in-shut{to{transform:none}}
 @keyframes in-part{from{transform:none}to{transform:translateY(calc(var(--s)*-102%))}}
 
@@ -714,7 +716,7 @@ button.job:hover{transform:translateY(-6px)}
 @media (max-aspect-ratio:1/1){
   .intro{--cy:58%;--oy:58%;--R:min(41vw,34vh);--ic:min(21vw,13vh);--sq:.42}
   .in-word{display:block;height:auto;inset:calc(7% + env(safe-area-inset-top)) 0 auto;text-align:center;font-size:min(23vw,14vh);line-height:1.3}.in-word .wa,.in-word .wb{display:block;justify-self:stretch}
-  .in-me{bottom:21%;height:46%}
+  .in-me{bottom:21%;height:39%}
   .bt img{width:min(58vw,34vh)}.bt{--fz:min(calc(118vw/var(--len)),46vw)}.bt:nth-child(odd){--y:25%!important;--x:62%!important}.bt:nth-child(even){--y:76%!important;--x:38%!important}
 }
 .kind{scroll-margin-top:140px}

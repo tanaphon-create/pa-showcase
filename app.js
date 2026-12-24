@@ -483,10 +483,10 @@
     const at = () => secs.findIndex((s) => `#${s.id}` === location.hash);
     cur = Math.max(0, at()); go(cur, 0); renderYear(); swipe(); clicks();
     addEventListener('hashchange', () => { if (at() >= 0) go(at()); });
-    d.fresh?.then((n) => { if (n) refresh(n); }).catch((e) => { console.warn('อ่านข้อมูลจาก Drive ไม่ได้:', e.message); if (waiting) refresh(window.PA_FALLBACK); });
+    d.fresh?.then(async (n) => { await window.PA_INTRO?.open; if (n) refresh(n); }).catch((e) => { console.warn('อ่านข้อมูลจาก Drive ไม่ได้:', e.message); if (waiting) refresh(window.PA_FALLBACK); });
     $('#present').onclick = () => EVER[secs[cur].id] ? PA_VIEW.open(secs[cur].id === 'certs' ? certWorks() : actWorks(), null, 0, true) : PA_VIEW.open(listed().filter((w) => w.files.length), null, 0, true);
     // โมเดล 3D โหลดตามมาทีหลัง ถ้าโหลดไม่ได้ เว็บส่วนอื่นยังใช้ได้ครบ
-    window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id))).then(async (s3) => {
+    Promise.resolve(window.PA_INTRO?.quiet).then(() => window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id)))).then(async (s3) => {
       stage3d = s3;
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
       if (window.PA_INTRO) { grid(); reveal(); PA_INTRO.ready(); await PA_INTRO.open; s3.show(theme(secs[cur].id).obj, 1); return; }
