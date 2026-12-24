@@ -68,7 +68,31 @@ window.PA_STAGE = async (host, themes) => {
       man.receiveShadow = false;
       // ของหนึ่งชิ้นแทนหนึ่งหัวข้อ กดแล้วไปหัวข้อนั้น
       const ring = [['globe', 0.8], ['books', 0.76], ['desk', 0.82], ['cap', 0.8], ['target', 0.8], ['trophy', 0.8], ['cert', 0.84], ['camera', 0.78]].map(([n, k]) => { const m = make[n](), o = unit(m, k, m.userData.ry ?? -0.3); o.userData.to = n === 'globe' ? 'teacher' : n; o.userData.ready = m.userData.ready; return o; });
-      const g = group(man, openBook()); g.userData = { ry: 0, sway: 0, ring, ready: ring[0].userData.ready }; return g;
+      // สลับท่า: รูปทุกท่าอยู่บนผืนขนาดเดียวกัน สะโพกตรงกัน จึงยืนจุดเดิมเสมอ โหลดท่าอื่นทีหลังไม่ให้หน้าแรกช้า
+      const poses = [man], HOLD = 5200, SWAP = 620; let at = 0, was = 0, clock = 0;
+      if (!calm) setTimeout(async () => {
+        for (const n of ['explain', 'look', 'point']) {
+          try {
+            const p = await picture(`img/teacher-${n}.webp`); await p.decode(); const q = new T.Texture(p), h = H * p.height / im.height;
+            q.colorSpace = T.SRGBColorSpace; q.anisotropy = t.anisotropy; q.needsUpdate = true; R.initTexture(q);
+            const m = mesh(new T.PlaneGeometry(h * p.width / p.height, h), new T.MeshBasicMaterial({ map: q, transparent: true, alphaTest: 0.02, toneMapped: false }), 0, -1.72 + h / 2, -0.12);
+            m.receiveShadow = m.castShadow = m.visible = false; g.add(m); poses.push(m);
+          } catch { /* รูปท่านี้โหลดไม่ได้ ใช้ท่าที่เหลือต่อ */ }
+          await new Promise((ok) => setTimeout(ok, 250));
+        }
+      }, 2500);
+      const pose = (dt) => {
+        if (poses.length < 2) return;
+        clock += dt * 1000; if (clock > HOLD) { clock = 0; was = at; at = (at + 1) % poses.length; }
+        const p = was === at ? 1 : Math.min(1, clock / SWAP);
+        poses.forEach((m, i) => {
+          const on = i === at, u = on ? Math.max(0, (p - 0.28) / 0.72) : p / 0.42, e = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+          m.visible = on ? u > 0 : i === was && u < 1; if (!m.visible) return;
+          m.castShadow = on; m.material.opacity = on ? Math.min(1, u * 2.6) : 1 - u;
+          const k = on ? 0.9 + 0.1 * e : 1 - 0.06 * u; m.scale.set(k, k, 1); m.position.y = -1.72 + m.geometry.parameters.height * k / 2;
+        });
+      };
+      const g = group(man, openBook()); g.userData = { pose, ry: 0, sway: 0, ring, ready: ring[0].userData.ready }; return g;
     },
     globe() {
       const mat = gloss('#ffffff', { roughness: 0.45, clearcoat: 0.6 });
@@ -329,6 +353,7 @@ window.PA_STAGE = async (host, themes) => {
       o.turn.rotation.y = o.ry + (dir * (1 - e) * 2 + dragX * 1.8) * o.sway + (calm ? 0 : Math.sin(s * 0.55) * 0.2 * (o.sway ? 1 : 0));
       o.turn.rotation.z = 0; o.turn.position.y = calm || !o.sway ? 0 : Math.sin(s * 1.1) * 0.035;
       if (!calm) {
+        o.body.userData.pose?.(dt);
         const grow = out3(c01((now - t0 - 320) / 950)); if (o.enter) pose(o, c01((now - t0 - 240) / 1250), o.enter[0]);
         rush += ((hot ? 0.12 : 1) - rush) * 0.06; o.ph += dt * 0.26 * rush; orbit(o, s, now, grow, now - t0 - 420);
         o.body.traverse((m) => { if (m.userData.spin) m.rotation.y = -3 + Math.sin(s * 0.3) * 0.45; });
