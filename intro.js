@@ -5,7 +5,7 @@
   try { seen = !!sessionStorage.getItem('pa-intro'); sessionStorage.setItem('pa-intro', '1'); } catch { /* โหมดส่วนตัว */ }
   if ((seen && !again) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
 
-  const MIN = 7000, MAX = 13000, CALM = 4900, root = document.documentElement;
+  const MIN = 9000, MAX = 16000, CALM = 7400, root = document.documentElement;
   const ICON = ['books', 'desk', 'cap', 'target', 'trophy', 'cert', 'camera'];
   const NAV = ['ข้อมูลครู', 'จัดการเรียนรู้', 'สนับสนุนการสอน', 'พัฒนาตนเอง', 'ประเด็นท้าทาย', 'รางวัล', 'เกียรติบัตร', 'ภาพกิจกรรม'];
   let n = 0; const word = (w) => w.match(/[ก-ฮ][\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]*|./g).map((c) => `<i style="--n:${n++}">${c}</i>`).join('');
@@ -19,9 +19,11 @@
   el.innerHTML = `<div class="in-bg"></div>
     <div class="in-ui">
       <div class="in-light" aria-hidden="true"><i></i></div>
-      <p class="in-word" aria-label="ยินดีต้อนรับ"><span class="wa" aria-hidden="true">${word('ยินดี')}</span><span class="wb" aria-hidden="true">${word('ต้อนรับ')}</span></p>
+      <p class="in-word" aria-label="นายธนพล จินตนา"><span class="wa" aria-hidden="true">${word('นายธนพล')}</span><span class="wb" aria-hidden="true">${word('จินตนา')}</span></p>
       <div class="in-hero" aria-hidden="true">${orbit('back')}<div class="in-me"><img src="img/teacher-front.webp" alt="" width="600" height="1302"></div>${orbit('front')}</div>
-      <div class="in-cap"><p class="to">เข้าสู่แฟ้มผลงาน PA ของ</p><strong>ครูธนพล จินตนา</strong><p>โรงเรียนวังจันทร์วิทยา</p></div>
+      <div class="in-cap"><strong>ตำแหน่ง ครู</strong><p>โรงเรียนวังจันทร์วิทยา</p></div>
+      <div class="say1"><p aria-label="ยินดีต้อนรับ"><span aria-hidden="true">${(n = 0, word('ยินดี'))}</span><span aria-hidden="true">${word('ต้อนรับ')}</span></p></div>
+      <div class="say2"><div class="s2-in"><p class="gh" aria-hidden="true">${'PA '.repeat(12)}</p><p class="gh lo" aria-hidden="true">${'PA '.repeat(12)}</p><div class="s2-t"><p class="s2-a">เข้าสู่</p><p class="s2-b">PA</p><p class="s2-c">แฟ้มผลงานข้อตกลงในการพัฒนางาน</p></div></div></div>
       <div class="in-beats" aria-hidden="true">${BEAT.map(beat).join('')}</div>
       <div class="in-strips" aria-hidden="true">${STRIP.map((c, i) => `<i style="--i:${i};--c:${c};--s:${i % 2 ? -1 : 1}"></i>`).join('')}</div>
       <ol class="in-bar" aria-hidden="true">${NAV.map((t, i) => `<li style="--i:${i}"><span>${t}</span></li>`).join('')}</ol>
