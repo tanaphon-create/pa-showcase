@@ -96,7 +96,7 @@
   };
   const shotsN = () => ACTS.reduce((n, a) => n + a.shots.length, 0);
   let ckind = '';                                               // ประเภทเกียรติบัตรที่กำลังกรองอยู่
-  const certWorks = () => CERTS.filter((c) => !ckind || c.k === ckind).map((c) => ({ i: c.i, vars: vars(THEMES.certs), tag: `${CK[c.k][1]} · ${c.d}`, title: [c.l, c.t].filter(Boolean).join(' '), files: [{ kind: 'image', name: c.o, thumb: `img/cert/${c.id}-s.webp`, src: `img/cert/${c.id}.webp` }] }));
+  const certWorks = (L = CERTS.filter((c) => !ckind || c.k === ckind)) => L.map((c) => ({ i: c.i, vars: vars(THEMES.certs), tag: `${CK[c.k][1]} · ${c.d}`, title: [c.l, c.t].filter(Boolean).join(' '), files: [{ kind: 'image', name: c.o, thumb: `img/cert/${c.id}-s.webp`, src: `img/cert/${c.id}.webp` }] }));
   const actWorks = () => ACTS.map((a, i) => ({ i, vars: vars(THEMES.acts), tag: a.date, title: a.title, detail: a.text, top: (a.top || a.shots.map((x) => x[0])).slice(0, 3).map((n) => a.shots.findIndex((x) => x[0] === n)), files: a.shots.map(([f, cap]) => ({ kind: 'image', name: cap, thumb: `img/act/${f}-s.webp?v=40`, src: `img/act/${f}.webp?v=40` })) }));
   let D, secs, inds, all, works, Y, NOW, years, cur = 0, term = 0, stage3d = null;
 
@@ -226,9 +226,9 @@
     const lead = duty.filter((x) => x.note), rest = duty.filter((x) => !x.note);   // มีคำอธิบาย = งานเด่น
     const order = (window.PA_FALLBACK.orders || {})[Y];
     const since = fact1(/^บรรจุ/) || window.PA_FALLBACK.profile.since;
-    const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['บรรจุแต่งตั้งรับราชการเมื่อ', since], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
+    const dl = [['ตำแหน่ง', fact1(/^ตำแหน่ง/) || p.position], ['กลุ่มสาระการเรียนรู้', String(p.group || '').replace(/^กลุ่มสาระการเรียนรู้/, '')], ['บรรจุแต่งตั้ง ตำแหน่งครูผู้ช่วย', since], ['ได้รับแต่งตั้ง ตำแหน่งครู', window.PA_FALLBACK.profile.promoted], ['รายวิชาที่สอน', fact1(/^รายวิชา/).split(/\s*\/\s*/).join(', ')]].filter((x) => x[1]);
     return [
-      ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`],
+      ['me-work', 'การทำงาน', `${p.position || 'ครู'} ${p.school || ''}`, `<div class="inst">${logo('img/logo-wangchan.webp', 'big')}<div><h4>${esc(p.school)}</h4><dl>${dl.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>${window.PA_STEPS?.html() || ''}`],
       ['me-edu', 'การศึกษา', 'ประถมศึกษาถึงปริญญาตรี', `<ol class="edu">${rowsOf('edu').map((x) => { const [at, city, yr] = cut(x.detail); return `<li><figure class="then">${x.photo ? `<img src="${esc(x.photo)}" width="560" height="700" loading="lazy" alt="ครูธนพล สมัยเรียน${esc(x.title.split(' ')[0])}">` : ''}${logo(x.image)}</figure><div><p class="yr">${esc(yr)}</p><h4>${esc(x.title)}</h4><p>${esc(at)}</p><p class="sub">${esc(city)}</p></div></li>`; }).join('')}</ol>`],
       t && ['me-time', 'ตารางสอน', `เทอม ${t.term} สอน ${t.sum} ${t.unit}ต่อสัปดาห์`, `<div id="tt">${timetable()}</div>`],
       duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, duties(lead, rest, order)],
@@ -363,7 +363,7 @@
   /* ส่วนล่างของหน้า: มีเฉพาะเนื้อหาของหัวข้อที่เลือกอยู่ ไม่ปนหัวข้ออื่น */
   function lower() {
     const s = secs[cur], own = ofDom(s.id), about = s.id === 'about';
-    $('#me').hidden = !about; $('#facts').hidden = about; $('#me').innerHTML = about ? me() : '';
+    $('#me').hidden = !about; $('#facts').hidden = about; $('#me').innerHTML = about ? me() : ''; window.PA_STEPS?.run($('#me .way'));
     $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
     $('#works-h').textContent = EVER[s.id] ? `${s.id === 'certs' ? 'เกียรติบัตร' : 'อัลบั้มกิจกรรม'}ปี ${Y}` : s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
@@ -440,6 +440,7 @@
         me.parentNode.querySelectorAll('.pane').forEach((p) => { const on = p === me && !shut; p.classList.toggle('on', on); p.classList.toggle('play', on); p.querySelector('button').setAttribute('aria-expanded', on); }); return;
       }
       const ck = e.target.closest('[data-ck]'); if (ck) { ckind = ck.dataset.ck; grid(); reveal(); $(`[data-ck="${ckind}"]`).focus({ preventScroll: true }); const y = $('.works').offsetTop; if (scrollY > y) $('.ctools').scrollIntoView({ block: 'start' }); return; }
+      const bs = e.target.closest('[data-best]'); if (bs) { const L = certWorks([...bs.closest('ul').querySelectorAll('[data-best]')].map((b) => CERT_ALL.find((c) => c.id === b.dataset.best))); return PA_VIEW.open(L, L[[...bs.closest('ul').children].indexOf(bs.parentNode)]); }
       const ce = e.target.closest('[data-cert]'); if (ce) { const L = certWorks(); return PA_VIEW.open(L, L.find((w) => w.i === +ce.dataset.cert)); }
       const ac = e.target.closest('[data-act]'); if (ac) { const L = actWorks(); return PA_VIEW.open(L, L[ac.dataset.act], +ac.dataset.k); }
       const rl = e.target.closest('[data-rail]'); if (rl) { PA_ARC.step(rl.parentNode.querySelector('.rail'), +rl.dataset.rail); return; }
