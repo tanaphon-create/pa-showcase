@@ -637,80 +637,79 @@ button.job:hover{transform:translateY(-6px)}
 /* ---------- อินโทรต้อนรับ (intro.js) ---------- */
 @property --h{syntax:'<length>';inherits:false;initial-value:0px}
 .intro-on{overflow:hidden}
-.intro{--ink:#1b1f45;--acc:#ffd93b;--spring:cubic-bezier(.2,1.35,.4,1);--sq:.14;--oy:60%;--R:min(38vw,66vh);--ic:min(11vw,17vh);--cy:47%;position:fixed;inset:0;z-index:100;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
-.in-bg{position:absolute;inset:0;--h:-40vmax;background:radial-gradient(circle at 50% 47%,transparent var(--h),#ffd93b 0 calc(var(--h) + 4vmax),#ea523b 0 calc(var(--h) + 8vmax),#1fa86d 0 calc(var(--h) + 12vmax),#a05bf0 0 calc(var(--h) + 16vmax),#f08218 0 calc(var(--h) + 20vmax),#5b63ea 0 calc(var(--h) + 24vmax),#12a5ab 0 calc(var(--h) + 28vmax),#ec4f8f 0 calc(var(--h) + 32vmax),transparent 0),radial-gradient(circle at 50% 47%,transparent var(--h),#ffe15a 0,#ffcf24 70vmax)}
+.intro{--ink:#1b1f45;--acc:#ffd93b;--spring:cubic-bezier(.2,1.35,.4,1);--g:22%;--mh:min(64vh,58vw);--ch:min(33vh,19.5vw);position:fixed;inset:0;z-index:100;overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+.in-bg{position:absolute;inset:0;--h:-40vmax;background:radial-gradient(circle at 50% 47%,transparent var(--h),#ffd93b 0 calc(var(--h) + 7vmax),#fff 0 calc(var(--h) + 10vmax),#5aa2f8 0 calc(var(--h) + 18vmax),transparent 0),radial-gradient(circle at 50% 47%,transparent var(--h),#2b80ee 0,#1257bd 78vmax)}
 .in-ui{position:absolute;inset:0;opacity:0}.go .in-ui{opacity:1}
+/* เวที: พื้นเข้มด้านล่าง (.flr) กับดวงกลมเหลือง (.sun) ใช้ร่วมกันทุกฉาก สีจึงเป็นชุดเดียว */
+.flr{position:absolute;inset:auto 0 0;height:var(--g);background:var(--c2,#0b3f94)}
+.sun{position:absolute;width:var(--sd);height:var(--sd);border-radius:50%;background:#ffd93b;translate:-50% -50%}
 /* แสงนุ่มหลังตัวครู: ดวงแสงหนึ่งดวงกับลำแสงจางที่หมุนช้า */
-.in-light{position:absolute;left:50%;top:var(--cy);width:min(150vw,150vh);aspect-ratio:1;translate:-50% -50%;opacity:0;background:radial-gradient(closest-side,rgba(255,248,214,.62),rgba(255,240,180,.26) 34%,rgba(255,240,180,.08) 62%,transparent)}
-.in-light i{position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,250,225,.2) 0deg,transparent 9deg 21deg,rgba(255,250,225,.2) 30deg);-webkit-mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%);mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%)}
-.in-word{position:absolute;inset:0;display:grid;grid-template-columns:1fr min(24vw,40vh) 1fr;align-content:center;font:800 min(8.2vw,24vh)/1.5 var(--head);height:calc(var(--cy)*1.7);white-space:nowrap}
-.in-word .wa{grid-column:1;justify-self:end}.in-word .wb{grid-column:3;justify-self:start}
-.in-word i{display:inline-block;font-style:normal;opacity:0}
+.in-light{position:absolute;left:50%;top:44%;width:min(140vw,140vh);aspect-ratio:1;translate:-50% -50%;opacity:0;background:radial-gradient(closest-side,rgba(190,222,255,.55),rgba(150,200,255,.2) 40%,transparent);clip-path:inset(0 -50vw 0)}
+.in-light i{position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,255,255,.13) 0deg,transparent 9deg 21deg,rgba(255,255,255,.13) 30deg);-webkit-mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%);mask:radial-gradient(closest-side,transparent 16%,#000 34%,transparent 96%)}
+.in-disc{position:absolute;left:50%;bottom:calc(var(--g) - 7.5vh);width:min(52vh,56vw);height:11vh;translate:-50% 0;border-radius:50%;background:#ffd93b;box-shadow:0 2vh 0 #d99e00;opacity:.01}
+.in-word{position:absolute;left:0;right:0;top:21%;display:grid;grid-template-columns:1fr min(26vw,44vh) 1fr;font:800 min(8vw,22vh)/1.5 var(--head);white-space:nowrap}
+.in-word .wa{grid-column:1;justify-self:end}.in-word .wb{grid-column:3;justify-self:start;color:#ffd93b}
+.in-word i{display:inline-block;font-style:normal}
 .in-hero{position:absolute;inset:0}
-.in-me{position:absolute;left:50%;bottom:24%;height:64%;translate:-50% 0;opacity:0}.in-me img{display:block;height:100%;width:auto;-webkit-mask:linear-gradient(#000 82%,transparent 98%);mask:linear-gradient(#000 82%,transparent 98%)}
-.in-half{position:absolute;left:50%;top:var(--oy);width:0;height:0}
-.in-half.back{clip-path:polygon(-100vw -100vh,100vw -100vh,100vw 0,-100vw 0)}.in-half.front{clip-path:polygon(-100vw 0,100vw 0,100vw 100vh,-100vw 100vh)}
-.in-orbit{transform:scale(0,0)}
-.in-spin b,.in-spin em{position:absolute;left:0;top:0;width:0;height:0}
-.in-spin b{transform:rotate(var(--a)) translateX(var(--R)) rotate(calc(var(--a)*-1))}
-.in-spin img{position:absolute;width:var(--ic);height:var(--ic);left:calc(var(--ic)/-2);top:calc(var(--ic)/-2);transform:scaleY(calc(1/var(--sq)))}
-.in-cap{position:absolute;inset:auto 0 calc(7% + env(safe-area-inset-bottom));text-align:center;font-size:clamp(16px,1.4vw,20px);line-height:1.6}
-.in-cap strong{display:block;color:#c2261c;font:800 clamp(34px,4.2vw,64px)/1.4 var(--head)}
-.in-cap>*{opacity:0}
+.in-me{position:absolute;left:50%;bottom:calc(var(--g) - 3vh);height:var(--mh);translate:-50% 0}.in-me img{display:block;height:100%;width:auto}
+.in-crew img{position:absolute;bottom:calc(var(--g) - 4vh + var(--k)*1.2vh);height:var(--ch);width:auto;translate:-50% 0;left:calc(50% + var(--s)*(min(31vh,15.5vw) + var(--k)*min(23vh,13.4vw)))}.in-crew .l{--s:-1}.in-crew .r{--s:1}
+.in-cap{position:absolute;inset:auto 0 calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:baseline;gap:6px 20px;font-size:clamp(17px,1.6vw,24px);line-height:1.5}
+.in-cap strong{color:#ffd93b;font:800 clamp(28px,min(3.2vw,5.4vh),50px)/1.3 var(--head)}
 /* ค่า .01 แทน 0 ให้เบราว์เซอร์วาดฉากต้อนรับเตรียมไว้หลังแผ่นสี ม่านเปิดแล้วไม่สะดุด */
-.in-light,.in-me,.in-word i,.in-cap>*{opacity:.01;will-change:transform,opacity}
-.in-bar{position:absolute;inset:auto var(--pad) calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,1fr);gap:6px;list-style:none;padding:0}
-.in-bar li{height:5px;border-radius:9px;background:rgba(20,22,60,.22);overflow:hidden}
+.in-light,.in-me,.in-word i,.in-cap>*,.in-crew img{opacity:.01;will-change:transform,opacity}
+.in-bar{position:absolute;inset:auto var(--pad) calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,1fr);gap:6px;list-style:none;padding:0}
+.in-bar li{height:5px;border-radius:9px;background:rgba(10,14,50,.28);overflow:hidden}
 .in-bar li::after{content:'';display:block;height:100%;border-radius:9px;background:#fff;transform:translateX(-101%)}
 .in-bar span{display:none}
 .in-skip{position:absolute;right:var(--pad);top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:4px 22px;border-radius:99px;background:#1b1f45;color:#fff;font:600 17px var(--head)}
 
 .go .in-light{animation:in-glow 1.4s ease-out 6.1s both}.go .in-light i{animation:in-turn 60s linear infinite}
 @keyframes in-glow{from{opacity:.01;transform:scale(.6)}to{opacity:1;transform:none}}
+.go .in-disc{animation:in-pop .6s var(--spring) 6s both}@keyframes in-pop{from{opacity:.01;transform:scale(.3)}40%{opacity:1}to{opacity:1;transform:none}}
+.go .in-me{animation:in-rise .95s var(--out) 6.05s both}
 .go .in-word i{animation:in-let .75s var(--spring) calc(6.2s + var(--n)*45ms) both}
-.go .in-me{animation:in-rise .95s var(--out) 6s both}
-.go .in-orbit{animation:in-wide 1.2s var(--out) 6.3s both}
-.go .in-spin{animation:in-turn 13s linear infinite}.go .in-spin em{animation:in-turn 13s linear infinite reverse}
-.go .in-cap>*{animation:in-up .7s var(--out) 7s both}.go .in-cap strong{animation:in-let .6s var(--spring) 6.8s both}
+.go .in-crew img{animation:in-jump .7s var(--spring) calc(6.55s + var(--k)*.13s) both}
+@keyframes in-jump{from{opacity:.01;transform:translateY(70%) scale(.7,.8)}45%{opacity:1}to{opacity:1;transform:none}}
+.go .in-cap>*{animation:in-up .6s var(--out) 7.05s both}
 .go .in-bar li::after{animation:in-fill 1.12s linear calc(var(--i)*1.12s) both}
 @keyframes in-turn{to{transform:rotate(360deg)}}
 @keyframes in-let{from{opacity:.01;transform:translateY(70%) rotate(9deg) scale(.6)}40%{opacity:1}to{opacity:1;transform:none}}
-@keyframes in-rise{from{opacity:.01;transform:translateY(46%) scale(.86)}45%{opacity:1}to{opacity:1;transform:none}}
-@keyframes in-wide{from{transform:scale(0,0) rotate(-70deg)}to{transform:scale(1,var(--sq)) rotate(0)}}
+@keyframes in-rise{from{opacity:.01;transform:translateY(30%) scale(.86)}45%{opacity:1}to{opacity:1;transform:none}}
 @keyframes in-up{from{opacity:.01;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes in-fill{to{transform:none}}
 
-/* จังหวะสีสด: แผ่นสีพุ่งเข้าทีละแผ่น คำใหญ่กับโมเดลเด้งตาม แล้วม่าน 8 สีกวาดปิดและแยกออก */
+/* จังหวะสี: แผ่นสีพุ่งเข้าทีละแผ่น คำใหญ่อยู่ข้างหนึ่ง ตัวการ์ตูนยืนหน้าดวงกลมอีกข้าง แล้วม่านปิดและแยกออก */
 .in-beats,.in-strips{position:absolute;inset:0;overflow:hidden}
 .go .in-beats{animation:in-hide .08s linear 3s forwards}
-.bt{--fz:min(calc(96vw/var(--len)),58vh);--t:calc(.05s + var(--i)*.47s);position:absolute;inset:-9vmax;background:var(--c);clip-path:polygon(calc(var(--dx)*var(--dx)*9vmax) 0,100% 0,calc(100% - var(--dx)*var(--dx)*9vmax) 100%,0 100%);transform:translate(calc(var(--dx)*125vw),calc(var(--dy)*135vh));will-change:transform}
-.bt-in{position:absolute;inset:9vmax;color:#fff}
-.bw,.gh{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;font:800 var(--fz)/1.5 var(--head);translate:0 -50%;white-space:nowrap}
-.gh{top:6%;left:-30vw;right:auto;color:var(--c2);font-size:calc(var(--fz)*.62)}.gh.lo{top:94%;left:-60vw}
-.bt img{position:absolute;left:var(--x);top:var(--y);width:min(30vw,46vh);height:auto;translate:-50% -50%}
+.bt{--sd:min(76vh,46vw);--px:75%;--t:calc(.05s + var(--i)*.47s);position:absolute;inset:-9vmax;background:var(--c);clip-path:polygon(calc(var(--dx)*var(--dx)*9vmax) 0,100% 0,calc(100% - var(--dx)*var(--dx)*9vmax) 100%,0 100%);transform:translate(calc(var(--dx)*125vw),calc(var(--dy)*135vh));will-change:transform}
+.bt.odd{--px:25%}
+.bt-in{position:absolute;inset:9vmax}.bt .flr{inset:auto -9vmax -9vmax;height:calc(var(--g) + 9vmax)}
+.bt .sun,.say1 .sun{left:var(--px);top:46%}
+.bt img,.say1 img{position:absolute;left:var(--px);bottom:calc(var(--g) - 4vh);height:min(72vh,56vw);width:auto;translate:-50% 0;transform-origin:50% 100%}
+.bw{position:absolute;top:44%;left:calc(100% - var(--px) + 2%);margin:0;font:800 min(calc(70vw/var(--len)),50vh)/1.5 var(--head);translate:-50% -50%;white-space:nowrap}.bt.odd .bw{left:73%}
 .go .bt{animation:in-slam .5s cubic-bezier(.16,1,.3,1) var(--t) both}
 .go .bw{animation:in-word .62s cubic-bezier(.16,1,.3,1) var(--t) both}
-.go .gh{animation:in-run 1.5s linear var(--t) both}.go .gh.lo{animation-direction:reverse}
-.go .bt img{animation:in-toss .6s var(--spring) calc(var(--t) + .08s) both}
+.go .bt .sun{animation:in-pop .5s var(--spring) var(--t) both}
+.go .bt img{animation:in-toss .55s var(--spring) calc(var(--t) + .06s) both}
 @keyframes in-hide{to{opacity:0}}
 @keyframes in-slam{to{transform:none}}
 @keyframes in-word{from{transform:translate(calc(var(--dx)*-55vw),calc(var(--dy)*-60vh)) scale(1.35)}to{transform:none}}
-@keyframes in-run{from{transform:none}to{transform:translateX(-16vw)}}
-@keyframes in-toss{from{opacity:0;transform:translateY(38vh) rotate(-50deg) scale(.4)}35%{opacity:1}to{opacity:1;transform:rotate(6deg)}}
-/* ฉากต้อนรับต่อกัน 3 จังหวะ: ยินดีต้อนรับ > เข้าสู่ PA > ตัวครูกับชื่อและตำแหน่ง */
+@keyframes in-toss{from{opacity:0;transform:translateY(40%) scale(.8,.7)}35%{opacity:1}to{opacity:1;transform:none}}
+/* ฉากต้อนรับต่อกัน 3 จังหวะ: ยินดีต้อนรับ > เข้าสู่ PA > ภาพหมู่ครูกับชื่อและตำแหน่ง */
 .say1,.say2,.s2-in{position:absolute;inset:0;overflow:hidden}
-.say1{display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#ffe15a,#ffcf24 70vmax)}
-.say1 p{font:800 min(16.4vw,46vh)/1.45 var(--head);white-space:nowrap}.say1 i{display:inline-block;font-style:normal;opacity:.01;will-change:transform,opacity}
-.say1 span:last-child{color:#c2261c}
-.go .say1{animation:in-hide .08s linear 5.25s forwards}.go .say1 p{animation:in-drift 2.2s linear 3.2s both}
-.go .say1 i{animation:in-let .6s var(--spring) calc(3.3s + var(--n)*50ms) both}
-.say2{transform:translateY(120vh);will-change:transform}.s2-in{background:#1a6fdc;color:#fff;--c2:#3a8af0;--fz:52vh}
+.say1{--sd:min(76vh,46vw);--px:25%;background:radial-gradient(circle at 25% 46%,#3a8af0,#1a6fdc 60vmax)}
+.say1 p{position:absolute;left:50%;top:43%;translate:0 -50%;font:800 min(13.6vw,31vh)/1.4 var(--head);white-space:nowrap}.say1 p span{display:block}.say1 p i{display:inline-block;font-style:normal;opacity:.01;will-change:transform,opacity}
+.say1 span:last-child{color:#ffd93b}
+.go .say1{animation:in-hide .08s linear 5.25s forwards}
+.go .say1 img{animation:in-toss .6s var(--spring) 3.3s both,in-wave 1.1s ease-in-out 3.95s infinite}@keyframes in-wave{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.go .say1 p i{animation:in-let .6s var(--spring) calc(3.35s + var(--n)*50ms) both}
+.say2{transform:translateY(120vh);will-change:transform}.s2-in{--sd:min(118vh,86vw);background:#ffd02a;color:var(--ink)}
+.s2-in .sun{left:50%;top:50%;background:#ffe36e}
 .s2-t{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center}
-.s2-a{font:800 min(9vw,15vh)/1.4 var(--head)}.s2-b{font:800 min(44vw,56vh)/.95 var(--head);color:#ffd93b}.s2-c{font:600 clamp(18px,2.2vw,32px)/1.6 var(--head)}
+.s2-a{font:800 min(9vw,14vh)/1.4 var(--head)}.s2-b{font:800 min(44vw,54vh)/.95 var(--head);color:#1257bd}.s2-c{font:700 clamp(18px,2.3vw,34px)/1.6 var(--head);margin-top:1vh}
 .go .say2{animation:in-slam .5s cubic-bezier(.16,1,.3,1) 4.7s forwards,in-exit .55s cubic-bezier(.7,0,.3,1) 5.9s forwards}
 .go .s2-a{animation:in-up .5s var(--out) 4.78s both}.go .s2-b{animation:in-punch .6s var(--spring) 4.95s both}.go .s2-c{animation:in-up .5s var(--out) 5.15s both}
-.go .say2 .gh{animation:in-run 1.6s linear 4.7s both}.go .say2 .gh.lo{animation-direction:reverse}
-@keyframes in-drift{from{transform:none}to{transform:scale(1.05)}}
+.go .say2 .sun{animation:in-pop .7s var(--spring) 4.85s both}
 @keyframes in-punch{from{opacity:0;transform:scale(2.4)}40%{opacity:1}to{opacity:1;transform:none}}
 @keyframes in-exit{from{transform:none}to{transform:translateY(-120vh)}}
 .in-strips{display:grid;grid-template-columns:repeat(8,1fr)}
@@ -719,22 +718,24 @@ button.job:hover{transform:translateY(-6px)}
 @keyframes in-shut{to{transform:none}}
 @keyframes in-part{from{transform:none}to{transform:translateY(calc(var(--s)*-102%))}}
 
-/* เปิดม่าน: ของทุกชิ้นพุ่งออก แล้ววงสีของทั้ง 8 หน้าขยายจากกลางจอเผยหน้าเว็บ */
+/* เปิดม่าน: ทุกอย่างพุ่งออก แล้ววงเหลือง ขาว ฟ้า ขยายจากกลางจอเผยหน้าเว็บ */
 .lift{pointer-events:none}
 .lift .in-ui{animation:in-gone .5s ease-in both}
-.lift .in-hero{animation:in-zoom .5s cubic-bezier(.6,0,.9,.5) both;transform-origin:50% 47%}
-.lift .in-word{animation:in-zoom .5s cubic-bezier(.6,0,.9,.5) both}
+.lift .in-hero,.lift .in-word{animation:in-zoom .5s cubic-bezier(.6,0,.9,.5) both;transform-origin:50% 47%}
 .lift .in-bg{animation:in-iris 1.35s cubic-bezier(.55,.05,.3,1) .12s both}
 @keyframes in-gone{60%{opacity:1}to{opacity:0}}
 @keyframes in-zoom{to{transform:scale(1.7)}}
 @keyframes in-iris{from{--h:-40vmax}to{--h:90vmax}}
 
 @media (max-aspect-ratio:1/1){
-  .intro{--cy:58%;--oy:58%;--R:min(41vw,34vh);--ic:min(21vw,13vh);--sq:.42}
-  .in-word{display:block;height:auto;inset:calc(9.5% + env(safe-area-inset-top)) 0 auto;text-align:center;font-size:min(18vw,11vh);line-height:1.35}
-  .say1 span{display:block;text-align:center}.say1 p{font-size:min(27vw,24vh);line-height:1.35}.s2-in{--fz:30vh}.s2-a{font-size:min(17vw,12vh)}.s2-b{font-size:min(58vw,40vh)}.in-word .wa,.in-word .wb{display:block;justify-self:stretch}
-  .in-me{bottom:21%;height:39%}
-  .bt img{width:min(58vw,34vh)}.bt{--fz:min(calc(118vw/var(--len)),46vw)}.bt:nth-child(odd){--y:25%!important;--x:62%!important}.bt:nth-child(even){--y:76%!important;--x:38%!important}
+  .intro{--g:22%;--mh:min(47vh,118vw);--ch:min(16.5vh,36vw)}
+  .in-word{display:block;top:calc(8.5% + env(safe-area-inset-top));text-align:center;font-size:min(18vw,10vh);line-height:1.35}.in-word .wa,.in-word .wb{display:block;justify-self:stretch}
+  .in-crew img{left:calc(50% + var(--s)*(21vw + var(--k)*18.5vw));bottom:calc(var(--g) - 5vh + var(--k)*2vh)}.in-crew img:nth-child(1),.in-crew img:nth-child(5){display:none}.in-crew img:nth-child(6){--k:1!important}
+  .in-cap{flex-direction:column;align-items:center;gap:0;bottom:calc(30px + env(safe-area-inset-bottom))}.in-cap strong{font-size:min(10vw,5vh)}
+  .bt,.bt.odd,.say1{--px:50%;--sd:min(90vw,48vh)}.bt .sun,.say1 .sun{top:55%}.bt img,.say1 img{height:min(50vh,124vw)}
+  .bw,.bt.odd .bw{left:50%;top:17%;font-size:min(calc(96vw/var(--len)),20vh)}
+  .say1 p{left:0;right:0;top:18%;text-align:center;font-size:min(23vw,12vh);line-height:1.35}
+  .s2-a{font-size:min(17vw,12vh)}.s2-b{font-size:min(58vw,40vh)}
 }
 .kind{scroll-margin-top:140px}
 .ever .yearbar{display:none}
@@ -791,3 +792,11 @@ button.job:hover{transform:translateY(-6px)}
 }
 @media (prefers-reduced-motion:reduce){.way *{animation:none!important}}
 @media (min-width:901px) and (max-width:1100px){.brand span{display:none}}
+
+/* ---------- ตัวการ์ตูนครูประจำหัวข้อ (TOON ใน app.js) ---------- */
+.toon{position:absolute;bottom:0;right:clamp(20px,13vw,230px);height:min(92%,330px);width:auto;cursor:pointer;transform-origin:50% 100%;animation:toon-in .7s cubic-bezier(.2,1.5,.4,1) .15s backwards,way-sway 3.4s ease-in-out .9s infinite}
+.toon.hop{animation:way-hop .75s cubic-bezier(.3,.7,.4,1)}
+@keyframes toon-in{from{opacity:0;transform:translateY(60px) scale(.8)}}
+.end{position:relative}.end .end-l{display:flex;align-items:flex-end;gap:20px;margin-block:-24px -48px}.end .end-l p{align-self:center}.end .toon{position:static;height:170px;flex:none}
+@media (max-width:900px){.toon{height:176px;right:18px}.works-top .toon{height:222px;right:22px}.end .end-l{margin-block:0 -16px}.end .toon{height:140px}}
+@media (prefers-reduced-motion:reduce){.toon{animation:none!important}}

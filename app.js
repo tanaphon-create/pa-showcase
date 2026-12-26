@@ -234,7 +234,11 @@
       duty.length && ['me-duty', 'หน้าที่พิเศษ', `${lead[0]?.role || ''}${lead[0]?.title || ''}`, duties(lead, rest, order)],
     ].filter(Boolean);
   }
-  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}">${id === 'me-duty' ? `<h2>${esc(h)}</h2>${f3('medal', 'corner')}` : `<div class="band"><h2>${esc(h)}</h2>${PA_SCENE(id.slice(3))}</div>`}${body}</section>`).join('')}`; };
+  /* ตัวการ์ตูนครูประจำแต่ละหัวข้อ: รหัสหัวข้อ > ชื่อรูป img/toon-*.webp */
+  const TOON = { about: 'hi', d1: 'teach', d2: 'care', d3: 'study', challenge: 'find', gallery: 'win', certs: 'cert', acts: 'camera', work: 'cert', edu: 'study', time: 'teach' };
+  const toon = (id) => (TOON[id] ? `<img class="toon" src="img/toon-${TOON[id]}.webp" alt="">` : '');
+  document.addEventListener('click', (e) => { const t = e.target.closest?.('.toon'); if (t) { t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); } });
+  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}">${id === 'me-duty' ? `<h2>${esc(h)}</h2>${f3('medal', 'corner')}` : `<div class="band"><h2>${esc(h)}</h2>${PA_SCENE(id.slice(3))}${toon(id.slice(3))}</div>`}${body}</section>`).join('')}`; };
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
   const phone = matchMedia('(max-width:900px),(max-height:500px)');
   const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
@@ -367,8 +371,8 @@
     $('#works').hidden = $('#end').hidden = about; $('#contact').hidden = !about;
     $('#works-p').textContent = domNo(s) ? `ด้านที่ ${domNo(s)} ${short(s)}` : s.title;
     $('#works-h').textContent = EVER[s.id] ? `${s.id === 'certs' ? 'เกียรติบัตร' : 'อัลบั้มกิจกรรม'}ปี ${Y}` : s.id === 'challenge' ? 'รายละเอียด' : `${s.id === 'gallery' ? 'รางวัล' : 'ผลงาน'}ปี ${Y}`;
-    $('#works-3').innerHTML = PA_SCENE(s.id);
-    const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
+    $('#works-3').innerHTML = PA_SCENE(s.id) + toon(s.id);
+    const nx = secs[(cur + 1) % secs.length]; $('#end-t').textContent = `จบหัวข้อ ${short(s)}`; $('#end-toon').src = `img/toon-${TOON[nx.id] || 'hi'}.webp`; $('#go-next').textContent = `ไปต่อ: ${short(nx)}`; $('#go-next').dataset.next = (cur + 1) % secs.length;
     $('#present').hidden = EVER[s.id] ? !(s.id === 'certs' ? CERTS : ACTS).length : !own.some((w) => w.files.length);
     const film = s.id === 'acts';                               // ภาพกิจกรรม: เลื่อนดูภาพเด่นก่อน แล้วค่อยถึงอัลบั้ม
     $('#works')[film ? 'before' : 'after']($('#trip'));
