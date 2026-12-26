@@ -160,7 +160,7 @@
     return `<p class="dom">${domNo(s) ? `ด้านที่ ${domNo(s)}` : `ปีการศึกษา ${esc(Y)}`}</p><h1>${esc(short(s))}</h1><p class="sub">${esc(s.subtitle)}</p>${st.length ? `<dl>${st.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>` : ''}`;
   }
   /* ปีที่เลือกยังว่าง: บอกตรง ๆ แล้วให้กดไปปีที่มี */
-  const elsewhere = (A, what) => `<div class="none"><p>ยังไม่มี${what}ในปีการศึกษา ${esc(Y)}</p><p class="gos">${[...new Set(A.map((x) => x.ay))].sort().reverse().map((y) => `<button class="btn" data-year="${y}">ดูปี ${y}</button>`).join('')}</p></div>`;
+  const elsewhere = (A, what) => `<div class="none nd">${doll('laptop')}<div><p>ยังไม่มี${what}ในปีการศึกษา ${esc(Y)}</p><p class="gos">${[...new Set(A.map((x) => x.ay))].sort().reverse().map((y) => `<button class="btn" data-year="${y}">ดูปี ${y}</button>`).join('')}</p></div></div>`;
   const ofDom = (id) => works.filter((w) => w.dom === id);
   function panel(s) {
     if (s.id === 'certs' && CERTS.length) return `<ul>${Object.entries(CK).map(([k, c]) => { const L = CERTS.filter((x) => x.k === k); return L.length ? `<li><button class="row go" data-to="kind-${k}"><span><strong>${c[1]}</strong><small>ล่าสุด ${esc(L[0].d)}</small></span>${cnt(L.length)}</button></li>` : ''; }).join('')}</ul>`;
@@ -216,7 +216,7 @@
   function duties(lead, rest, order) {
     const X = window.PA_DUTY, gi = (x) => X.GROUPS.findIndex(([g]) => g === (X.of(x.title).g || 'kids')); rest.sort((p, q) => gi(p) - gi(q)); const P = [...lead, ...rest].map((x) => X.page(x.title, Y)); orderList = P.filter(Boolean).map((p) => p.file);
     const link = (i) => (P[i] ? `data-order="${orderList.indexOf(P[i].file)}"` : ''), say = (i) => `ดูชื่อในคำสั่ง หน้า ${P[i].no}${orderGo}`;
-    return `${X.SCHOOL}<p class="lede">ปีการศึกษา ${esc(Y)} รับผิดชอบ ${lead.length + rest.length} งาน${lead.length ? ' <span class="nb">กดที่แผงเพื่อดูว่าทำอะไรบ้าง</span>' : ''}</p>
+    return `${X.SCHOOL}<p class="lede">ปีการศึกษา ${esc(Y)} รับผิดชอบ ${lead.length + rest.length} งาน${lead.length ? ' <span class="nb">กดที่แผงเพื่อดูว่าทำอะไรบ้าง</span>' : ''}</p><div class="shelf-top">${doll('proud', 'on')}</div>
       <div class="panes">${lead.map((x, k) => { const o = X.of(x.title); return `<article class="pane ${k ? '' : 'on'}">${X.art(o.art)}${f3(o.m)}<h3><button data-pane aria-expanded="${!k}" aria-controls="pane-${k}"><mark>${esc(x.role)}</mark><span class="t">${esc(x.title)}</span><i aria-hidden="true"></i></button></h3><div class="body" id="pane-${k}"><div><p>${text(x.note)}</p>${o.list ? `<h4>${esc(o.head || 'สิ่งที่ทำ')}</h4><ul>${o.list.map((t, n) => `<li style="--k:${n}">${esc(t)}</li>`).join('')}</ul>` : ''}${P[k] ? `<button class="ord" ${link(k)}>${say(k)}</button>` : ''}</div></div></article>`; }).join('')}</div>
       ${rest.length ? `<h3 class="more-h">งานอื่นที่ได้รับมอบหมาย <small>${rest.length} งาน</small></h3>${X.GROUPS.map(([g, h]) => { const L = rest.map((x, j) => ({ x, i: lead.length + j, o: X.of(x.title) })).filter((e) => (e.o.g || 'kids') === g); return L.length ? `<h4 class="grp">${h}<small>${L.length} งาน</small></h4><ul class="jobs" style="--n:${L.length > 5 ? 3 : Math.max(L.length, 3)}">${L.map(({ x, i, o }) => { const el = P[i] ? 'button' : 'div'; return `<li><${el} class="job" style="--c:${o.c || '#ffd93b'}" ${link(i)}><span class="ic">${X.icon(o.icon)}${f3(o.m)}<b>${esc(x.role)}</b></span><span class="jt"><strong>${esc(x.title)}</strong><span>${esc(o.note || '')}</span>${P[i] ? `<em>${say(i)}</em>` : ''}</span></${el}></li>`; }).join('')}</ul>` : ''; }).join('')}` : ''}
       ${order ? `<p class="src">ตามคำสั่งโรงเรียนวังจันทร์วิทยา ที่ ${esc(order)}</p>` : ''}`;
@@ -237,8 +237,12 @@
   /* ตัวการ์ตูนครูประจำแต่ละหัวข้อ: รหัสหัวข้อ > ชื่อรูป img/toon-*.webp */
   const TOON = { about: 'hi', d1: 'teach', d2: 'care', d3: 'study', challenge: 'find', gallery: 'win', certs: 'cert', acts: 'camera', work: 'cert', edu: 'study', time: 'teach' };
   const toon = (id) => (TOON[id] ? `<img class="toon" src="img/toon-${TOON[id]}.webp" alt="">` : '');
+  // ตัวการ์ตูนที่แทรกในเนื้อหา มีคำพูดได้
+  const doll = (n, cls = '', say = '') => `<span class="doll ${cls}"><img class="toon" src="img/toon-${n}.webp" alt="" loading="lazy">${say ? `<em>${say}</em>` : ''}</span>`;
+  const HELP = { 1.1: 'books', 1.2: 'laptop', 1.3: 'teach', 1.4: 'point', 1.5: 'find', 1.6: 'study', 1.7: 'care', 1.8: 'wai', 2.1: 'laptop', 2.2: 'care', 2.3: 'proud', 2.4: 'hi', 3.1: 'study', 3.2: 'books', 3.3: 'jump' };
+  const KDOLL = { T: 'laptop', C: 'jump', S: 'proud' };
   document.addEventListener('click', (e) => { const t = e.target.closest?.('.toon'); if (t) { t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); } });
-  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}">${id === 'me-duty' ? `<h2>${esc(h)}</h2>${f3('medal', 'corner')}` : `<div class="band"><h2>${esc(h)}</h2>${PA_SCENE(id.slice(3))}${toon(id.slice(3))}</div>`}${body}</section>`).join('')}`; };
+  const me = () => { const P = meParts(); return `<nav class="jump" aria-label="หมวดในหน้านี้">${P.map(([id, h]) => `<button data-to="${id}">${esc(h)}</button>`).join('')}</nav>${P.map(([id, h, , body]) => `<section class="part" id="${id}">${id === 'me-duty' ? `<h2>${esc(h)}</h2>` : `<div class="band"><h2>${esc(h)}</h2>${PA_SCENE(id.slice(3))}${toon(id.slice(3))}</div>`}${body}</section>`).join('')}`; };
   /* มือถือ: จอแรกเป็นเวทีเต็มจอพอดี รายการข้อมูลย้ายไปเป็นหน้าที่สอง */
   const phone = matchMedia('(max-width:900px),(max-height:500px)');
   const place = () => { if (phone.matches) $('#facts').append($('#panel')); else $('#stage').insertBefore($('#panel'), $('.switch')); };
@@ -363,7 +367,7 @@
     const go = w.page ? 'ดูรายละเอียดทั้งหมด' : w.files.length ? `เปิดดู${n ? ` ${n}` : ''}` : 'ดูรายละเอียด';
     return `<button class="card" style="${w.vars}" data-work="${w.i}"><span class="pic ${w.files[0]?.kind || ''}">${pile ? `<span class="pile">${pile}</span>` : th ? `<img class="obj" src="${th}" alt="">` : ''}</span><span class="tx">${w.term || w.tag ? `<span class="tag">${w.term ? `เทอม ${w.term}` : esc(w.tag)}</span>` : ''}<strong>${esc(w.title)}</strong>${isTodo(w.detail) ? '' : `<span class="de">${esc(w.detail)}</span>`}<span class="go">${go}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`;
   };
-  const none = (t) => `<p class="none">${waiting ? 'กำลังโหลดผลงาน' : t}</p>`;
+  const none = (t, big) => (big ? `<div class="none nd">${doll('laptop')}<p>${waiting ? 'กำลังโหลดผลงาน' : t}</p></div>` : `<p class="none">${waiting ? 'กำลังโหลดผลงาน' : t}</p>`);
   /* ส่วนล่างของหน้า: มีเฉพาะเนื้อหาของหัวข้อที่เลือกอยู่ ไม่ปนหัวข้ออื่น */
   function lower() {
     const s = secs[cur], own = ofDom(s.id), about = s.id === 'about';
@@ -391,7 +395,7 @@
     const L = CERTS.filter((c) => !ckind || c.k === ckind);
     const one = (c) => `<li><button class="cf" data-cert="${c.i}"><span class="fr ${c.p ? 'tall' : ''}"><img src="img/cert/${c.id}-s.webp" alt="" loading="lazy" width="${c.p ? 453 : 640}" height="${c.p ? 640 : 453}"></span>${c.l ? `<em>${esc(c.l)}</em>` : ''}<strong>${esc(c.t)}</strong><span class="by">${esc(c.o)}</span><time>${esc(c.d)}</time></button></li>`;
     return `<div class="ctools"><div class="seg" role="group" aria-label="เลือกประเภทเกียรติบัตร">${[['', 'ทั้งหมด', CERTS.length], ...Object.entries(CK).map(([k, c]) => [k, c[0], CERTS.filter((x) => x.k === k).length])].filter((x) => x[2]).map(([k, l, n]) => `<button data-ck="${k}" aria-pressed="${k === ckind}">${l} <small>${n}</small></button>`).join('')}</div></div>`
-      + Object.entries(CK).map(([k, c]) => { const g = L.filter((x) => x.k === k); return g.length ? `<section class="kind" id="kind-${k}" style="--c:${c[2]}"><h3 class="kind-h">${c[1]}<small>${g.length} ใบ</small></h3><ul class="cfs">${g.map(one).join('')}</ul></section>` : ''; }).join('');
+      + Object.entries(CK).map(([k, c]) => { const g = L.filter((x) => x.k === k); return g.length ? `<section class="kind" id="kind-${k}" style="--c:${c[2]}"><h3 class="kind-h">${c[1]}<small>${g.length} ใบ</small></h3>${doll(KDOLL[k] || 'cert', 'on')}<ul class="cfs">${g.map(one).join('')}</ul></section>` : ''; }).join('');
   }
   /* อัลบั้มกิจกรรม: แต่ละกิจกรรมเป็นแถวภาพเลื่อนซ้ายขวา มีคำบรรยายใต้ภาพ */
   // ปุ่มกระโดดไปแต่ละเดือน ขึ้นเมื่อมีหลายกิจกรรม
@@ -400,26 +404,31 @@
     const M = []; ACTS.forEach((a, i) => { const m = (/[ก-์]+\.[ก-์]+\./.exec(a.date) || [])[0], x = M.find((q) => q.m === m); if (x) x.n++; else if (m) M.push({ m, i, n: 1 }); });
     return `<nav class="ctools months" aria-label="ไปยังเดือน"><div class="seg">${M.map((q) => `<button data-to="act-${q.i}">${q.m} <small>${q.n}</small></button>`).join('')}</div></nav>`;
   };
-  const albums = () => !ACTS.length ? elsewhere(ACT_ALL, 'ภาพกิจกรรม') : monthNav() + ACTS.map((a, i) => `<section class="act" id="act-${i}"><header class="act-h"><p>${esc(a.date)} · ${a.shots.length > 1 ? `ทั้งหมด ${a.shots.length} รูป` : '1 รูป'}</p><h3>${esc(a.title)}</h3><p class="de">${esc(a.text)}</p></header><div class="rail-w"><ul class="rail" tabindex="0" aria-label="ภาพกิจกรรม ${esc(a.title)} เลื่อนซ้ายขวา">${a.shots.map(([f, cap], k) => `<li><button data-act="${i}" data-k="${k}" aria-label="เปิดรูป ${esc(cap)}"><img src="img/act/${f}-s.webp?v=40" alt="" loading="lazy" width="900" height="675" draggable="false"></button></li>`).join('')}</ul><p class="rcap" aria-hidden="true"></p>${a.shots.length > 1 ? `<button class="arrow rl" data-rail="-1" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow rr" data-rail="1" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div></section>`).join('');
+  const albums = () => !ACTS.length ? elsewhere(ACT_ALL, 'ภาพกิจกรรม') : monthNav() + ACTS.map((a, i) => `<section class="act" id="act-${i}"><header class="act-h"><p>${esc(a.date)} · ${a.shots.length > 1 ? `ทั้งหมด ${a.shots.length} รูป` : '1 รูป'}</p><h3>${esc(a.title)}</h3><p class="de">${esc(a.text)}</p>${i ? '' : doll('point', 'on', 'เลื่อนซ้ายขวาดูรูปได้เลยครับ')}</header><div class="rail-w"><ul class="rail" tabindex="0" aria-label="ภาพกิจกรรม ${esc(a.title)} เลื่อนซ้ายขวา">${a.shots.map(([f, cap], k) => `<li><button data-act="${i}" data-k="${k}" aria-label="เปิดรูป ${esc(cap)}"><img src="img/act/${f}-s.webp?v=40" alt="" loading="lazy" width="900" height="675" draggable="false"></button></li>`).join('')}</ul><p class="rcap" aria-hidden="true"></p>${a.shots.length > 1 ? `<button class="arrow rl" data-rail="-1" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow rr" data-rail="1" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div></section>`).join('');
   function grid() {
     const ev = secs[cur].id; if (EVER[ev]) { $('#terms').hidden = true; $('#grid').innerHTML = ev === 'certs' ? certs() : albums(); PA_ARC(ev === 'certs' ? [] : ACTS.map((a) => a.shots.map((x) => x[1]))); return; }
-    const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
+    const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}${l.length > 1 && l.length % 2 ? `<div class="fill" aria-hidden="true">${doll(s.id === 'gallery' ? 'jump' : 'hi', '', 'กดที่การ์ดเพื่อเปิดดูได้เลยครับ')}</div>` : ''}</div>`;
     $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
     $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
     const hue = (x) => `--c:${IND_C[x.code] || '#33507a'}`, had = (x) => list.filter((w) => w.code === x.code);
     /* ฉากของตัวชี้วัด: โมเดลบนแท่น ของชิ้นเล็กลอยรอบ และคำใหญ่ด้านหลัง แบบเดียวกับหน้าแรกของหัวข้อ */
     const show = (x) => {
       const word = BIG[x.code] || x.name, len = letters(word).length;
-      return `<header class="show"><span class="big" style="--len:${len}" aria-hidden="true">${esc(word)}</span><div class="say0"><b class="no">${esc(x.code)}</b><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p>${outcome(x)}</div><div class="pod" aria-hidden="true"><span class="f3 main" data-m="${IND3[x.code]}" data-pod="${IND_C[x.code]}"></span>${(BITS3[x.code] || []).map((m, i) => `<span class="f3 bit b${i}" data-m="${m}" data-once></span>`).join('')}</div></header>`;
+      return `<header class="show"><span class="big" style="--len:${len}" aria-hidden="true">${esc(word)}</span><div class="say0"><b class="no">${esc(x.code)}</b><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p>${outcome(x)}</div><div class="pod" aria-hidden="true"><span class="f3 main" data-m="${IND3[x.code]}" data-pod="${IND_C[x.code]}"></span>${(BITS3[x.code] || []).map((m, i) => `<span class="f3 bit b${i}" data-m="${m}" data-once></span>`).join('')}${doll(HELP[x.code] || 'hi')}</div></header>`;
     };
     const block = (x, l) => l.length && IND3[x.code] ? `<section class="ind stage3" id="ind-${esc(x.code)}" style="${hue(x)}">${show(x)}${cards(l)}</section>` : `<section class="ind ${l.length ? '' : 'nil'}" id="ind-${esc(x.code)}" style="${hue(x)}"><header><b class="no">${esc(x.code)}</b><div class="hd"><h3>${esc(x.name)}</h3><p>${esc(Y === NOW && !isTodo(x.detail) ? x.detail : SCOPE[x.code]?.[1] || '')}</p></div>${outcome(x)}${f3(IND3[x.code])}</header>${l.length ? cards(l) : none(term ? `ยังไม่มีผลงานในเทอม ${term}` : 'ยังไม่มีผลงานในตัวชี้วัดนี้')}</section>`;
     const jump = () => `<nav class="jump" aria-label="ไปยังตัวชี้วัด">${xs.map((x) => { const n = had(x).length; return `<button data-ind="${esc(x.code)}" style="${hue(x)}" class="${n ? '' : 'nil'}"><b>${esc(x.code)}</b>${esc(SCOPE[x.code]?.[0] || x.name)}${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}</nav>`;
+    // แยกข้อความเป็น ปัญหา วิธีแก้ เป้าหมาย ถ้าเขียนไว้ในรูปแบบเดิม
+    const challenge = (x) => {
+      const m = /^การแก้ปัญหา([\s\S]+?)\s+ด้วย([\s\S]+?)\s+เป้าหมายคือ([\s\S]+)$/.exec(String(x.detail || '').trim());
+      return `<article class="say chal"><h3>${esc(x.title)}</h3>${doll('point', 'on')}${m ? `<ol class="steps3">${[['ปัญหา', 'lens'], ['วิธีแก้', 'bulb'], ['เป้าหมาย', 'target']].map(([h, k], i) => `<li>${f3(k)}<div><h4>${h}</h4><p>${esc(m[i + 1])}</p></div></li>`).join('')}</ol>` : `<p>${text(x.detail)}</p>`}</article>`;
+    };
     if (xs.length) {
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = jump() + xs.map((x) => block(x, had(x))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
-      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map((x) => `<article class="say"><h3>${esc(x.title)}</h3><p>${text(x.detail)}</p></article>`).join('') + (list.length ? `<div class="stage3 free" style="--c:#b85600">${cards(list)}</div>` : '');
-    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#8a5d0e">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`);
+      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map(challenge).join('') + (list.length ? `<div class="stage3 free" style="--c:#b85600">${cards(list)}</div>` : '');
+    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#8a5d0e">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`, 1);
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */

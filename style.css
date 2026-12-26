@@ -800,3 +800,41 @@ button.job:hover{transform:translateY(-6px)}
 .end{position:relative}.end .end-l{display:flex;align-items:flex-end;gap:20px;margin-block:-24px -48px}.end .end-l p{align-self:center}.end .toon{position:static;height:170px;flex:none}
 @media (max-width:900px){.toon{height:176px;right:18px}.works-top .toon{height:222px;right:22px}.end .end-l{margin-block:0 -16px}.end .toon{height:140px}}
 @media (prefers-reduced-motion:reduce){.toon{animation:none!important}}
+
+/* ---------- ตัวการ์ตูนในเนื้อหา ---------- */
+.doll{position:relative;display:block;height:150px;width:max-content;flex:none}
+.doll .toon,.works .doll .toon{position:static;display:block;height:100%;width:auto}
+.doll em{position:absolute;z-index:1;right:calc(100% + 10px);top:14%;padding:5px 18px;border-radius:18px;background:#fff;color:#20283a;font:600 17px/1.7 var(--head);white-space:nowrap;box-shadow:0 10px 24px -12px rgba(20,30,60,.45);pointer-events:none}
+.doll em::after{content:"";position:absolute;right:-8px;bottom:9px;width:16px;height:16px;background:#fff;clip-path:polygon(0 0,100% 100%,0 100%)}
+/* ยืนบนขอบบนของแถวถัดไป */
+.doll.on{position:absolute;right:clamp(16px,4vw,60px);bottom:0;z-index:1}
+.shelf-top{position:relative}.shelf-top .doll{height:176px;bottom:-26px}
+.docs-top{position:relative}.docs-top .doll{height:150px;right:calc(var(--pad) + 40px);bottom:-22px}
+.kind{position:relative}.kind::before{content:"";position:absolute;left:0;right:0;top:52px;height:4px;border-radius:4px;background:var(--c)}.kind .doll.on{bottom:auto;top:-74px;height:128px;right:clamp(12px,5vw,72px)}.kind .cfs{margin-top:30px}.kind,.kind+.kind{margin-top:92px}
+.act-h{position:relative}.act-h .doll{height:190px;bottom:-10px}
+/* การ์ดเหลือช่องว่าง: ให้ตัวการ์ตูนยืนแทน */
+.fill{display:flex;align-items:flex-end;justify-content:flex-end;padding-right:12%}.fill .doll{height:200px}
+/* ผู้ช่วยข้างแท่นในแผงตัวชี้วัด */
+.pod .b1{display:none}.pod .doll{position:absolute;left:-7%;bottom:-14px;height:52%;z-index:2}
+/* กล่องว่าง */
+.none.nd{display:flex;align-items:center;gap:28px;padding:22px 32px}.none.nd .doll{height:150px}
+/* ประเด็นท้าทาย */
+.chal{position:relative;margin-top:96px;padding-bottom:28px}.say.chal>.doll{bottom:auto;top:-128px;height:206px;right:clamp(24px,6vw,90px);z-index:0}
+.steps3{position:relative;z-index:1;list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps3 li{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:20px;background:#fff;color:#20283a}
+.steps3 .f3{flex:none;width:96px}.steps3 h4{font:700 22px/1.5 var(--head);color:var(--deep)}.steps3 .say p,.say .steps3 p{margin-top:2px;font-size:17px;line-height:1.65}
+/* ท้ายเว็บ */
+.foot{position:relative}.foot .doll{position:absolute;right:clamp(20px,6vw,100px);bottom:0;height:190px}.foot-row{min-height:128px;align-content:center;padding-right:180px}
+@media (max-width:1100px){.steps3{grid-template-columns:1fr}.steps3 .f3{width:76px}}
+@media (max-width:1040px){.fill{display:none}}
+@media (max-width:900px){
+  .shelf-top .doll{height:118px;bottom:-20px;right:4px}.lede{padding-right:104px}
+  .docs-top .doll{height:104px;right:var(--pad);bottom:-16px}.docs-top p{padding-right:110px}
+  .kind .doll.on{height:104px;top:-50px;right:6px}.kind,.kind+.kind{margin-top:72px}
+  .act-h .doll{display:none}
+  .pod .doll{left:0;bottom:12px;height:46%}
+  .none.nd{gap:16px;padding:16px 18px}.none.nd .doll{height:112px}
+  .chal{margin-top:70px}.say.chal>.doll{height:142px;top:-84px;right:14px}
+  .foot .doll{height:140px;right:16px}.foot .doll em{display:none}.foot-row{padding-right:100px}
+}
+.stage3.free .grid:has(>.card:only-child){grid-template-columns:minmax(0,1fr)}
