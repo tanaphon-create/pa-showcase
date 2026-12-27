@@ -396,37 +396,89 @@
   /* โพเดียมเกียรติบัตร: โชว์ทีละผลงาน รางวัลสูงขึ้นก่อน ป้ายหน้าแท่นบอกระดับ (ข้อความตามใบจริง) */
   const RANK = [/ประเทศ/, /ชนะเลิศ/, /ยอดเยี่ยม/, /ดีเยี่ยม/, /ดีเด่น/, /เหรียญ/, /ต้นแบบ/, /ระดับดี/, /เผยแพร่/];
   const rank = (c) => { const n = RANK.findIndex((x) => x.test(c.l || '')); return n < 0 ? 99 : n; };
-  let pdAt = 0, pdTimer = 0;
+  let pdAt = 0, pdTimer = 0, pdX = 0, pdRaf = 0, pdOpen = false;
+  const PDC = [['#b5122f', '#e02440', '#5c0718'], ['#1446b8', '#2f74ee', '#0a2560'], ['#6420ae', '#9148ea', '#35106a'], ['#0a6b3f', '#14945a', '#053a22'], ['#b54700', '#dd6606', '#5e2600'], ['#006670', '#04929c', '#053f46']];
+  const pdCol = (i) => { const c = PDC[i % PDC.length]; return `--bg:${c[0]};--bg2:${c[1]};--pf:${c[2]}`; };
   const pdList = () => { const C = CERTS.filter((c) => c.k === 'C'), A = C.filter((c) => rank(c) < 99); return (A.length ? A : C).sort((a, b) => rank(a) - rank(b)); };
-  const pdCert = (c) => `<button class="pd-c ${c.p ? 'tall' : ''}" data-cert="${c.i}" aria-label="ดูเกียรติบัตรเต็มจอ"><img src="img/cert/${c.id}.webp" alt=""></button>`;
-  const pdText = (c, n) => `<p class="pd-o">${esc(c.o)}</p><h3>${esc(c.t)}</h3><p class="pd-d">${esc(c.d)}</p>${n > 1 ? `<div class="pd-nav"><button class="arrow" data-pd="-1" aria-label="ผลงานก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${pdAt + 1} จาก ${n}</span><button class="arrow" data-pd="1" aria-label="ผลงานถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}`;
+  const pdLab = (c) => esc(c.l || CK[c.k][0]);
+  const pdText = (c) => `<p class="pd-o">${esc(c.o)}</p><h3>${esc(c.t)}</h3><p class="pd-d">${esc(c.d)}</p>`;
+  const pdArrow = (d, l, p) => `<button class="arrow pd-a ${d < 0 ? 'l' : 'r'}" data-pd="${d}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></button>`;
   function podium() {
     const L = pdList(); if (!L.length || (ckind && ckind !== 'C')) return '';
-    pdAt %= L.length; const c = L[pdAt];
-    return `<section class="pd" id="pd" aria-label="โพเดียมเกียรติบัตร"><div class="pd-t">${pdText(c, L.length)}</div><div class="pd-s"><i class="pd-sun"></i><i class="pd-beam"></i><i class="pd-beam b"></i><i class="pd-f"></i>
-      <span class="pdb l"></span><span class="pdb r"></span><span class="pdb m"></span><img class="pd-toon" src="img/toon-win.webp" alt=""><img class="pd-cup" src="${stage3d ? stage3d.icons.trophy : ''}" alt="" ${stage3d ? '' : 'hidden'}>
-      <div class="pd-h">${pdCert(c)}</div><p class="pd-l"><span>${esc(c.l || CK[c.k][0])}</span></p></div></section>`;
+    pdAt %= L.length; pdX = pdAt; const c = L[pdAt], many = L.length > 1;
+    return `<section class="pd ${pdOpen || still ? 'open' : ''}" id="pd" style="${pdCol(pdAt)}" aria-label="โพเดียมเกียรติบัตร">
+      <div class="pd-s"><i class="pd-rays"></i><i class="pd-sun"></i><i class="pd-beam"></i><i class="pd-beam b"></i><i class="pd-f"></i>
+        <span class="pdb l"></span><span class="pdb r"></span><span class="pdb m"></span>
+        <div class="pd-h">${L.map((x, i) => `<button class="pd-c" data-cert="${x.i}" data-n="${i}" aria-label="${pdLab(x)} ${esc(x.t)}"><img src="img/cert/${x.id}.webp" alt="" draggable="false"></button>`).join('')}</div>
+        <img class="pd-toon" src="img/toon-win.webp" alt="" draggable="false"><img class="pd-cup" src="${stage3d ? stage3d.icons.trophy : ''}" alt="" draggable="false" ${stage3d ? '' : 'hidden'}>
+        <p class="pd-l"><span>${pdLab(c)}</span></p><div class="pd-fx" aria-hidden="true"></div>
+        ${many ? pdArrow(-1, 'ผลงานก่อนหน้า', 'M15 5l-7 7 7 7') + pdArrow(1, 'ผลงานถัดไป', 'M9 5l7 7-7 7') : ''}</div>
+      <div class="pd-t" aria-live="polite">${pdText(c)}</div>
+      ${many ? `<div class="pd-m" role="group" aria-label="เลือกผลงาน">${L.map((x, i) => `<button data-pdi="${i}" ${i === pdAt ? 'aria-current="true"' : ''}><img src="img/cert/${x.id}-s.webp" alt="" draggable="false"><span>${pdLab(x)}</span></button>`).join('')}</div>` : ''}
+      <i class="pd-cur l"></i><i class="pd-cur r"></i></section>`;
   }
-  function pdGo(d, by) {
-    const box = $('#pd'), L = pdList(); if (!box || L.length < 2) return;
-    pdAt = (pdAt + d + L.length) % L.length; const c = L[pdAt], h = box.querySelector('.pd-h'), old = h.lastElementChild;
-    const im = new Image(); im.src = `img/cert/${c.id}.webp`;
-    im.decode().catch(() => {}).then(() => {
-      if (L[pdAt] !== c || !box.isConnected) return;
-      [...h.children].forEach((x) => { if (x === old) { x.classList.add('out'); x.tabIndex = -1; setTimeout(() => x.remove(), 420); } else x.remove(); });
-      box.style.setProperty('--d', d); h.insertAdjacentHTML('beforeend', pdCert(c)); h.lastElementChild.classList.add('in');
-      const l = box.querySelector('.pd-l'); l.innerHTML = `<span class="in">${esc(c.l || CK[c.k][0])}</span>`;
-      const f = document.activeElement?.dataset?.pd, t = box.querySelector('.pd-t'); t.innerHTML = pdText(c, L.length); t.classList.remove('in'); t.getBoundingClientRect(); t.classList.add('in');
-      if (f) t.querySelector(`[data-pd="${f}"]`)?.focus({ preventScroll: true });
-      new Image().src = `img/cert/${L[(pdAt + 1) % L.length].id}.webp`;
+  /* วางทุกใบตามตำแหน่งเลื่อน pdX (ทศนิยมได้ตอนลาก) วนต่อกันเมื่อมีตั้งแต่ 3 ใบ */
+  function pdPlace() {
+    const cs = document.querySelectorAll('.pd-c'), n = cs.length, u = parseFloat(getComputedStyle($('.pd-h')).width) / 36, gap = innerWidth <= 900 ? 30 : 34;
+    cs.forEach((el, i) => {
+      let d = i - pdX; if (n > 2) d -= Math.round(d / n) * n;
+      const m = Math.abs(d), o = Math.max(0, Math.min(1, n > 2 ? (Math.min(n / 2, 2.4) - m) * 2.4 : 2 - m));
+      el.style.transform = `translateX(${(d * gap * u).toFixed(1)}px) translateY(${(-Math.min(m, 1) * 3 * u).toFixed(1)}px) rotateY(${(-Math.max(-1, Math.min(1, d)) * 34).toFixed(1)}deg) scale(${Math.max(0.4, 1 - 0.38 * m).toFixed(3)})`;
+      el.style.opacity = o.toFixed(2); el.style.visibility = o ? '' : 'hidden'; el.style.zIndex = 10 - Math.round(m * 2); el.tabIndex = m < 0.5 ? 0 : -1;
     });
-    if (by) clearInterval(pdTimer);                             // ผู้ชมกดเองแล้ว หยุดเปลี่ยนอัตโนมัติ
   }
+  function pdParty() {                                          // ใบขึ้นแท่นแล้ว: ป้ายประทับ คนกับถ้วยกระโดด กระดาษสีโปรย
+    const box = $('#pd'); if (!box || still) return;
+    box.classList.remove('hit'); box.getBoundingClientRect(); box.classList.add('hit');
+    const col = ['#ffd93b', '#ffffff', '#ff7ab0', '#6fe0ff', '#ffb02e'];
+    box.querySelector('.pd-fx').innerHTML = Array.from({ length: innerWidth < 700 ? 26 : 44 }, (_, i) => { const l = i % 2 ? 1 : -1, r = Math.random; return `<i style="left:${50 + l * 19}%;--x:${(l * (r() * 34 - 13)).toFixed(1)};--y:${(-14 - r() * 20).toFixed(1)};--r:${Math.round(r() * 900 - 450)}deg;--t:${(1.5 + r() * 0.9).toFixed(2)}s;background:${col[i % 5]}"></i>`; }).join('');
+    clearTimeout(pdParty.t); pdParty.t = setTimeout(() => { const f = $('.pd-fx'); if (f) f.innerHTML = ''; }, 2600);
+  }
+  function pdTo(i, by) {                                        // i นับต่อเนื่องได้ (เช่น -1 คือวนไปใบท้าย)
+    const box = $('#pd'), L = pdList(), n = L.length; if (!box || n < 2) return;
+    if (by) clearInterval(pdTimer);                             // ผู้ชมเลือกเองแล้ว หยุดเปลี่ยนอัตโนมัติ
+    if (n < 3) i = (i + n) % n;
+    const at = ((i % n) + n) % n, c = L[at], from = pdX, moved = at !== pdAt, d = i > from ? 1 : -1, t0 = performance.now(), ms = still ? 1 : 720;
+    if (moved) {
+      pdAt = at; box.style.cssText = pdCol(at); box.style.setProperty('--d', d); box.classList.remove('hit');
+      const t = box.querySelector('.pd-t'); t.innerHTML = pdText(c); t.classList.remove('in'); t.getBoundingClientRect(); t.classList.add('in');
+      box.querySelector('.pd-l span').innerHTML = pdLab(c);
+      const m = box.querySelector('.pd-m'); [...m.children].forEach((b, k) => { if (k === at) { b.setAttribute('aria-current', 'true'); m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); } else b.removeAttribute('aria-current'); });
+    }
+    cancelAnimationFrame(pdRaf);
+    const step = (now) => {
+      if (!box.isConnected) return;
+      const p = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 + 2.1 * (p - 1) ** 3 + 1.1 * (p - 1) ** 2;      // เลยนิดหนึ่งแล้วเด้งกลับเข้าที่
+      pdX = from + (i - from) * e; pdPlace();
+      if (p < 1) pdRaf = requestAnimationFrame(step); else { pdX = at; pdPlace(); if (moved) pdParty(); }
+    };
+    pdRaf = requestAnimationFrame(step);
+  }
+  const pdGo = (d, by) => pdTo(pdAt + d, by);
   function pdPlay() {
-    clearInterval(pdTimer); const box = $('#pd'); if (!box) return;
-    let x0 = null; box.onpointerdown = (e) => { x0 = e.clientX; }; box.onpointerup = (e) => { const dx = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { box.dataset.drag = 1; setTimeout(() => { delete box.dataset.drag; }, 60); pdGo(dx < 0 ? 1 : -1, 1); } };
+    clearInterval(pdTimer); cancelAnimationFrame(pdRaf); const box = $('#pd'); if (!box) return;
+    const n = pdList().length; pdPlace();
+    if (!box.classList.contains('open')) { const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); pdOpen = true; box.classList.add('open'); setTimeout(pdParty, 900); }, { threshold: 0.35 }); io.observe(box); }
+    if (n < 2) return;
+    let d0 = null;                                              // ลากด้วยเมาส์หรือนิ้ว การ์ดตามมือ
+    const w = () => $('.pd-h').offsetWidth * 0.9;
+    box.onpointerdown = (e) => { if (e.button || e.target.closest('.pd-m,.arrow')) return; d0 = { x: e.clientX, p: pdX, t: performance.now(), on: false }; };
+    box.onpointermove = (e) => {
+      if (!d0) return; const dx = e.clientX - d0.x;
+      if (!d0.on) { if (Math.abs(dx) < 8) return; d0.on = true; d0.p = pdX; cancelAnimationFrame(pdRaf); clearInterval(pdTimer); box.setPointerCapture(e.pointerId); box.classList.add('drag'); box.dataset.drag = 1; }
+      pdX = d0.p - dx / w(); if (n < 3) pdX = Math.max(-0.25, Math.min(n - 0.75, pdX)); pdPlace();
+    };
+    const end = (e) => {
+      if (!d0) return; const q = d0; d0 = null; if (!q.on) return;
+      box.classList.remove('drag'); setTimeout(() => { delete box.dataset.drag; }, 60);
+      const dx = e.clientX - q.x, fast = Math.abs(dx) > 30 && performance.now() - q.t < 350;
+      let to = Math.round(pdX); if (e.type !== 'pointercancel' && to === Math.round(q.p) && (fast || Math.abs(dx) > w() * 0.18)) to += dx < 0 ? 1 : -1;
+      if (n < 3) to = Math.max(0, Math.min(n - 1, to)); pdTo(to, 1);
+    };
+    box.onpointerup = end; box.onpointercancel = end;
+    if (!pdPlay.rs) { pdPlay.rs = 1; addEventListener('resize', () => { if ($('.pd-h')) pdPlace(); }); }
     if (still) return;
-    pdTimer = setInterval(() => { const b = $('#pd')?.getBoundingClientRect(); if (!b) return clearInterval(pdTimer); if (document.hidden || $('#view').open || $('#pd').matches(':hover,:focus-within') || b.top > innerHeight * 0.6 || b.bottom < innerHeight * 0.4) return; pdGo(1); }, 6000);
+    pdTimer = setInterval(() => { const b = $('#pd')?.getBoundingClientRect(); if (!b) return clearInterval(pdTimer); if (document.hidden || d0 || $('#view').open || $('#pd').matches(':hover,:focus-within') || b.top > innerHeight * 0.6 || b.bottom < innerHeight * 0.4) return; pdGo(1); }, 6000);
   }
   /* เกียรติบัตรของปีที่เลือก แยก อบรม / แข่งขัน / วิทยากร */
   function certs() {
@@ -494,6 +546,8 @@
       const ck = e.target.closest('[data-ck]'); if (ck) { ckind = ck.dataset.ck; grid(); reveal(); $(`[data-ck="${ckind}"]`).focus({ preventScroll: true }); const y = $('.works').offsetTop; if (scrollY > y) $('.ctools').scrollIntoView({ block: 'start' }); return; }
       const bs = e.target.closest('[data-best]'); if (bs) { const L = certWorks([...bs.closest('ul').querySelectorAll('[data-best]')].map((b) => CERT_ALL.find((c) => c.id === b.dataset.best))); return PA_VIEW.open(L, L[[...bs.closest('ul').children].indexOf(bs.parentNode)]); }
       const pd = e.target.closest('[data-pd]'); if (pd) return pdGo(+pd.dataset.pd, 1);
+      const pi = e.target.closest('[data-pdi]'); if (pi) { const n = pdList().length; let d = +pi.dataset.pdi - pdAt; if (n > 2) d -= Math.round(d / n) * n; return pdGo(d, 1); }
+      const pc = e.target.closest('.pd-c'); if (pc && !pc.closest('[data-drag]') && +pc.dataset.n !== pdAt) { const n = pdList().length; let d = +pc.dataset.n - pdAt; if (n > 2) d -= Math.round(d / n) * n; return pdGo(d, 1); }
       const ce = e.target.closest('[data-cert]'); if (ce && ce.closest('[data-drag]')) return; if (ce) { const L = certWorks(); return PA_VIEW.open(L, L.find((w) => w.i === +ce.dataset.cert)); }
       const ac = e.target.closest('[data-act]'); if (ac) { const L = actWorks(); return PA_VIEW.open(L, L[ac.dataset.act], +ac.dataset.k); }
       const rl = e.target.closest('[data-rail]'); if (rl) { PA_ARC.step(rl.parentNode.querySelector('.rail'), +rl.dataset.rail); return; }
