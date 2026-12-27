@@ -594,8 +594,12 @@
     d.fresh?.then(async (n) => { await window.PA_INTRO?.open; if (n) refresh(n); }).catch((e) => { console.warn('อ่านข้อมูลจาก Drive ไม่ได้:', e.message); if (waiting) refresh(window.PA_FALLBACK); });
     $('#present').onclick = () => EVER[secs[cur].id] ? PA_VIEW.open(secs[cur].id === 'certs' ? certWorks() : actWorks(), null, 0, true) : PA_VIEW.open(listed().filter((w) => w.files.length), null, 0, true);
     // โมเดล 3D โหลดตามมาทีหลัง ถ้าโหลดไม่ได้ เว็บส่วนอื่นยังใช้ได้ครบ
+    if (window.PA_INTRO?.phone) {                                  // มือถือ: ระหว่างรอโมเดล 3D มีรูปยืนแทนบนเวที เนื้อหาด้านล่างอ่านได้ทันที
+      const t = secs[cur].id, im = Object.assign(new Image(), { className: 'shot-wait', alt: '', src: t === 'about' ? 'img/teacher-front.webp' : `img/toon-${TOON[t] || 'hi'}.webp` });
+      $('#shot').append(im); PA_INTRO.open.then(() => { grid(); reveal(); });
+    }
     Promise.resolve(window.PA_INTRO?.quiet).then(() => window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id)))).then(async (s3) => {
-      stage3d = s3;
+      stage3d = s3; const sw = $('.shot-wait'); if (sw) { sw.classList.add('bye'); setTimeout(() => sw.remove(), 500); }
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
       const cup = $('.pd-cup'); if (cup) { cup.src = s3.icons.trophy; cup.hidden = false; }
       if (window.PA_INTRO) { grid(); reveal(); PA_INTRO.ready(); await PA_INTRO.open; s3.show(theme(secs[cur].id).obj, 1); return; }
