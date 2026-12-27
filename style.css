@@ -99,8 +99,7 @@ a{color:inherit}
 .then{position:relative;margin:0;width:min(240px,82%)}
 .then>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px}
 .then>img+.crest{position:absolute;right:-26px;bottom:-14px;width:88px;height:88px;border:5px solid var(--paper)}
-.edu li:not(:last-child)::before{content:'';position:absolute;left:calc(min(240px,82%) + 16px);right:-24px;top:140px;height:2px;background:var(--line)}
-.edu li>div{margin-top:28px}.edu p{font-size:18px;line-height:1.6}.edu .yr{font:600 17px/1.6 var(--head)}.edu .sub{font-size:16px}
+.edu-t{margin-top:24px}.edu p{font-size:18px;line-height:1.6}.edu .yr{font:600 17px/1.6 var(--head)}.edu .sub{font-size:16px}
 .tt-top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}.tt-top .seg{margin:0}.tt-top .only{font:600 20px var(--head)}
 .tt-top .sum{font-size:19px}.tt-top .sum b{font:800 40px/1.3 var(--head)}
 .days{display:none}
@@ -378,9 +377,7 @@ dialog[open]{animation:rise .35s var(--out)}
   .part h2{margin-bottom:18px}.part h4{font-size:19px}
   .crest{width:76px;height:76px}.crest.big{width:84px;height:84px}
   .inst{gap:16px;align-items:flex-start}.inst h4{font-size:22px}.inst dl{grid-template-columns:1fr}
-  .edu{grid-template-columns:1fr;gap:28px}.edu li{display:flex;gap:30px}.edu li>div{margin:0}
-  .then{flex:none;width:116px}.then>img{border-radius:14px}.then>img+.crest{width:56px;height:56px;right:-14px;bottom:auto;top:98px;border-width:4px}
-  .edu li:not(:last-child)::before{left:57px;right:auto;top:145px;bottom:-28px;width:2px;height:auto}
+  .edu{grid-template-columns:1fr;gap:34px}.edu-t{margin-top:16px}
   .school{height:170px}
 }
 @media (min-width:901px) and (max-width:1240px){.nav{gap:10px}.nav nav{gap:14px}.nav nav a{font-size:15px}.info,.panel{bottom:112px}.info h1{font-size:32px}.info .sub{font-size:16px}}
@@ -914,3 +911,20 @@ button.job:hover{transform:translateY(-6px)}
   .pd-m{padding:6px 14px 18px}.pd-m button{flex-basis:auto;min-width:148px}
 }
 @media (prefers-reduced-motion:reduce){.pd *{animation:none!important}.pd,.pd-cur{transition:none}}
+
+/* ---------- การศึกษา: รูปจริงคู่กับการ์ตูนที่โตขึ้นตามวัย ยืนบนเส้นทางเดียวกัน ---------- */
+.edu{gap:40px 0}
+.nw{white-space:nowrap}
+.grow{position:relative;min-height:306px;display:flex;align-items:flex-end;gap:14px;padding-bottom:12px}
+.grow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--acc)}
+.edu li:first-child .grow::after{border-radius:12px 0 0 12px}.edu li:last-child .grow::after{border-radius:0 12px 12px 0}
+.grow .then{flex:none;width:min(212px,50%);margin:0 0 20px 22px}
+.grow .then>img+.crest{right:auto;left:-20px;bottom:-14px;width:80px;height:80px}
+.grow .doll{position:relative;z-index:1;margin-bottom:-3px}.grow .doll .toon{transform-origin:50% 100%}
+.g1 .doll{height:206px}.g2 .doll{height:250px}.g3 .doll{height:294px}
+.edu-t{padding:0 24px 0 22px}.edu .yr{padding:0}
+@media (min-width:901px) and (max-width:1240px){.grow{min-height:222px}.grow .then{width:46%;margin-left:16px}.g1 .doll{height:150px}.g2 .doll{height:180px}.g3 .doll{height:210px}.grow .then>img+.crest{width:62px;height:62px;left:-12px}}
+@media (max-width:900px){
+  .edu li:nth-child(n) .grow::after{border-radius:12px}.grow{gap:22px;min-height:0}.grow .then{width:min(168px,46%);margin-left:14px}.grow .then>img{border-radius:16px}.grow .then>img+.crest{width:64px;height:64px;left:-12px;bottom:-12px;border-width:4px}
+  .g1 .doll{height:166px}.g2 .doll{height:200px}.g3 .doll{height:236px}.edu-t{padding:0 14px}
+}

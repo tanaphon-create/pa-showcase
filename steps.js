@@ -13,7 +13,7 @@ window.PA_BEST_NAMES = {
 };
 window.PA_STEPS = {
   html() {
-    const Y = window.PA_YEARS, C = window.PA_CERTS, last = Y.length - 1;
+    const Y = window.PA_YEARS, C = window.PA_CERTS || [], last = Y.length - 1;
     const card = (id) => { const c = C.find((x) => x.id === id); return c ? `<li><button class="aw" data-best="${id}"><img src="img/cert/${id}-s.webp" width="640" height="453" alt=""><span class="aw-t"><strong>${c.l}</strong><span>${window.PA_BEST_NAMES[id] || c.t}</span><small>${c.o}</small></span><em>ดูเกียรติบัตร</em></button></li>` : ''; };
     return `<section class="way" data-y="${last}" aria-labelledby="way-h"><header><h3 id="way-h">เส้นทางแห่งความเป็นครู</h3><p>เติบโตไปพร้อมกับผู้เรียน ตั้งแต่วันแรกที่รับราชการจนถึงวันนี้</p></header>
       <div class="way-st" role="tablist" aria-label="เลือกปี"><img class="way-me hi" src="img/toon-hi.webp" alt="ตัวการ์ตูนครูธนพลโบกมือทักทาย"><p class="way-say" aria-hidden="true">สวัสดีครับ</p><img class="way-me win" src="img/toon-win.webp" alt="ตัวการ์ตูนครูธนพลชูถ้วยรางวัล">
