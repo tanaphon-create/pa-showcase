@@ -123,7 +123,7 @@
     const ask = new URLSearchParams(location.search).get('year');
     pick(years.includes(ask) ? ask : NOW);
   }
-  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; ckind = ''; CERTS = CERT_ALL.filter((c) => c.ay === y); ACTS = ACT_ALL.filter((a) => a.ay === y); }
+  function pick(y) { Y = y; works = all.filter((w) => w.year === y); works.forEach((w, i) => { w.i = i; }); term = 0; ckind = ''; pdAt = 0; CERTS = CERT_ALL.filter((c) => c.ay === y); ACTS = ACT_ALL.filter((a) => a.ay === y); }
   // ข้อความประเด็นท้าทายในชีตเป็นของปีปัจจุบัน ปีอื่นใช้คำอธิบายจากข้อตกลง PA ของปีนั้น
   const itemsOf = (id) => D.items.filter((x) => x.section === id).map((x) => (id !== 'challenge' || Y === NOW ? x : { ...x, detail: (works.find((w) => w.dom === id && !isTodo(w.detail))?.detail || '').replace(/^ประเด็นท้าทาย:\s*/, '') }));
   const worksOf = (code) => works.filter((w) => w.code === code);
@@ -393,12 +393,47 @@
     const pc = t && /ร้อยละ\s*(\d+)/.exec(t), up = t && /จาก ([\d.]+) เป็น ([\d.]+)/.exec(t);
     return t ? `<div class="out ${done ? 'done' : ''}">${up ? `<b class="up"><small>${up[1]}</small>${up[2]}</b>` : pc ? `<b>${pc[1]}%</b>` : ''}<p><strong>${done ? 'ผลที่เกิดกับผู้เรียน' : 'เป้าหมายกับผู้เรียน'}</strong>${esc(t)}</p></div>` : '';
   }
+  /* โพเดียมเกียรติบัตร: โชว์ทีละผลงาน รางวัลสูงขึ้นก่อน ป้ายหน้าแท่นบอกระดับ (ข้อความตามใบจริง) */
+  const RANK = [/ประเทศ/, /ชนะเลิศ/, /ยอดเยี่ยม/, /ดีเยี่ยม/, /ดีเด่น/, /เหรียญ/, /ต้นแบบ/, /ระดับดี/, /เผยแพร่/];
+  const rank = (c) => { const n = RANK.findIndex((x) => x.test(c.l || '')); return n < 0 ? 99 : n; };
+  let pdAt = 0, pdTimer = 0;
+  const pdList = () => { const C = CERTS.filter((c) => c.k === 'C'), A = C.filter((c) => rank(c) < 99); return (A.length ? A : C).sort((a, b) => rank(a) - rank(b)); };
+  const pdCert = (c) => `<button class="pd-c ${c.p ? 'tall' : ''}" data-cert="${c.i}" aria-label="ดูเกียรติบัตรเต็มจอ"><img src="img/cert/${c.id}.webp" alt=""></button>`;
+  const pdText = (c, n) => `<p class="pd-o">${esc(c.o)}</p><h3>${esc(c.t)}</h3><p class="pd-d">${esc(c.d)}</p>${n > 1 ? `<div class="pd-nav"><button class="arrow" data-pd="-1" aria-label="ผลงานก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${pdAt + 1} จาก ${n}</span><button class="arrow" data-pd="1" aria-label="ผลงานถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}`;
+  function podium() {
+    const L = pdList(); if (!L.length || (ckind && ckind !== 'C')) return '';
+    pdAt %= L.length; const c = L[pdAt];
+    return `<section class="pd" id="pd" aria-label="โพเดียมเกียรติบัตร"><div class="pd-t">${pdText(c, L.length)}</div><div class="pd-s"><i class="pd-sun"></i><i class="pd-beam"></i><i class="pd-beam b"></i><i class="pd-f"></i>
+      <span class="pdb l"></span><span class="pdb r"></span><span class="pdb m"></span><img class="pd-toon" src="img/toon-win.webp" alt=""><img class="pd-cup" src="${stage3d ? stage3d.icons.trophy : ''}" alt="" ${stage3d ? '' : 'hidden'}>
+      <div class="pd-h">${pdCert(c)}</div><p class="pd-l"><span>${esc(c.l || CK[c.k][0])}</span></p></div></section>`;
+  }
+  function pdGo(d, by) {
+    const box = $('#pd'), L = pdList(); if (!box || L.length < 2) return;
+    pdAt = (pdAt + d + L.length) % L.length; const c = L[pdAt], h = box.querySelector('.pd-h'), old = h.lastElementChild;
+    const im = new Image(); im.src = `img/cert/${c.id}.webp`;
+    im.decode().catch(() => {}).then(() => {
+      if (L[pdAt] !== c || !box.isConnected) return;
+      [...h.children].forEach((x) => { if (x === old) { x.classList.add('out'); x.tabIndex = -1; setTimeout(() => x.remove(), 420); } else x.remove(); });
+      box.style.setProperty('--d', d); h.insertAdjacentHTML('beforeend', pdCert(c)); h.lastElementChild.classList.add('in');
+      const l = box.querySelector('.pd-l'); l.innerHTML = `<span class="in">${esc(c.l || CK[c.k][0])}</span>`;
+      const f = document.activeElement?.dataset?.pd, t = box.querySelector('.pd-t'); t.innerHTML = pdText(c, L.length); t.classList.remove('in'); t.getBoundingClientRect(); t.classList.add('in');
+      if (f) t.querySelector(`[data-pd="${f}"]`)?.focus({ preventScroll: true });
+      new Image().src = `img/cert/${L[(pdAt + 1) % L.length].id}.webp`;
+    });
+    if (by) clearInterval(pdTimer);                             // ผู้ชมกดเองแล้ว หยุดเปลี่ยนอัตโนมัติ
+  }
+  function pdPlay() {
+    clearInterval(pdTimer); const box = $('#pd'); if (!box) return;
+    let x0 = null; box.onpointerdown = (e) => { x0 = e.clientX; }; box.onpointerup = (e) => { const dx = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { box.dataset.drag = 1; setTimeout(() => { delete box.dataset.drag; }, 60); pdGo(dx < 0 ? 1 : -1, 1); } };
+    if (still) return;
+    pdTimer = setInterval(() => { const b = $('#pd')?.getBoundingClientRect(); if (!b) return clearInterval(pdTimer); if (document.hidden || $('#view').open || $('#pd').matches(':hover,:focus-within') || b.top > innerHeight * 0.6 || b.bottom < innerHeight * 0.4) return; pdGo(1); }, 6000);
+  }
   /* เกียรติบัตรของปีที่เลือก แยก อบรม / แข่งขัน / วิทยากร */
   function certs() {
     if (!CERTS.length) return elsewhere(CERT_ALL, 'เกียรติบัตร');
     const L = CERTS.filter((c) => !ckind || c.k === ckind);
     const one = (c) => `<li><button class="cf" data-cert="${c.i}"><span class="fr ${c.p ? 'tall' : ''}"><img src="img/cert/${c.id}-s.webp" alt="" loading="lazy" width="${c.p ? 453 : 640}" height="${c.p ? 640 : 453}"></span>${c.l ? `<em>${esc(c.l)}</em>` : ''}<strong>${esc(c.t)}</strong><span class="by">${esc(c.o)}</span><time>${esc(c.d)}</time></button></li>`;
-    return `<div class="ctools"><div class="seg" role="group" aria-label="เลือกประเภทเกียรติบัตร">${[['', 'ทั้งหมด', CERTS.length], ...Object.entries(CK).map(([k, c]) => [k, c[0], CERTS.filter((x) => x.k === k).length])].filter((x) => x[2]).map(([k, l, n]) => `<button data-ck="${k}" aria-pressed="${k === ckind}">${l} <small>${n}</small></button>`).join('')}</div></div>`
+    return podium() + `<div class="ctools"><div class="seg" role="group" aria-label="เลือกประเภทเกียรติบัตร">${[['', 'ทั้งหมด', CERTS.length], ...Object.entries(CK).map(([k, c]) => [k, c[0], CERTS.filter((x) => x.k === k).length])].filter((x) => x[2]).map(([k, l, n]) => `<button data-ck="${k}" aria-pressed="${k === ckind}">${l} <small>${n}</small></button>`).join('')}</div></div>`
       + Object.entries(CK).map(([k, c]) => { const g = L.filter((x) => x.k === k); return g.length ? `<section class="kind" id="kind-${k}" style="--c:${c[2]}"><h3 class="kind-h">${c[1]}<small>${g.length} ใบ</small></h3>${doll(KDOLL[k] || 'cert', 'on')}<ul class="cfs">${g.map(one).join('')}</ul></section>` : ''; }).join('');
   }
   /* อัลบั้มกิจกรรม: แต่ละกิจกรรมเป็นแถวภาพเลื่อนซ้ายขวา มีคำบรรยายใต้ภาพ */
@@ -410,7 +445,7 @@
   };
   const albums = () => !ACTS.length ? elsewhere(ACT_ALL, 'ภาพกิจกรรม') : monthNav() + ACTS.map((a, i) => `<section class="act" id="act-${i}"><header class="act-h"><p>${esc(a.date)} · ${a.shots.length > 1 ? `ทั้งหมด ${a.shots.length} รูป` : '1 รูป'}</p><h3>${esc(a.title)}</h3><p class="de">${esc(a.text)}</p>${i ? '' : doll('point', 'on', 'เลื่อนซ้ายขวาดูรูปได้เลยครับ')}</header><div class="rail-w"><ul class="rail" tabindex="0" aria-label="ภาพกิจกรรม ${esc(a.title)} เลื่อนซ้ายขวา">${a.shots.map(([f, cap], k) => `<li><button data-act="${i}" data-k="${k}" aria-label="เปิดรูป ${esc(cap)}"><img src="img/act/${f}-s.webp?v=40" alt="" loading="lazy" width="900" height="675" draggable="false"></button></li>`).join('')}</ul><p class="rcap" aria-hidden="true"></p>${a.shots.length > 1 ? `<button class="arrow rl" data-rail="-1" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow rr" data-rail="1" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}</div></section>`).join('');
   function grid() {
-    const ev = secs[cur].id; if (EVER[ev]) { $('#terms').hidden = true; $('#grid').innerHTML = ev === 'certs' ? certs() : albums(); PA_ARC(ev === 'certs' ? [] : ACTS.map((a) => a.shots.map((x) => x[1]))); return; }
+    const ev = secs[cur].id; if (EVER[ev]) { $('#terms').hidden = true; $('#grid').innerHTML = ev === 'certs' ? certs() : albums(); pdPlay(); PA_ARC(ev === 'certs' ? [] : ACTS.map((a) => a.shots.map((x) => x[1]))); return; }
     const s = secs[cur], list = listed(), xs = inds.filter((x) => x.dom === s.id), cards = (l) => `<div class="grid">${l.map(card).join('')}${l.length > 1 && l.length % 2 ? `<div class="fill" aria-hidden="true">${doll(s.id === 'gallery' ? 'jump' : 'hi', '', 'กดที่การ์ดเพื่อเปิดดูได้เลยครับ')}</div>` : ''}</div>`;
     $('#terms').hidden = !ofDom(s.id).length || s.id === 'challenge';
     $('#terms').innerHTML = [[0, 'ทั้งปี'], [1, 'เทอม 1'], [2, 'เทอม 2']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === term}">${l}</button>`).join('');
@@ -458,7 +493,8 @@
       }
       const ck = e.target.closest('[data-ck]'); if (ck) { ckind = ck.dataset.ck; grid(); reveal(); $(`[data-ck="${ckind}"]`).focus({ preventScroll: true }); const y = $('.works').offsetTop; if (scrollY > y) $('.ctools').scrollIntoView({ block: 'start' }); return; }
       const bs = e.target.closest('[data-best]'); if (bs) { const L = certWorks([...bs.closest('ul').querySelectorAll('[data-best]')].map((b) => CERT_ALL.find((c) => c.id === b.dataset.best))); return PA_VIEW.open(L, L[[...bs.closest('ul').children].indexOf(bs.parentNode)]); }
-      const ce = e.target.closest('[data-cert]'); if (ce) { const L = certWorks(); return PA_VIEW.open(L, L.find((w) => w.i === +ce.dataset.cert)); }
+      const pd = e.target.closest('[data-pd]'); if (pd) return pdGo(+pd.dataset.pd, 1);
+      const ce = e.target.closest('[data-cert]'); if (ce && ce.closest('[data-drag]')) return; if (ce) { const L = certWorks(); return PA_VIEW.open(L, L.find((w) => w.i === +ce.dataset.cert)); }
       const ac = e.target.closest('[data-act]'); if (ac) { const L = actWorks(); return PA_VIEW.open(L, L[ac.dataset.act], +ac.dataset.k); }
       const rl = e.target.closest('[data-rail]'); if (rl) { PA_ARC.step(rl.parentNode.querySelector('.rail'), +rl.dataset.rail); return; }
       const od = e.target.closest('[data-order]'); if (od) return openOrder(+od.dataset.order);
@@ -507,6 +543,7 @@
     Promise.resolve(window.PA_INTRO?.quiet).then(() => window.PA_STAGE($('#shot'), secs.map((s) => theme(s.id)))).then(async (s3) => {
       stage3d = s3;
       document.querySelectorAll('.thumb').forEach((b, i) => { b.innerHTML = `<img src="${s3.icons[theme(secs[i].id).obj]}" alt="">`; });
+      const cup = $('.pd-cup'); if (cup) { cup.src = s3.icons.trophy; cup.hidden = false; }
       if (window.PA_INTRO) { grid(); reveal(); PA_INTRO.ready(); await PA_INTRO.open; s3.show(theme(secs[cur].id).obj, 1); return; }
       s3.show(theme(secs[cur].id).obj, 1); grid(); reveal();
     }).catch((e) => { console.warn('แสดง 3D ไม่ได้:', e); window.PA_INTRO?.ready(); });
