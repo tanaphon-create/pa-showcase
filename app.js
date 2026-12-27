@@ -8,14 +8,14 @@
   /* ---------- ธีมสีของแต่ละหมวด: แก้สีตรงนี้ ----------
      bg พื้น, bg2 แสงกลางเวที, ink ตัวหนังสือ, acc สีเน้น, on ตัวหนังสือบนสีเน้น, word สีคำยักษ์, ghost คำยักษ์ด้านหลัง, obj โมเดล 3D */
   const THEMES = {
-    about:     { bg: '#0f58bf', bg2: '#2f8bf2', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#4a9bf6', paper: '#e8f2ff', deep: '#0c2f6e', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
-    d1:        { bg: '#b5211c', bg2: '#ea523b', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#dd4a38', paper: '#ffeee9', deep: '#6b1210', nav: 'จัดการเรียนรู้', ghost: 'เรียนรู้', obj: 'books' },
-    d2:        { bg: '#0a6b45', bg2: '#1fa86d', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#26a26c', paper: '#e6f7ee', deep: '#08402b', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
-    d3:        { bg: '#6a25b5', bg2: '#a05bf0', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#ad70f4', paper: '#f5edff', deep: '#3c127a', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
-    challenge: { bg: '#c24f00', bg2: '#fb8c1a', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#f58a26', paper: '#fff2e0', deep: '#5e2600', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
-    gallery:   { bg: '#2c2f9e', bg2: '#5b63ea', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#7179ef', paper: '#eeefff', deep: '#1a1c66', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
-    certs:     { bg: '#00747f', bg2: '#12a5ab', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#1ea3a9', paper: '#e4f7f7', deep: '#053f46', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
-    acts:      { bg: '#b41c60', bg2: '#ec4f8f', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#e3528c', paper: '#ffeef5', deep: '#6a0f39', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
+    about:     { bg: '#0e50b4', bg2: '#1f74e0', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#6fb4ff', paper: '#e8f2ff', deep: '#0c2f6e', nav: 'ข้อมูลครู', ghost: 'ครูธนพล', obj: 'teacher' },
+    d1:        { bg: '#ac1a17', bg2: '#dc3a26', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#ff8a73', paper: '#ffeee9', deep: '#6b1210', nav: 'จัดการเรียนรู้', ghost: 'การสอน', obj: 'books' },
+    d2:        { bg: '#07633f', bg2: '#12884f', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#4fce92', paper: '#e6f7ee', deep: '#08402b', nav: 'สนับสนุนการสอน', ghost: 'ห้องเรียน', obj: 'desk' },
+    d3:        { bg: '#6420ae', bg2: '#8a45e0', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#c48fff', paper: '#f5edff', deep: '#3c127a', nav: 'พัฒนาตนเอง', ghost: 'เติบโต', obj: 'cap' },
+    challenge: { bg: '#b54700', bg2: '#d05c00', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#ffa640', paper: '#fff2e0', deep: '#5e2600', nav: 'ประเด็นท้าทาย', ghost: 'ท้าทาย', obj: 'target' },
+    gallery:   { bg: '#2b2e9c', bg2: '#4d55dc', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#969eff', paper: '#eeefff', deep: '#1a1c66', nav: 'รางวัล', ghost: 'รางวัล', obj: 'trophy' },
+    certs:     { bg: '#006670', bg2: '#04858d', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#45cdd0', paper: '#e4f7f7', deep: '#053f46', nav: 'เกียรติบัตร', ghost: 'เกียรติบัตร', obj: 'cert' },
+    acts:      { bg: '#a81656', bg2: '#d93578', ink: '#ffffff', acc: '#ffd93b', on: '#1c1a3a', word: '#ff83b4', paper: '#ffeef5', deep: '#6a0f39', nav: 'ภาพกิจกรรม', ghost: 'กิจกรรม', obj: 'camera' },
   };
   /* 15 ตัวชี้วัดตามข้อตกลง PA: [ชื่อย่อในเมนู, ขอบข่ายงาน (ใช้กับปีเก่าหรือเมื่อชีตยังว่าง), เป้าหมายกับผู้เรียนในข้อตกลง PA ปีงบ 2570] */
   const SCOPE = {
@@ -35,7 +35,7 @@
     '3.2': ["แลกเปลี่ยนเรียนรู้ (PLC)", "แลกเปลี่ยนเรียนรู้กับเพื่อนครู ร่วมกันวิเคราะห์ปัญหา ออกแบบวิธีแก้ และสะท้อนผล", "ผู้เรียนร้อยละ 80 ที่มีปัญหาการเรียนหรือการมีส่วนร่วมได้รับการแก้ไข"],
     '3.3': ["นำความรู้ไปใช้", "นำสิ่งที่ได้จากการอบรมและ PLC มาใช้จริงในห้องเรียน แล้วติดตามผลที่เกิดกับผู้เรียน", "ผู้เรียนร้อยละ 80 มีผลการเรียนรู้สูงขึ้นจากเดิม"],
   };
-  const IND_C = { '1.1': '#1f5fd0', '1.2': '#c2431a', '1.3': '#15784a', '1.4': '#7a3cc4', '1.5': '#c02c68', '1.6': '#0a7282', '1.7': '#946000', '1.8': '#b3282d', '2.1': '#1f5fd0', '2.2': '#c02c68', '2.3': '#946000', '2.4': '#15784a', '3.1': '#7a3cc4', '3.2': '#0a7282', '3.3': '#c2431a' };
+  const IND_C = { '1.1': '#1f5fd0', '1.2': '#b83a12', '1.3': '#15784a', '1.4': '#7a3cc4', '1.5': '#c02c68', '1.6': '#0a7282', '1.7': '#4a45c9', '1.8': '#b3282d', '2.1': '#1f5fd0', '2.2': '#c02c68', '2.3': '#4a45c9', '2.4': '#15784a', '3.1': '#7a3cc4', '3.2': '#0a7282', '3.3': '#b83a12' };
   const ORDER = Object.keys(THEMES);
   const themeOf = (id, i = 0) => THEMES[id] || THEMES[ORDER[i % ORDER.length]];
   const vars = (t) => `--bg:${t.bg};--bg2:${t.bg2};--ink:${t.ink};--acc:${t.acc};--on:${t.on};--word:${t.word};--paper:${t.paper};--deep:${t.deep}`;
@@ -87,7 +87,7 @@
   /* เกียรติบัตรและภาพกิจกรรม: ข้อมูลอยู่ใน certs.js และ acts.js ขึ้นตามปีการศึกษาที่เลือก (พ.ค.–เม.ย. คิดจากวันที่) */
   const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.'];
   const ayear = (d) => { const y = +(/25\d\d/.exec(d) || [])[0]; return String(MON.some((m) => d.includes(m)) ? y - 1 : y); };
-  const CK = { T: ['อบรม', 'อบรมและพัฒนาตนเอง', '#0a6fb8'], C: ['แข่งขัน', 'แข่งขันและรางวัล', '#b3541e'], S: ['วิทยากร', 'วิทยากรและกรรมการ', '#6a3fb5'] };
+  const CK = { T: ['อบรม', 'อบรมและพัฒนาตนเอง', '#0a6fb8'], C: ['แข่งขัน', 'แข่งขันและรางวัล', '#a3460f'], S: ['วิทยากร', 'วิทยากรและกรรมการ', '#6a3fb5'] };
   const CERT_ALL = (window.PA_CERTS || []).map((c, i) => ({ ...c, i, ay: ayear(c.d) })), ACT_ALL = (window.PA_ACTS || []).map((a) => ({ ...a, ay: ayear(a.date) }));
   let CERTS = [], ACTS = [];                                    // เฉพาะปีที่เลือก
   const EVER = {
@@ -258,8 +258,12 @@
   const letters = (t) => (window.Intl?.Segmenter ? [...new Intl.Segmenter('th').segment(t)].map((x) => x.segment) : [t]);
   function fitWord() {                                          // ขยายคำยักษ์ให้เต็มความกว้างจอพอดี
     const g = $('#ghost'), el = g.lastElementChild; if (!el) return;
-    el.style.fontSize = '100px';
+    g.style.bottom = ''; el.style.fontSize = '100px';
     el.style.fontSize = `${Math.min(100 * g.clientWidth * 0.95 / el.offsetWidth, g.clientHeight * (phone.matches ? 0.9 : 0.62))}px`;
+    const p = $('#panel'), top = p.offsetTop - 12, H = g.parentNode.clientHeight;
+    if (phone.matches || !p.offsetHeight) return;               // รายการยาวชนคำยักษ์: ย่อและยกคำขึ้น ตัวหนังสือจะได้ไม่กลืน
+    const fs = parseFloat(el.style.fontSize), mid = g.clientHeight / 2;
+    if (mid + fs * 0.4 > top) { const f = Math.min(fs, (top - 84) / 0.86); el.style.fontSize = `${f}px`; g.style.bottom = `${H - 2 * (top - f * 0.4)}px`; }
   }
   addEventListener('resize', fitWord); document.fonts.ready.then(fitWord);
   function go(i, dir) {
@@ -273,7 +277,7 @@
     el.innerHTML = letters(t.ghost).map((c, k) => `<i style="--n:${k}">${c}</i>`).join('');
     [...g.children].forEach((o) => { if (dir) { o.style.setProperty('--d', dir); o.className = 'bye'; setTimeout(() => o.remove(), 700); } else o.remove(); });
     el.style.setProperty('--d', dir); if (dir) el.className = 'hey';
-    g.append(el); fitWord();
+    g.append(el); fitWord(); requestAnimationFrame(fitWord);
     if (dir) { leave($('#info'), dir); leave($('#panel'), dir); }
     $('#info').style.setProperty('--d', dir); $('#panel').style.setProperty('--d', dir); $('#panel').classList.toggle('still', !dir);
     $('#facts-h').textContent = s.id === 'about' ? 'ข้อมูลครู' : inds.some((x) => x.dom === s.id) ? 'ตัวชี้วัดในด้านนี้' : short(s);
@@ -427,8 +431,8 @@
       const rest = list.filter((w) => !xs.some((x) => x.code === w.code));
       $('#grid').innerHTML = jump() + xs.map((x) => block(x, had(x))).join('') + (rest.length ? cards(rest) : '');
     } else if (s.id === 'challenge') {
-      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map(challenge).join('') + (list.length ? `<div class="stage3 free" style="--c:#b85600">${cards(list)}</div>` : '');
-    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#8a5d0e">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`, 1);
+      $('#grid').innerHTML = (Y !== NOW && list.length ? [] : itemsOf(s.id)).map(challenge).join('') + (list.length ? `<div class="stage3 free" style="--c:#a84a00">${cards(list)}</div>` : '');
+    } else $('#grid').innerHTML = list.length ? `<div class="stage3 free" style="--c:#3d42c4">${cards(list)}</div>` : none(term ? `ยังไม่มีรางวัลในเทอม ${term}` : `ยังไม่มีรางวัลในปี ${Y}`, 1);
   }
 
   /* ---------- หน้าต่างรายละเอียด ---------- */

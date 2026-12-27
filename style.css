@@ -838,3 +838,20 @@ button.job:hover{transform:translateY(-6px)}
   .foot .doll{height:140px;right:16px}.foot .doll em{display:none}.foot-row{padding-right:100px}
 }
 .stage3.free .grid:has(>.card:only-child){grid-template-columns:minmax(0,1fr)}
+
+/* สีสมดุล: ตัวหนังสือต้องต่างจากพื้นชัดทุกธีม (อ่านได้ตั้งแต่ 4.5:1) */
+.nav.solid{background:color-mix(in srgb,var(--bg) 97%,transparent)}
+.ind>.show{background:radial-gradient(70% 100% at 74% 44%,color-mix(in srgb,var(--c) 84%,#fff),var(--c))}
+.show .big{left:46%;font-size:min(calc(54cqw/var(--len)*1.55),260px);color:color-mix(in srgb,var(--c) 58%,#fff);filter:none;opacity:.8}
+@supports (color:oklch(from red l c h)){.show .big{color:oklch(from var(--c) .73 c h);opacity:.72}}
+.ind .show .out{background:rgba(8,12,24,.42)}
+.card .tag,.cf em{color:color-mix(in srgb,var(--c,var(--deep)) 84%,#000)}
+.topic h4{color:color-mix(in srgb,var(--c) 84%,#000)}
+.trip.flat .trip-in::after{content:none}
+.yr-h small,.kind-h small,.more-h small,.grp small,.ctools .seg small{opacity:1}
+.trip-in::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:300px;pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
+@media (max-width:900px){.show .big{left:0;font-size:min(calc(100cqw/var(--len)*1.42),300px)}}
+@media (min-width:901px) and (max-width:1400px){.thumbs{gap:5px}.thumb{width:42px;height:42px}.thumb[aria-current=true]{margin:0 5px}}
+@media (min-width:901px){.panel:has(li:nth-child(8)){background:color-mix(in srgb,var(--bg) 86%,transparent);box-shadow:0 0 0 14px color-mix(in srgb,var(--bg) 86%,transparent);border-radius:4px}}
+.info dt{white-space:nowrap}
+@media (min-width:901px) and (max-width:1240px){.info dl{gap:16px}.info dl div{gap:6px}}
